@@ -1,0 +1,296 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Tabelas de Comissão</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+
+                {% if messages %}
+                <div class="col-md-12" style="margin-top: 1em;">
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible" role="alert" style="border-radius: 4px;">
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if can_approve_sales and available_templates %}
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;">
+                            <h4 style="margin-bottom: 0;">Aplicar Modelo de Comissão</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <form action="" method="POST" style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="apply">
+                            <div class="form-group" style="flex: 1; min-width: 280px; margin-bottom: 0;">
+                                <label style="font-size: 1.3rem; color: #747474;">Selecionar Template:</label>
+                                <select name="template_key" class="form-control" required style="height: 40px;">
+                                    <option value="">-- Escolha um template --</option>
+                                    {% for key, tpl in available_templates.items %}
+                                    <option value="{{ key }}">{{ tpl.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div style="margin-bottom: 0;">
+                                <button type="submit" class="btn btn-save" style="font-size: 1.5rem; padding: 8px 24px;">
+                                    <span class="glyphicon glyphicon-plus" style="margin-right: 4px;"></span> Aplicar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if can_approve_sales %}
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <h4 style="margin-bottom: 0;">Nova Tabela</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <form action="" method="POST" style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="create_custom">
+                            <div class="form-group" style="flex: 1; min-width: 280px; margin-bottom: 0;">
+                                <label style="font-size: 1.3rem; color: #747474;">Nome da nova tabela:</label>
+                                <input type="text" name="new_table_name" class="form-control"
+                                       placeholder="Ex: MINHA TABELA - 2026" required maxlength="255"
+                                       style="height: 40px;">
+                            </div>
+                            <div style="margin-bottom: 0;">
+                                <button type="submit" class="btn btn-save" style="font-size: 1.5rem; padding: 8px 24px;">
+                                    <span class="glyphicon glyphicon-plus" style="margin-right: 4px;"></span> Criar Tabela Vazia
+                                </button>
+                            </div>
+                        </form>
+                        <p style="margin: 10px 0 0; color: #999; font-size: 1.2rem;">
+                            A tabela será criada vazia. Use "Adicionar Campo" no card da tabela para incluir as funções e percentuais.
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if tables %}
+                {% for table in tables %}
+                <div class="col-md-12">
+                    <div class="status_box" style="position: relative; {% if table.is_default %}border-left: 4px solid #fd7f18;{% endif %}">
+                        {% if can_approve_sales %}
+                        <form action="" method="POST" id="form-save-{{ table.pk }}" style="display: none;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save">
+                            <input type="hidden" name="table_id" value="{{ table.pk }}">
+                            <input type="hidden" name="empreendimento_id" value="{{ empreendimento.pk }}">
+                        </form>
+                        {% endif %}
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                {% if can_approve_sales %}
+                                    <input type="text" name="table_name_{{ table.pk }}" value="{{ table.name }}"
+                                           form="form-save-{{ table.pk }}"
+                                           class="form-control" style="font-size: 1.8rem; font-weight: 800; color: #747474; border: 1px solid transparent; background: transparent; padding: 4px 8px; max-width: 400px;"
+                                           onfocus="this.style.borderColor='#fd7f18'; this.style.background='#fff';"
+                                           onblur="this.style.borderColor='transparent'; this.style.background='transparent';">
+                                {% else %}
+                                <h4 style="margin-bottom: 0; font-size: 1.8rem;">{{ table.name }}</h4>
+                                {% endif %}
+                                <span style="background-color: #e3e3e3; color: #555; padding: 3px 10px; border-radius: 8px; font-size: 1rem; font-weight: 500; white-space: nowrap;">
+                                    🏢 {{ empreendimento.name }}
+                                </span>
+                                {% if table.is_default %}
+                                <span style="background-color: #fd7f18; color: white; padding: 3px 10px; border-radius: 12px; font-size: 1.2rem; font-weight: 700; white-space: nowrap;">
+                                    ★ Padrão
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% if can_approve_sales %}
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                {% if not table.is_default %}
+                                <form action="" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="set_default">
+                                    <input type="hidden" name="table_id" value="{{ table.pk }}">
+                                    <button type="submit" class="btn btn-ghost" style="font-size: 1.2rem; padding: 5px 14px;" title="Definir como padrão">
+                                        ★ Definir Padrão
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <form action="" method="POST" style="display: inline;" onsubmit="return confirmDelete('{{ table.name }}');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="table_id" value="{{ table.pk }}">
+                                    <button type="submit" class="link-delete" style="padding: 5px 10px;" title="Excluir tabela">
+                                        <span class="glyphicon glyphicon-trash"></span> Excluir
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+
+                        <div class="table-responsive">
+                            <table class="table table-base" style="margin-bottom: 0;">
+                                <thead>
+                                    <tr>
+                                        <th style="text-align: left; width: 50%;">Função</th>
+                                        <th style="width: 30%;">Porcentagem (%)</th>
+                                        {% if can_approve_sales %}
+                                        <th style="width: 20%;">Ações</th>
+                                        {% endif %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for role in table.roles.all %}
+                                    <tr>
+                                        <td style="text-align: left; font-weight: 600;">
+                                            {{ role.role_display_name }}
+                                        </td>
+                                        <td>
+                                            {% if can_approve_sales %}
+                                            <input type="text" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]+"
+                                                   name="role_{{ role.pk }}" value="{{ role.percentage|default:'0.00' }}"
+                                                   form="form-save-{{ table.pk }}"
+                                                   class="form-control commission-input"
+                                                   style="width: 120px; margin: 0 auto; text-align: center; font-weight: 600;"
+                                                   oninput="recalcTotal({{ table.pk }});"
+                                                   placeholder="0,00">
+                                            {% else %}
+                                            <span style="font-weight: 600;">{{ role.percentage }}%</span>
+                                            {% endif %}
+                                        </td>
+                                        {% if can_approve_sales %}
+                                        <td>
+                                            <form action="" method="POST" style="display: inline;" onsubmit="return confirm('Remover campo {{ role.role_display_name }}?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete_role">
+                                                <input type="hidden" name="role_id" value="{{ role.pk }}">
+                                                <button type="submit" class="btn btn-delete" style="font-size: 1.1rem;" title="Remover campo">
+                                                    <span class="glyphicon glyphicon-remove" style="color: white;"></span>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        {% endif %}
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background-color: #f0f4f8; border-top: 2px solid #d9d9d9;">
+                                        <td style="text-align: left; font-weight: 800; font-size: 1.5rem; color: #1a11ae;">
+                                            TOTAL
+                                        </td>
+                                        <td style="font-weight: 800; font-size: 1.5rem; color: #1a11ae; text-align: center;">
+                                            <span id="total-{{ table.pk }}">{{ table.comissao_total }}</span>%
+                                        </td>
+                                        {% if can_approve_sales %}
+                                        <td></td>
+                                        {% endif %}
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        {% if can_approve_sales %}
+                        <hr style="height: 1px; background-color: #E3E3E3; margin-top: 1em;" />
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px;">
+                            <div style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;">
+                                <form action="" method="POST" style="display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap;" id="form-add-role-{{ table.pk }}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="add_role">
+                                    <input type="hidden" name="table_id" value="{{ table.pk }}">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label style="font-size: 1.2rem; color: #999;">Nome do campo:</label>
+                                        <input type="text" name="new_role_name" class="form-control" placeholder="Ex: Novo Campo" required style="width: 180px; height: 36px;">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label style="font-size: 1.2rem; color: #999;">%:</label>
+                                        <input type="number" step="0.01" min="0" max="100" name="new_role_percentage" value="0.00" class="form-control" style="width: 90px; height: 36px; text-align: center;">
+                                    </div>
+                                    <button type="submit" class="btn btn-ghost" style="font-size: 1.2rem; padding: 6px 14px; height: 36px;">
+                                        <span class="glyphicon glyphicon-plus"></span> Adicionar Campo
+                                    </button>
+                                </form>
+                            </div>
+                            <div>
+                                <button type="submit" form="form-save-{{ table.pk }}" class="btn btn-save" style="font-size: 1.4rem; padding: 8px 30px;">
+                                    <span class="glyphicon glyphicon-floppy-disk" style="margin-right: 4px;"></span> Salvar Alterações
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="col-md-12">
+                    <div class="status_box" style="text-align: center; padding: 3em 1em;">
+                        <p style="font-size: 1.8rem; color: #999; margin-bottom: 0.5em;">
+                            <span class="glyphicon glyphicon-list-alt" style="font-size: 3rem; color: #d9d9d9; display: block; margin-bottom: 0.5em;"></span>
+                            Nenhuma tabela de comissão aplicada a este empreendimento.
+                        </p>
+                        {% if can_approve_sales and available_templates %}
+                        <p style="font-size: 1.4rem; color: #bbb;">Use o seletor acima para aplicar um template.</p>
+                        {% elif not can_approve_sales %}
+                        <p style="font-size: 1.4rem; color: #bbb;">Somente gestores podem aplicar tabelas de comissão.</p>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script>
+function recalcTotal(tableId) {
+    var inputs = document.querySelectorAll('input[name^="role_"][form="form-save-' + tableId + '"]');
+    var total = 0;
+    inputs.forEach(function(input) {
+        // Normaliza valor: troca vírgula por ponto, remove espaços
+        var raw = input.value.replace(',', '.').trim();
+        var val = parseFloat(raw);
+        if (!isNaN(val)) total += val;
+    });
+    var el = document.getElementById('total-' + tableId);
+    if (el) {
+        el.textContent = total.toFixed(2);
+        // Destaca em vermelho se total != 100%
+        if (Math.abs(total - 100) > 0.01 && total > 0) {
+            el.parentElement.style.color = '#E83848';
+        } else {
+            el.parentElement.style.color = '#1a11ae';
+        }
+    }
+}
+
+function confirmDelete(name) {
+    return window.confirm('Tem certeza que deseja excluir a tabela "' + name + '"?\n\nO template original continuará disponível para ser reaplicado.');
+}
+
+$(document).ready(function() {
+    // Recalcula totais ao carregar a página para garantir consistência
+    document.querySelectorAll('[id^="total-"]').forEach(function(el) {
+        var tableId = el.id.replace('total-', '');
+        recalcTotal(tableId);
+    });
+    setTimeout(function() {
+        $('.alert').fadeOut(500);
+    }, 4000);
+});
+</script>
+{% endblock %}

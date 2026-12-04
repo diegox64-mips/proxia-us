@@ -1,0 +1,27 @@
+<div class="training__menu-modules">
+    <ul class="list-unstyled">
+    {% for m in modules %}
+        <li>
+            <a data-toggle="collapse" href="#openTraining{{m.pk}}" role="button" aria-expanded="false">
+                <div class="flex-group">
+                    <span>Módulo {{m.order}}</span>
+                    <span><strong>{{m.trainings|length}}</strong></span>
+                </div>
+                <h3>{{m.title}}</h3>
+                <hr />
+            </a>
+            <div class="collapse {% if training.module.id == m.pk %} in {% endif %}" id="openTraining{{m.pk}}">
+                {% for t in m.trainings %}
+                <a href="/training/{{type}}/{{t.pk}}/">
+                    <div class="collapse-trainings">
+                        <i class="{% if t.complete %} fas fa-check-circle check-icon-active {% else %} far fa-circle check-icon-deactive {% endif %}"></i>
+                        <h3>{{t.title}}</h3>
+                    </div>
+                </a>
+                {% endfor %}
+                <hr />
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+</div>

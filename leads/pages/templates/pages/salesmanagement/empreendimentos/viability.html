@@ -1,0 +1,70 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Viabilidade da proposta:</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Viabilidade Mínima para Propostas</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <div class="row">
+                            <form action="" method="POST">
+                                {% csrf_token %}
+                                <div class="col-md-offset-4 col-md-4">
+                                    <div class="form-group">
+                                        <label>Mínimo de entrada até as chaves:</label>
+                                        <input type="text" class="form-control saleprice" name="parametro_min_entrada_chaves" value="{{viability.parametro_min_entrada_chaves}}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Quantidade de parcelas de entrada:</label>
+                                        <input type="number" class="form-control" name="qtd_parcelas" value="{{viability.qtd_parcelas}}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Intercalada (anuais, semestrais, trimestrais):</label>
+                                        <input type="text" class="form-control saleprice" name="intercalada" value="{{viability.intercalada}}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Comprometimento de renda na entrada:</label>
+                                        <input type="number" class="form-control" name="comprometimento_renda" value="{{viability.comprometimento_renda}}" required>
+                                    </div>
+                                </div>
+                                {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                <div class="col-md-12">
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <button type="submit" class="btn btn-save center-block" onclick="">Atualizar</button>
+                                </div>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+<script>
+    $(document).ready(function(){
+        $("form :input").prop("disabled", true);
+    });
+</script>
+{% endif %}
+<script>$('.saleprice').mask("#.##0,00", {reverse: true});</script>
+
+{% endblock %}

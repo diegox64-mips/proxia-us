@@ -1,0 +1,95 @@
+{% extends 'pages/layout.html' %}
+{% load static %} 
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            {% include 'pages/_menu_social.html' %}
+            <div class="tab-content">
+                <div class="tab-pane in active" id="status">
+                    <div class="container-fluid">
+                        <div class="col-md-12">
+                            {% if pages|length >= 0 and not error and is_logged %}
+                            <h3 class="text-center">Adicione as páginas que serão integradas:</h3>
+                            <form class="form-horizontal" action="/settings/entrance/create" method="POST" style="max-width: 400px; margin:0 auto;">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <select name="page" class="form-control">
+                                        {% for page in pages %}
+                                        <option value="{{page.id}}@{{page.access_token}}@{{page.name}}">{{page.name}}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="hidden" name="token" value="{% if current_pages|length > 0 %}{{current_pages.first.token}}{% endif %}">
+                                    <button class="btn btn btn-success btn-block">Adicionar</button>
+                                </div>
+                            </form>
+                            <hr width="45px" />
+                            <h3 class="text-center">Páginas integradas:</h3>
+                            <div class="col-md-12">
+                                <table class="table table-base">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align: left !important; padding-left: 1em;">Nome da Página</th>
+                                            <th></th>
+                                        </tr>
+                                        <tr class="separator" colspan="2"></tr>
+                                    </thead>
+                                    <tbody class="tbodytable">
+                                        {% for c in current_pages %}
+                                        <tr>
+                                            {% if c.page_id %}
+                                            <td style="text-align: left !important; padding-left: 1em;">{{c.page_name|default_if_none:"Não foi possível achar o nome da sua página"}}</td>
+                                            <td><a style="width:100%; color: white;" class="btn btn-total center-block" href="/settings/entrance?remove=facebook&page_id={{c.page_id}}">Remover Página</a></td>
+                                            {% endif %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% if user_role == "clientes" %}
+                            <div class="col-md-12">
+                                <hr width="45px" />
+                                <a href="/settings/entrance?delete=all"><button style="width:30%; color: white;" class="btn btn-total center-block">Remover Integração</button></a>
+                            </div>
+                            {% endif %}
+                            {% else %}
+                                <div class="tab-content row">
+                                    <div class="col-md-12">
+                                        <h2 class="text-center">Faça o login com o seu facebook</h2>
+                                        <hr width="45px" />
+                                        {% if error %}
+                                        <p class="text-center">Ops, tivemos um erro conectar sua conta com o facebook, precisamos que refaça a integração para voltar a receber leads.</p>
+                                        {% endif%}
+                                        <button class="btn center-block btn-facebook">
+                                            <a href="https://www.facebook.com/v24.0/dialog/oauth?client_id={{client_id}}&redirect_uri={{base_url}}/settings/entrance&scope=ads_management,ads_read,business_management,pages_read_user_content,pages_manage_ads,leads_retrieval,pages_show_list,pages_manage_metadata,pages_read_engagement">
+                                                Entrar com o Facebook
+                                            </a>
+                                        </button>
+                                    </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if messages %}
+    {% for message in messages %}
+        <script>
+            let message = "{{message}}";
+            if (message == "page_is_required") {
+                alert("Você precisa adicionar uma página antes de mexer com os anúncios.");
+            } else if (message = "page_already_exist") {
+                alert("Está página já está cadastrada no sistema.");
+            }
+        </script>
+    {% endfor %}
+{% endif %}
+{% endblock %}

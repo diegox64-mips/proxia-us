@@ -1,0 +1,12 @@
+{% if user.role == "centrais" %}
+<ul class="nav nav-tabs nav-justified">
+    <li><a data-toggle="modal" data-target="#duty_modal">Distribuições</a></li>
+    <li{% if sub_menu == 2 %} class="active"{% endif %}><a href="/settings/central/teams/">Equipes</a></li>
+</ul>
+{% else %}
+<ul class="nav nav-tabs nav-justified">
+    <li><a data-toggle="modal" data-target="#duty_modal">Distribuições</a></li>
+    <li {% if sub_menu == 3 %} class="active"{% endif %}><a href="/settings/permissions/">Permissões</a></li>
+    <li {% if sub_menu == 2 %} class="active"{% endif %}><a href="/settings/">Equipe</a></li>
+</ul>
+{% endif %}

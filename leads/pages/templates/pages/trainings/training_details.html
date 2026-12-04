@@ -1,0 +1,126 @@
+{% extends 'pages/layout.html' %}
+{% load static %} 
+{% block content %}
+<section class="training">
+    <div class="container-fluid">
+        <div class="col-md-12">
+            <div class="content">
+                <div class="row">
+                    <div class="col-md-3 training__menu-mobile hidden-lg hidden-md"></div>
+                    <div class="col-md-3 training__menu" style="padding-left: 0; padding-right: 0;">
+                        <div class="training__menu-progress">
+                            <button type="button" class="navbar-toggle hidden-lg hidden-md" onclick="showMenu();">
+                                <span class="sr-only">Toggle navigation</span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                                <span class="icon-bar"></span>
+                            </button>
+                            <span>Seu Progresso:</span>
+                            <div id="cont" data-pct="100" class="hidden-sm hidden-xs">
+                                <svg id="svg" width="100" height="100" viewport="0 0 60 60">
+                                    <circle r="45" cx="50" cy="50" fill="none" stroke-dasharray="290"></circle>
+                                    <circle r="45" cx="50" cy="50" fill="none" stroke-dasharray="285" stroke-dashoffset="240" id="bar"></circle>
+                                </svg>
+                            </div>
+                            <div class="hidden-lg hidden-md">
+                                <span><strong> {{total}}%</strong></span>
+                            </div>
+                        </div>
+                        <div class="" id="menuTraining">
+                            {% include 'pages/trainings/_main_menu.html' %}
+                        </div>
+                    </div>
+                    <div class="col-md-9 training__content" style="padding-left: 0; padding-right: 0;">
+                        <div class="training__content-header">
+                            <h4 class="text-center"><strong>{{training.title}}</strong></h4>
+                        </div>
+                        <div class="row" style="margin-left: 15px !important; margin-right: 15px;">
+                            <div class="col-md-12">
+                                <iframe src="https://player.vimeo.com/video/{{training.midia}}" width="100%" height="530px" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                            </div>
+                            <div class="col-md-12 text-center training__content-button">
+                                {% if not training_complete %}
+                                <a href="?complete=true" class="text-center">
+                                    <button onclick="ga('send', 'event', 'trainamento', 'treinamento_click__concluir', 'concluir_treinamento_{{training.pk}}');" class="btn btn-save">COMPLETAR AULA</button>
+                                </a>
+                                {% else %}
+                                <button class="btn btn-users">AULA CONCLUÍDA <i class="far fa-check-circle"></i></button>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-12 training__content-tabs">
+                                <ul class="nav nav-tabs text-center">
+                                    <li class="active"><a data-toggle="tab" href="#description">Descrição da Aula</a></li>
+                                    {% if materials %}
+                                    <li><a data-toggle="tab" href="#files">Conteúdo em PDF</a></li>
+                                    {% endif %}
+                                </ul>
+                                <div class="tab-content">
+                                    <div id="description" class="tab-pane fade in active">
+                                        <p>{{training.title}}{{training.description|default_if_none:""|linebreaks}}</p>
+                                    </div>
+                                    {% if materials %}
+                                    <div id="files" class="tab-pane fade">
+                                        <p><strong>Baixe os materiais com o conteúdo da aula</strong></p> 
+                                        <hr /> 
+                                        {% for m in materials %}
+                                        <ul class="list-unstyled">
+                                            <li>
+                                                <a target="_blank" href="{{m.url}}">
+                                                    <i class="far fa-file"></i>
+                                                    <span>{{m.name}}</span> 
+                                                    <button class="btn">Baixar</button>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    $(document).ready(function() {
+        changeProgressBar({{total}});
+
+        {% if request.user_agent.is_mobile %}
+            showMenu();
+        {% endif %}
+    })
+
+    function changeProgressBar(percent) {
+        var val = parseInt(percent);
+        var $circle = $('#svg #bar');
+  
+        if (isNaN(val)) {
+            val = 100; 
+        }
+        else{
+            var r = $circle.attr('r');
+            var c = Math.PI*(r*2);
+        
+            if (val < 0) { val = 0;}
+            if (val > 100) { val = 100;}
+            
+            var pct = ((100-val)/100)*c;
+            
+            $circle.css({ strokeDashoffset: pct});
+            
+            $('#cont').attr('data-pct',val);
+        }
+    }
+
+    function showMenu() {
+        $("#menuTraining").toggle("slow");
+    }
+</script>
+{% endblock %}

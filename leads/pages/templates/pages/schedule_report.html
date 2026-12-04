@@ -1,0 +1,159 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static 'pages/css/schedule-report.css' %}?v=15">
+<script defer src="{% static 'pages/js/schedule-report.js' %}?v=4"></script>
+{% endblock %}
+
+{% block content %}
+<main class="schedule-report{% if tv_mode %} schedule-report--tv{% endif %}"
+      data-tv-mode="{{ tv_mode|yesno:'true,false' }}" data-refresh-url="{{ refresh_url }}">
+    <section class="schedule-report__control-panel" aria-label="Filtros do relatório">
+        <header class="schedule-report__header">
+            <div>
+                <p class="schedule-report__eyebrow">RELATÓRIO DA CENTRAL</p>
+                <h1>AGENDAMENTOS</h1>
+            </div>
+            {% if tv_mode %}
+            <div class="schedule-report__toolbar">
+                <button class="schedule-report__button schedule-report__button--tv"
+                        type="button" data-tv-toggle>SAIR DO MODO TV</button>
+            </div>
+            {% endif %}
+        </header>
+
+        <form class="schedule-report__filters" method="get" action="{% url 'schedule_report' %}">
+            {% if tv_mode %}<input type="hidden" name="tv" value="1">{% endif %}
+            <div class="schedule-report__date-row">
+                <div class="schedule-report__date-field">
+                    <label for="schedule-report-from">DE</label>
+                    <input id="schedule-report-from" type="date" name="from"
+                           value="{{ range_from|date:'Y-m-d' }}" required>
+                </div>
+                <div class="schedule-report__date-field">
+                    <label for="schedule-report-to">PARA</label>
+                    <input id="schedule-report-to" type="date" name="to"
+                           value="{{ range_to|date:'Y-m-d' }}" required>
+                </div>
+                <div class="schedule-report__company-field">
+                    <label for="schedule-report-companies-button">EMPREENDIMENTOS</label>
+                    <div class="schedule-report__company-control">
+                        <div class="schedule-report__company-select">
+                            <button id="schedule-report-companies-button"
+                                    class="schedule-report__company-button"
+                                    type="button" aria-expanded="false"
+                                    aria-controls="schedule-report-companies-panel"
+                                    aria-describedby="schedule-report-company-tooltip">
+                                <span data-company-selection-label>Selecionar empreendimentos</span>
+                                <span class="schedule-report__caret" aria-hidden="true"></span>
+                            </button>
+                            <div id="schedule-report-companies-panel"
+                                 class="schedule-report__company-panel" hidden>
+                                <input class="schedule-report__company-search" type="search"
+                                       placeholder="Buscar empreendimento..."
+                                       aria-label="Buscar empreendimento">
+                                <div class="schedule-report__company-list" role="group"
+                                     aria-label="Empreendimentos disponíveis">
+                                    {% for company in companies %}
+                                    <label class="schedule-report__company-option">
+                                        <input type="checkbox" name="company" value="{{ company.pk }}"
+                                               {% if company.pk in selected_company_ids %}checked{% endif %}>
+                                        <span>{{ company.name }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                                <div class="schedule-report__company-panel-footer">
+                                    <span class="schedule-report__help" aria-live="polite"
+                                          data-company-selection-help>
+                                        Selecione até cinco empreendimentos.
+                                    </span>
+                                    <button class="schedule-report__clear-button" type="button"
+                                            data-company-clear>Limpar seleção</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="schedule-report__info" type="button"
+                                aria-label="Informação sobre o limite de seleção"
+                                aria-describedby="schedule-report-company-tooltip">
+                            <span aria-hidden="true">i</span>
+                            <span id="schedule-report-company-tooltip"
+                                  class="schedule-report__info-tooltip" role="tooltip">
+                                Selecione até cinco empreendimentos.
+                            </span>
+                        </button>
+                    </div>
+                </div>
+                <div class="schedule-report__channel-field">
+                    <label id="schedule-report-channel-label" for="schedule-report-channel">CANAL DE AQUISIÇÃO</label>
+                    <div class="schedule-report__channel-control" data-channel-control>
+                        <select id="schedule-report-channel" name="channel"
+                                class="schedule-report__channel-select{% if selected_channel %} is-selected{% endif %}">
+                            <option value="">Todos os canais</option>
+                            {% for value, label in acquisition_channels %}
+                            <option value="{{ value }}"{% if value == selected_channel %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                            {% if campaign_options %}
+                            <optgroup label="Campanha informada no lead">
+                                {% for option in campaign_options %}
+                                <option value="{{ option.filter_value }}"{% if option.filter_value == selected_channel %} selected{% endif %}>{{ option.label }}</option>
+                                {% endfor %}
+                            </optgroup>
+                            {% endif %}
+                        </select>
+                        <button class="schedule-report__channel-button{% if selected_channel %} is-selected{% endif %}"
+                                type="button"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                aria-controls="schedule-report-channel-panel"
+                                aria-labelledby="schedule-report-channel-label schedule-report-channel-current"
+                                data-channel-button>
+                            <span class="schedule-report__channel-dot" aria-hidden="true"></span>
+                            <span id="schedule-report-channel-current" class="schedule-report__channel-value"
+                                  data-channel-label>{{ selected_channel_label|default:"Todos os canais" }}</span>
+                            <span class="schedule-report__channel-clear" role="button" tabindex="-1"
+                                  title="Limpar canal selecionado" aria-label="Limpar canal selecionado"
+                                  data-channel-clear{% if not selected_channel %} hidden{% endif %}>&times;</span>
+                            <span class="schedule-report__caret" aria-hidden="true"></span>
+                        </button>
+                        <div id="schedule-report-channel-panel"
+                             class="schedule-report__channel-panel"
+                             role="dialog"
+                             aria-label="Selecionar canal de aquisição"
+                             hidden
+                             data-channel-panel>
+                            <div class="schedule-report__channel-search-wrap">
+                                <svg class="schedule-report__channel-search-icon" width="14" height="14"
+                                     viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                    <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.6"/>
+                                    <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                </svg>
+                                <input class="schedule-report__channel-search" type="search"
+                                       placeholder="Buscar canal ou campanha..."
+                                       aria-label="Buscar canal ou campanha"
+                                       data-channel-search>
+                            </div>
+                            <div class="schedule-report__channel-list" role="listbox"
+                                 aria-labelledby="schedule-report-channel-label"
+                                 data-channel-list></div>
+                            <p class="schedule-report__channel-empty" data-channel-empty hidden>
+                                Nenhum canal ou campanha encontrado.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-report__filter-actions">
+                    <button class="schedule-report__button schedule-report__button--apply"
+                            type="submit">APLICAR FILTRO</button>
+                    {% if not tv_mode %}
+                    <button class="schedule-report__button schedule-report__button--tv"
+                            type="button" data-tv-toggle>MODO TV</button>
+                    {% endif %}
+                </div>
+            </div>
+        </form>
+    </section>
+
+    {% include 'pages/_schedule_report_results.html' %}
+</main>
+{% endblock %}

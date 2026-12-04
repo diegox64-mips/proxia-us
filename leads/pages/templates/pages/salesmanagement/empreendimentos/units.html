@@ -1,0 +1,223 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie às unidades do empreendimento:</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="heading_BM">
+                                    <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                        <div class="col-md-6" style="padding-left: 0;">
+                                            <h5>Unidades</h5>
+                                        </div>
+                                        <div class="col-md-6 text-right">
+                                            <i style="margin-left: 1em; margin-top: 1em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                    <div class="panel-body">
+                                        {% for u in unidades %}
+                                            <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; min-height: 80px; padding-top: 0;">
+                                                <div class="col-md-4">
+                                                    <p><strong>Nome: </strong>{{u.name}}</p>
+                                                    <p><strong>Status: </strong>
+                                                        {% if u.status == 'ativa' and u.reservation_count > 0 %}
+                                                            Pré-Cadastro
+                                                        {% else %}
+                                                            {{u.get_status_display}}
+                                                        {% endif %}
+                                                    </p>
+                                                    <p><strong>Número: </strong>{{u.number}}</p>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <p><strong>Bloco: </strong>{{u.block.name}}</p>
+                                                    <p><strong>Andar: </strong>{{u.floor}}</p>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <!-- <p><strong>Valor Total: </strong>{{u.price}}</p> -->
+                                                    <p><strong>Área Total: </strong>{{u.total_area}} m2</p>
+                                                </div>
+                                                <div class="col-md-2 text-right">
+                                                    {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                                    <ul class="list-inline">
+                                                        <li><button onclick="editUnit(this, '{{u.pk}}')" class="btn btn-settings-default">Alterar</button></a></li>
+                                                        {% if user_role == "centrais" or user_role == "clientes" %}
+                                                        <li><button onclick="if(confirm('Tem certeza que deseja deletar esta unidade?')){window.location.href='?delete={{u.pk}}';}" class="btn btn-settings-default">Deletar</button></li>
+                                                        {% endif %}
+                                                    </ul>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                        {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                        <button data-toggle="modal" onclick="clearUnitForm();" data-target="#newUnitModal" class="btn btn-default center-block btn-save">Cadastrar nova unidade</button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newUnitModal" role="dialog">
+    <div class="modal-dialog" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre uma nova Unidade:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="" id="submitForm" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-12">
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Nome:</label>
+                            <input type="text" class="form-control" name="name" id="name" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-left: 0px;">
+                            <label>Número:</label>
+                            <input type="number" class="form-control" name="number" id="number" required>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Andar:</label>
+                            <input type="number" class="form-control" name="floor" id="floor" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-right: 0px;">
+                            <label>Área total (m2):</label>
+                            <input type="text" class="form-control" name="total_area" id="total_area" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Preço Total:</label>
+                            <input type="text" class="form-control saleprice" name="price" id="price" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <label>Preço médio:</label>
+                            <input type="text" class="form-control saleprice" name="average_price" id="average_price">
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Situação da Unidade:</label>
+                            <select name="status" class="form-control" id="status" required>
+                                <option value="ativa">Disponível</option>
+                                <option value="reservada">Reservada</option>
+                                <option value="vendida">Vendida</option>
+                                <option value="desativada">Desativada</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <div class="col-md-6 col-xs-6" style="padding-left: 0px;">
+                                <label>Bloco:</label>
+                            </div>
+                            <div class="col-md-6 col-xs-6" style="padding-right: 0px;">
+                                <a href="/settings/central/empreendimentos/{{empreendimento.pk}}/blocks/" style="text-decoration: none; color: black;">
+                                    <label style="float: right; cursor: pointer;"><i class="fas fa-plus-circle"></i></label>
+                                </a>
+                            </div>
+                            <select name="block" class="form-control" id="block" required>
+                                {% for b in blocks %}
+                                <option value="{{b.pk}}">{{b.name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                            <label>Características:</label>
+                            <textarea type="text" class="form-control" name="characteristics" id="characteristics" style="width: 100%;"></textarea>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px;">
+                            <hr />
+                            <button id="submitButton" type="submit" class="btn center-block btn-save" style="padding: 10px 10px 10px 10px; width: 50%; margin-top: 27px; font-size: 1.8rem;">Cadastrar</button>
+                        </div>
+                    </div>
+                </form>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    $(".total_area").maskMoney ({
+        decimal: ",",
+    });
+
+    function clearUnitForm() {
+        $('#submitForm')[0].reset();
+        $('#submitForm input[name="is_edit"]').remove();
+        $('#submitForm input[name="unit_id"]').remove();
+        $("#submitButton").text("Cadastrar");
+    }
+
+    function editUnit(button, pk) {
+        $(button).text("Carregando...");
+        $(button).attr("disabled", true);
+
+        $.ajax({
+            url: `/bff-internal/salesmanagement/unit/${pk}/`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                $(button).text("Alterar");
+                $(button).attr("disabled", false);
+
+                if (data.status !== 200 || !data.responseJSON) {
+                    alert("Não foi possível carregar a unidade.");
+                    return;
+                }
+
+                $('#submitForm input[name="is_edit"]').remove();
+                $('#submitForm input[name="unit_id"]').remove();
+
+                const unit = data.responseJSON.unit;
+                const safe = (v) => (v === null || v === undefined ? "" : String(v));
+                const money = (v) => {
+                    const s = safe(v);
+                    return s ? `R$ ${s.replace(".00", "")}` : "";
+                };
+
+                $("#name").val(safe(unit.name));
+                $("#number").val(safe(unit.number));
+                $("#floor").val(safe(unit.floor));
+                $("#total_area").val(safe(unit.total_area).replace(".", ","));
+                $("#price").val(money(unit.price));
+                $("#average_price").val(money(unit.average_price));
+                $("#status").val(safe(unit.status));
+                $("#block").val(unit.block ? unit.block.id : "");
+                $("#characteristics").val(safe(unit.characteristics));
+
+                $('<input>').attr({ type: 'hidden', name: 'is_edit', value: 'true' }).appendTo('#submitForm');
+                $('<input>').attr({ type: 'hidden', name: 'unit_id', value: unit.id }).appendTo('#submitForm');
+
+                $("#submitButton").text("Alterar");
+
+                $('#newUnitModal').modal('show');
+            }
+        });
+    }
+</script>
+
+{% endblock %}

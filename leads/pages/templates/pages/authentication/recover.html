@@ -1,0 +1,132 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <title>Recurar Senha | PROXIA</title>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'pages/css/bootstrap.min.css' %}">
+        <link rel="icon" type="image/svg+xml" href="{% static 'pages/images/favicon_brain.svg' %}">
+        <script src="https://kit.fontawesome.com/2fc72043d5.js" crossorigin="anonymous"></script>
+
+        <style>
+            * {
+                font-family: 'Montserrat', sans-serif;
+            }
+            .login {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                background-color: #2a21b8;
+            }
+            .mauto{
+                margin: 0 auto;
+            }
+            .logo{
+                padding-bottom: 2em;
+            }
+
+            .btn-logar{
+                width: 100%;
+                border-radius: 3px;
+                border:none;
+                min-height: 50px;
+                font-size: 2rem;
+                font-weight: 800;
+                background-color: #2a21b8;
+                color: white;
+            }
+            .btn-logar:hover {
+                background-color: #F49300;
+                transition: 0.2s;
+                color: white;
+            }
+
+            span{
+                background-color: #2a21b8;
+                color:white;
+            }
+            input{
+                background-color: #f6f6f6;
+                border-radius: 3px;
+                min-height: 50px;
+            }
+
+            .input-group-addon{
+                color:white;
+                border:none;
+                background-color: #2a21b8;
+                padding: 1em 1.2em;
+            }
+
+            .form{
+                background-color: white;
+                padding: 2em 2em 1em 2em;
+                border-radius: 5px;
+                width: 100%;
+            }
+            .form .title {
+                font-weight: 800;
+                font-size: 1.6rem;
+                color: #2a21b8;
+                padding-bottom: 0.5em;
+            }
+            .error{
+                color:#d01721;
+                font-size: 1.4rem;
+            }
+        </style>
+    </head>
+    
+    <body>
+        <section class="login">
+            <div class="container">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <div class="max-widht" style="max-width: 400px; margin:0 auto;">
+                        <form method="POST" action="/auth/recover/">
+                            
+                            {% csrf_token %}
+                            <img class="img-responsive mauto logo" width="170px" src="{% static "pages/images/logo_header.png" %}" />
+                            
+                            <div class="form">
+                                <div class="form-group">
+                                    <p class="text-center title">Recuperar sua senha</p>
+                                </div>
+                                <div style="margin-bottom: 20px" class="input-group">
+                                    <span class="input-group-addon"><i class="fas fa-user"></i></span>
+                                    <input type="text" id="email" class="form-control" name="username" placeholder="E-mail cadastrado" required>
+                                </div>
+                                <div class="form-group text-center">
+                                    <button type="submit" class="btn btn-success btn-logar">Recuperar Senha</button>
+                                </div>
+                                {% if messages %}
+                                    {% for message in messages %}
+                                        <p class="text-center">As instruções para a recuperação de senha foram enviadas para o e-mail informado.</p>
+                                    {% endfor %}
+                                {% endif %}
+                                <hr />
+                                <p class="text-center"><a href="/login/">Voltar</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </body>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.10.2/jquery.min.js" type="text/javascript"></script>
+    <script src="{% static "pages/js/bootstrap.min.js" %}"></script>
+    <script src="{% static "pages/js/main.js" %}"></script>
+
+    <script>
+        $('#email').keyup(function(){
+            $(this).val($(this).val().toLowerCase());
+        });          
+    </script>
+</html>

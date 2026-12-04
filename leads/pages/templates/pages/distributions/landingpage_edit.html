@@ -1,0 +1,88 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section id="distribution" class="distribution-settings">
+    <div class="container-fluid">
+        <div class="distribution-panel">
+            <div class="distribution-header">
+                <div>
+                    <p class="distribution-kicker"><i class="glyphicon glyphicon-globe"></i> Integração</p>
+                    <h1>INTEGRAR LANDING PAGE</h1>
+                    <p class="distribution-subtitle">Siga os passos abaixo para conectar seu formulário ao PROXIA.</p>
+                </div>
+            </div>
+
+            <a class="distribution-back" href="/settings/distributions/landingpage/" title="Voltar para lista">
+                <i class="glyphicon glyphicon-chevron-left"></i> Voltar para formulários
+            </a>
+
+            <div class="distribution-card distribution-docs">
+                <div class="card-heading" style="margin-bottom: 22px;">
+                    <span class="card-icon"><i class="glyphicon glyphicon-file"></i></span>
+                    <div>
+                        <h2>Como integrar seu formulário</h2>
+                        <p>Token desta landing page: <code class="distribution-code-block" style="display: inline; padding: 4px 10px; border-radius: 6px; font-size: 1rem;">{{landingpage.token}}</code></p>
+                    </div>
+                </div>
+
+                <ol>
+                    <li>
+                        <p><strong>Adicione o script abaixo no rodapé do seu site</strong>, antes do fechamento da tag <code>&lt;/html&gt;</code>:</p>
+                        <pre class="distribution-code-block"><code>&lt;script async src="https://static.proxia.local/js/integration.js"&gt;&lt;/script&gt;</code></pre>
+                        <p style="font-size: 0.9em;">Já usa uma versão anterior do script (endereço <code>cloudfront.net</code>)? Substitua pela linha acima — o endereço antigo foi desativado.</p>
+                    </li>
+                    <li>
+                        <p><strong>Insira a classe <code>proxia</code></strong> nos formulários que deseja integrar (na própria tag <code>&lt;form&gt;</code> ou em um elemento que envolva o formulário):</p>
+                        <pre class="distribution-code-block"><code>&lt;form class="proxia" method="POST"&gt;</code></pre>
+                        <p style="font-size: 0.9em;">No <strong>Elementor</strong>, coloque <code>proxia</code> em <em>Avançado → Classes CSS</em> do widget de formulário.</p>
+                    </li>
+                    <li>
+                        <p><strong>Adicione o campo oculto com o token</strong> da sua landing page:</p>
+                        <pre class="distribution-code-block"><code>&lt;input type="hidden" value="{{landingpage.token}}" name="proxia_token"&gt;</code></pre>
+                    </li>
+                </ol>
+
+                <p>Feito isso, seu site já está pronto para enviar leads para o PROXIA. O script envia os dados quando o formulário é submetido e não altera o envio do formulário no seu site.</p>
+
+                <hr style="margin: 28px 0; border-color: #dedcfa;">
+
+                <p><strong>Nomes dos campos</strong></p>
+                <p>Use estes valores no atributo <code>name</code> dos campos. <strong>Nome, e-mail e telefone são obrigatórios</strong> — sem algum deles o lead não é criado:</p>
+                <ul>
+                    <li>Nome: <code>name</code> ou <code>nome</code></li>
+                    <li>E-mail: <code>email</code></li>
+                    <li>Telefone/celular: <code>phone</code>, <code>telefone</code> ou <code>tel</code></li>
+                </ul>
+                <p>Maiúsculas e minúsculas não importam, e nomes gerados por construtores de site (ex.: <code>form_fields[phone]</code> do Elementor) são reconhecidos pelo que está entre colchetes. Os demais campos do formulário também são enviados e aparecem na primeira mensagem do lead.</p>
+
+                <hr style="margin: 28px 0; border-color: #dedcfa;">
+
+                <p><strong>Exemplo completo</strong></p>
+                <pre class="distribution-code-block"><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+    &lt;head&gt;
+        &lt;meta charset="utf-8"&gt;
+        &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+        &lt;title&gt;PROXIA - Integração Formulário&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+        &lt;form class="proxia" method="POST"&gt;
+            &lt;input type="text" name="nome" placeholder="Nome"&gt;
+            &lt;input type="email" name="email" placeholder="E-mail"&gt;
+            &lt;input type="tel" name="telefone" placeholder="Telefone"&gt;
+            &lt;input type="hidden" value="{{landingpage.token}}" name="proxia_token"&gt;
+            &lt;button type="submit"&gt;ENVIAR&lt;/button&gt;
+        &lt;/form&gt;
+        &lt;script async src="https://static.proxia.local/js/integration.js"&gt;&lt;/script&gt;
+    &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+                <div style="margin-top: 28px;">
+                    <a class="distribution-secondary-button is-danger" href="/settings/forms/?remove=form"><i class="glyphicon glyphicon-remove"></i> Remover integração</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

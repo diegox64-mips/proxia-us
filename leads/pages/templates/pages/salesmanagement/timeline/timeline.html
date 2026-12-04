@@ -1,0 +1,124 @@
+{% extends 'pages/layout.html' %}
+
+{% load static %}
+
+{% block content %}
+<section class="timeline" id="timeline">
+    <div class="container">
+        <h1>Linha do Tempo</h1>
+    </div>
+    <div class="container-fluid">
+        <div class="container-content">
+            <div class="timeline_card">
+                <h3>Pré-Reserva</h3>
+                {% for r in prereservations %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{r.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{r.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{r.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{r.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{r.unit.name}} </p>
+                    <p><button class="center-block" onclick="window.location= '/chat/{{r.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Documentos Pendentes</h3>
+                {% for r in analysis.pending %}
+                {% with first_reservation=r.reservations.first %}
+                {% if first_reservation %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{first_reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{first_reservation.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{first_reservation.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{first_reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{first_reservation.unit.name}}</p>
+                    {% if r.reservations.count > 1 %}
+                    <p><small><strong>+{{r.reservations.count|add:"-1"}} unidades adicionais</strong></small></p>
+                    {% endif %}
+                    <p><button class="center-block" onclick="window.location= '/chat/{{first_reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endif %}
+                {% endwith %}
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Análise de Crédito Aprovada</h3>
+                {% for r in analysis.approved %}
+                {% with first_reservation=r.reservations.first %}
+                {% if first_reservation %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{first_reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{first_reservation.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{first_reservation.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{first_reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{first_reservation.unit.name}}</p>
+                    {% if r.reservations.count > 1 %}
+                    <p><small><strong>+{{r.reservations.count|add:"-1"}} unidades adicionais</strong></small></p>
+                    {% endif %}
+                    <p><button class="center-block" onclick="window.location= '/chat/{{first_reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endif %}
+                {% endwith %}
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Propostas</h3>
+                {% for r in proposal %}
+                <div class="timeline_card__lead" style="border-left: 5px solid {% if r.status == 'in_revision'%} #5ac53c {% elif  r.status == 'approved_by_manager' %} #e9ee56 {% elif  r.status == 'rejected' %} #433bc1 {% endif %} !important;">
+                    <p><strong>Id:</strong> {{r.reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{r.reservation.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{r.reservation.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{r.reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{r.reservation.unit.name}} </p>
+                    <p><button class="center-block" onclick="window.location= '/chat/{{r.reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Reserva Efetiva</h3>
+                {% for r in reservations %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{r.reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{r.reservation.lead.name}}</p>
+                    <p><strong>Valor:</strong>  {{r.reservation.unit.price}}</p>
+                    <p><strong>Empreendimento:</strong> {{r.reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{r.reservation.unit.name}} </p>
+                    <p><button class="center-block" onclick="window.location= '/chat/{{r.reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Contrato</h3>
+                {% for r in contracts.in_progress %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{r.proposal.reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{r.proposal.reservation.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{r.proposal.reservation.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{r.proposal.reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{r.proposal.reservation.unit.name}} </p>
+                    <p><button class="center-block" onclick="window.location= '/chat/{{r.proposal.reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endfor %}
+            </div>
+            <div class="timeline_card">
+                <h3>Venda</h3>
+                {% for r in contracts.complete %}
+                <div class="timeline_card__lead">
+                    <p><strong>Id:</strong> {{r.proposal.reservation.lead.id}}</p>
+                    <p><strong>Nome:</strong> {{r.proposal.reservation.lead.name}}</p>
+                    <!-- <p><strong>Valor:</strong>  {{r.proposal.reservation.unit.price}}</p> -->
+                    <p><strong>Empreendimento:</strong> {{r.proposal.reservation.unit.empreendimento.name}}</p>
+                    <p><strong>Unidade:</strong> {{r.proposal.reservation.unit.name}} </p>
+                    <p><button class="center-block" onclick="window.location= '/chat/{{r.proposal.reservation.lead.id}}';">Ir para o lead</button></p>
+                </div> 
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %} 
+
+{% block js %}
+{% endblock %}

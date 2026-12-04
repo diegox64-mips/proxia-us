@@ -1,0 +1,68 @@
+<style>
+    @media screen and (max-width: 1100px) {
+        .box-token {
+            min-width: 100% !important;
+            font-size: 1.7rem !important;
+        }
+    }
+</style>
+
+{% extends 'pages/layout.html' %}
+{% load static %} 
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content">
+                <div class="tab-pane in active" id="status">
+                    <div class="container-fluid">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <h2 class="text-center">Notificacões</h2>
+                                <hr width="45px" />
+                                <p class="text-center">Abaixo você tem todas as suas notificações</p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 col-md-offset-3">
+                                <table class="table table-base">
+                                    <thead>
+                                        <tr>
+                                            <th>Título</th>
+                                            <th></th>
+                                            <th></th>
+                                        </tr>
+                                        <tr class="separator" colspan="2"></tr>
+                                    </thead>
+                                    <tbody class="tbodytable">
+                                        {% for n in notifications %}
+                                        <tr>
+                                            <td>{{n.title}}</a></td>
+                                            <td><a class="btn btn-total center-block" style="width:100%; color: white;" href="?delete={{i.token}}">Visualizar</a></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if messages %}
+    {% for message in messages %}
+        <script>
+            let message = "{{message}}";
+            if (message == "limit") {
+                alert("Limite de contas atingidos.");
+            }
+        </script>
+    {% endfor %}
+{% endif %}
+{% endblock %}

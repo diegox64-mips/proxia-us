@@ -1,0 +1,101 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static "pages/css/bootstrap-datetimepicker.min.css" %}">
+{% endblock %}
+
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Simulações de Proposta</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerenciamento de simulações de crédito:</p>
+                </div>
+                <div class="col-md-12">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Simulações</h5>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <button class="btn btn-save" data-target="#filterModal" data-toggle="modal" style="font-size: 1.6rem;">Filtrar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    {% for p in proposals %}
+                                        <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; height: 80px; padding-top: 0;">
+                                            <div class="col-md-6">
+                                                <p><strong>Cliente: </strong>{{p.reservation.lead.name}}</p>
+                                                <p><strong>Corretor: </strong>{{p.reservation.lead.responsible|default_if_none:"Gestor"}}</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p><strong>Data de Criação: </strong>{{p.created_date}}</p>
+                                                <p><strong>Unidade: </strong>{{p.reservation.unit.empreendimento.name}} - {{p.reservation.unit}} - {{p.reservation.unit.number}} - {{p.reservation.unit.block}}</p>
+                                            </div>
+                                            <div class="col-md-3 text-right">
+                                                <ul class="list-inline" style="margin-top: 0.6em;">
+                                                    <li><a target="_blank" href="{{p.url}}"><button class="btn btn-settings-default">Visualizar</button></a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="filterModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Filtrar análises</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                <form action="?q=" method="GET">
+                    <div class="form-group col-md-6" style="margin-bottom: 0;">
+                        <label>Data de Inicio:</label>
+                        <input name="initial_created_date" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-from" type="text">
+                    </div>
+                    <div class="form-group col-md-6" style="margin-bottom: 0;">
+                        <label>Data de Final:</label>
+                        <input name="final_created_date" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-from" type="text">
+                    </div>
+                    <div class="col-md-12">
+                        <hr />
+                        <button type="submit" class="btn btn-save center-block" style="margin-top: 10px;">Filtrar</button>
+                    </div>
+                </form>
+            </div>        
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+<script>
+    $(function () {
+        $('.datetimepicker').datetimepicker({ 
+            locale: 'pt-Br',
+            format: 'L'
+        });
+    });
+</script>
+{% endblock%}

@@ -1,0 +1,254 @@
+{% extends 'pages/layout.html' %} 
+{% load static %} 
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            {% include 'pages/_menu_settings.html' %}
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Equipe</h2>
+                    <hr width="45px" />
+                    <p class="text-center">{% if teams %}Cadastre e edite os membros da equipe:{% else %}Você ainda não possui equipe cadastrada{% endif %}</p>
+                </div>
+                
+                <div class="col-md-12" style="padding: 2em">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading{{teams.company.pk}}">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5 >{{teams.company.name}}</h5>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <i style="margin-left: 1em; margin-top: 0.7em;" data-toggle="collapse" data-parent="#accordion" href="#collapse{{teams.company.pk}}" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse{{teams.company.pk}}" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading{{teams.company.pk}}">
+                                <div class="panel-body">
+                                    <h5>Equipe cadastrada</h5>
+                                    {% for u in teams.users %}
+                                    <div class="row users-list">
+                                        <div class="col-md-2">
+                                            <p data-editable-operator data-user="{{u.pk}}" data-field="name">{{u.first_name|default:"Sem Nome"}}</p>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <p data-editable-operator data-user="{{u.pk}}" data-field="username">{{u.username}}</p>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <p>{% if u.workspace == "homeoffice" %} Home Office {% elif u.workspace == "plantao" %} Plantão {% else %} Não Preenchido {% endif %}</p>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <p>{% if u.online  %} Online {% else %} Offline {% endif %}</p>
+                                        </div>
+                                        <div class="col-md-1">
+                                            <p>{% if u.role == "recepcionistas" %}Recepcionista{% elif u.role == "clientes" %}Gestor{% else %}Corretor{% endif %}</p>
+                                        </div>
+                                        <div class="col-md-3 text-right">
+                                            <ul class="list-inline">
+                                                {% if u.is_active %}
+                                                {% if u.role != "recepcionistas" %}
+                                                <li><button onclick="showUserEditModal({{u.pk}})" class="btn btn-settings-default">Mudar permissão</button></li>
+                                                {% endif %}
+                                                <li><button onclick="changeTeamStatus({{u.pk}}, 'False', 'user');" class="btn btn-settings-default">Desativar</button></li>
+                                                {% else %}
+                                                <li><button onclick="resendEmail({{u.pk}});" class="btn btn-settings-default">Reenviar acesso</button></li>
+                                                <li><button onclick="changeTeamStatus({{u.pk}}, 'True', 'user');" class="btn btn-settings-default">Ativar</button></li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </div>                                    
+                                    {% endfor %}
+                                    <button onclick="showUserInsertModal({{teams.company.pk}});" class="btn btn-default center-block btn-save">Cadastrar novo Usuário</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newUserModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 class="text-center">Cadastre um novo usuário:</h4>
+                <form action="/api/internal/companies/" method="POST">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" name="full_name" placeholder="Nome Completo" required>
+                    <input type="email" class="form-control" name="email" placeholder="E-mail" required>
+                    <input type="text" class="form-control" name="phone" placeholder="Telefone">
+                    <input type="text" class="form-control" name="cpf" placeholder="CPF" maxlength="14">
+                    <input type="text" class="form-control" name="pix_key" placeholder="Chave PIX (Recebimento Comissão)">
+                    <select name="role" class="form-control" required>
+                        <option value="">Selecione a Permissão</option>
+                        <option value="clientes">Gestor</option>
+                        <option value="operadores">Operador</option>
+                        <option value="recepcionistas">Recepcionista</option>
+                    </select>
+                    <input type="hidden" name="create_user" value="create_user">
+                    <input type="hidden" id="company" name="company">
+                    <button type="submit" class="btn btn-default center-block btn-save">Cadastrar</button>
+                    <button type="button" data-dismiss="modal" class="btn btn-default center-block btn-ghost">Cancelar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="editUserModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 class="text-center">Trocar permissões de:</h4>
+                <form action="/api/internal/companies/" method="POST">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" id="editFullName" name="full_name" placeholder="Nome Completo">
+                    <input type="text" class="form-control" id="editPhone" name="phone" placeholder="Telefone">
+                    <input type="text" class="form-control" id="editCpf" name="cpf" placeholder="CPF" maxlength="14">
+                    <input type="text" class="form-control" id="editPixKey" name="pix_key" placeholder="Chave PIX (Recebimento Comissão)">
+                    <select name="role" class="form-control" required>
+                        <option value="">Selecione a Permissão</option>
+                        <option value="clientes">Gestor</option>
+                        <option value="operadores">Operador</option>
+                        <option value="recepcionistas">Recepcionista</option>
+                    </select>
+                    <input type="hidden" name="edit_user" value="edit_user">
+                    <input type="hidden" id="editUser" name="editUser">
+                    
+                    <div class="form-group text-center alert">
+                        <span><strong>Importante</strong><br />Ao trocar a permissão desse usuário seus leads ficarão<br />com o gestor desta equipe.</span>
+                    </div>
+                    <button type="submit" class="btn btn-default center-block btn-save">Atualizar</button>
+                    <button type="button" data-dismiss="modal" class="btn btn-default center-block btn-ghost">Cancelar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'pages/settings/__distribution_modals.html' %}
+
+{% endblock %}
+
+{% block js %}
+
+{% if request.GET.err == "true" and request.GET.max_user == "true" %}
+<script>alert("Número máximo de usuários atingido!");</script>
+{% endif %}
+{% if request.GET.err == "true" and request.GET.missing_permission == "true" or request.GET.err == "true" and request.GET.invalid_permission == "true" %}
+<script>alert("Não é possível cadastrar o usuário sem uma permissão válida.");</script>
+{% endif %}
+
+{% if messages %}
+    {% for m in messages %}
+        {% if m == "edit_success" %}
+        <script>alert("Atualizado!");</script>
+        {% endif %}
+    {% endfor %}
+{% endif %}    
+        
+<script>
+    $('body').on('click', '[data-editable-operator]', function(){
+        var old_value = $(this).text();
+        console.log(old_value);
+        var $input = $('<input />').val(old_value);
+        $(this).replaceWith($input);
+        
+        var attributes = $(this).prop("attributes");
+    
+        var save = function(){
+            var $p = $('<p />').text( $input.val() );
+            $.each(attributes, function() {
+                $p.attr(this.name, this.value);
+            });
+            $input.replaceWith( $p );
+    
+            if ($input.val() != old_value) {
+                $.ajax({
+                    url: '/settings/central/teams/',
+                    type: 'POST',
+                    data:{type: "operator", field: $p.data("field"), user: $p.data("user"), value: $input.val()},
+                    dataType: "json",
+                    success: function(data) {
+                        if (data.error != null || data.error != undefined) {
+                            if (data.error == "already_exist") {
+                                alert("E-mail já cadastrado na plataforma, tente novamente...!");
+                            } else {
+                                alert("Ocorreu um erro ao atualizar o usuário, tente novamente..");
+                            }
+                            location.reload();
+                            return false;
+                        }
+                        return true;
+                    }
+                });
+            }
+        };
+        
+        $input.one('blur', save).focus();
+    });
+
+    function changeTeamStatus(pk, status, type) {
+        var msg = status == "False" ? "desativar" : "ativar";
+        var msgCompl = type == "team" ? "essa equipe" : "esse usuário";
+
+        if (window.confirm(`Tem certeza que deseja ${msg} ${msgCompl}?`)) {
+            $.ajax({
+                url: `/settings/central/teams/?${type}=${pk}&status=${status}`,
+                type: 'GET',
+                success: function(data) {
+                    location.reload();
+                }
+            }); 
+            return true;
+        }
+        return false;
+    }
+
+    function resendEmail(user) {
+        $.ajax({
+            url: '/api/internal/companies/',
+            type: 'POST',
+            data:{resend_mail: true, pk: user},
+            dataType: "json",
+            success: function(data) {
+                alert("Acesso reenviado!");
+            }
+        });
+    }
+
+    function showUserInsertModal(company) {
+        $("#company").val(company);
+        $('#newUserModal').modal({ show:true });
+    }
+
+
+    function showUserEditModal(user) {
+        $('#editUserModal').modal({ show:true });
+        $.ajax({
+            url: '/api/internal/companies/',
+            type: 'GET',
+            data:{pk: user},
+            dataType: "json",
+            success: function(data) {
+                $("#editFullName").val(data.full_name || "");
+                $("#editPhone").val(data.phone || "");
+                $("#editCpf").val(data.cpf || "");
+                $("#editPixKey").val(data.pix_key || "");
+                $("#editUser").val(data.pk);
+            }
+        });
+    }
+</script>
+{% endblock %}

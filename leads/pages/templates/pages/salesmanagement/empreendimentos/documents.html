@@ -1,0 +1,116 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie às unidades do empreendimento:</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="heading_BM">
+                                    <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                        <div class="col-md-6" style="padding-left: 0;">
+                                            <h5>Lista de Documentos</h5>
+                                        </div>
+                                        <div class="col-md-6 text-right">
+                                            <i style="margin-left: 1em; margin-top: 1em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                    <div class="panel-body">
+                                        {% for d in documents %}
+                                            <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; min-height: 80px; padding-top: 0;">
+                                                <div class="col-md-8">
+                                                    <p><strong>Nome: </strong>{{d.name}}</p>
+                                                    <p><strong>Tipo: </strong>{{d.get_doc_type_display}}</p>
+                                                    <p><strong>Arquivo: </strong><a href="{{d.source}}" target="_blank">{{d.source}}</a></p>
+                                                </div>
+                                                <div class="col-md-4 text-right">
+                                                    {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                                    <a href="?delete=true&id={{d.pk}}"><button class="btn btn-settings-default">Excluir</button></a>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                        {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                        <button data-toggle="modal" data-target="#newUnitModal" class="btn btn-default center-block btn-save">Cadastrar novo Arquivo</button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newUnitModal" role="dialog">
+    <div class="modal-dialog" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre uma nova Unidade:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="/settings/central/empreendimentos/{{empreendimento.pk}}/documents/" enctype="multipart/form-data" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-12">
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Tipo do documento:</label>
+                            <select id="doc_type" onchange="ShowAlert();" name="doc_type" class="form-control" required>
+                                <option value="planta">Planta</option>
+                                <option value="foto">Foto</option>
+                                <option value="documento">Documento</option>
+                                <option value="booking">Booking</option>
+                                <option value="tabela">Tabela</option>
+                                <option value="contract">Contrato</option>
+                            </select>
+                        </div>
+                        <div class="form-group text-center alert" style="display: none;">
+                            <span><strong>Importante</strong><br />Ao subir o documento de contrato, certifique-se que já fez todas as alterações necessárias para dinamizar a assinatura do contrato.</span>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome: <span style="font-size: 1.2rem;">(opcional)</span></label>
+                            <input type="text" style="display: block" class="form-control" name="name">
+                        </div>
+                        <div class="form-group">
+                            <label>Documento:</label>
+                            <input type="file" multiple style="display: block" class="form-control" name="file" accept=".png,.jpg,.jpge,.pdf">
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px;">
+                            <hr />
+                            <button type="submit" class="btn center-block btn-save" style="padding: 10px 10px 10px 10px; width: 50%; margin-top: 27px; font-size: 1.8rem;">Cadastrar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    function ShowAlert() {
+        $('.alert').toggle($('#doc_type option:selected').text() === 'Contrato');
+    }
+</script>
+{% endblock %}

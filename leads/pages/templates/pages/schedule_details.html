@@ -1,0 +1,166 @@
+{% extends 'pages/layout.html' %}
+{% load phone_number %}
+{% load static %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static 'pages/css/bootstrap-datetimepicker.min.css' %}">
+<link rel="stylesheet" href="{% static 'pages/css/schedule-ticket.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<main class="visit-page">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-info" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <article class="visit-ticket{% if is_history %} visit-ticket--history{% endif %}">
+    <header class="visit-ticket__header">
+      <div class="visit-ticket__brand">
+        {% if ticket.enterprise_logo %}
+          <img class="visit-ticket__logo"
+               src="{{ ticket.enterprise_logo }}"
+               alt="Logo de {{ ticket.enterprise_name }}">
+        {% else %}
+          <span class="visit-ticket__logo visit-ticket__placeholder">Empreendimento</span>
+        {% endif %}
+        <div>
+          <div class="visit-ticket__eyebrow">
+            {{ ticket.enterprise_name|default:"Empreendimento não informado" }}
+          </div>
+          <h1 class="visit-ticket__title">{{ ticket.lead_name|default:"Nome não informado" }}</h1>
+          {% if can_open_lead %}
+            <a href="/chat/{{ schedule.lead_id }}/">Ir para o lead</a>
+          {% endif %}
+        </div>
+      </div>
+      <div>
+        <div class="visit-ticket__badge">
+          {% if is_history %}Histórico · somente leitura{% else %}Agendamento{% endif %}
+        </div>
+        <div class="visit-ticket__date">
+          {{ ticket.publish_at|date:"d/m/Y · H:i"|default:"Data não informada" }}
+        </div>
+      </div>
+    </header>
+
+    <dl class="visit-ticket__facts">
+      <div>
+        <dt>Corretor</dt>
+        <dd>{{ ticket.responsible_name|default:"Carteira do gestor" }}</dd>
+      </div>
+      <div>
+        <dt>Telefone</dt>
+        <dd>{{ ticket.phone|phone_number|default:"Não informado" }}</dd>
+      </div>
+      <div>
+        <dt>E-mail</dt>
+        <dd>{{ ticket.email|default:"Não informado" }}</dd>
+      </div>
+      <div>
+        <dt>Empreendimento</dt>
+        <dd>{{ ticket.enterprise_name|default:"Não informado" }}</dd>
+      </div>
+      <div>
+        <dt>Status do lead</dt>
+        <dd>{{ ticket.condition_name|default:"Não informado" }}</dd>
+      </div>
+    </dl>
+
+    {% if is_history %}
+      <section aria-labelledby="history-outcome">
+        <h2 id="history-outcome" class="visit-ticket__heading">A Visita Ocorreu?</h2>
+        <p>{{ ticket.outcome_label }}</p>
+        <p>Este agendamento foi preservado como histórico e não pode ser alterado.</p>
+        {% if replacement_schedule %}
+          <a class="visit-button" href="/schedules/{{ replacement_schedule.pk }}/">
+            Ver próximo agendamento
+          </a>
+        {% endif %}
+      </section>
+    {% else %}
+      <div class="visit-ticket__actions">
+        <section>
+          {% if can_mark_outcome %}
+            <form action="/schedules/{{ schedule.pk }}/" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="outcome">
+              <input type="hidden" name="booking_operation_id" value="{{ booking_operation_id }}">
+              <input type="hidden" name="booking_revision" value="{{ booking_revision }}">
+              <fieldset class="visit-outcome">
+                <legend>A Visita Ocorreu?</legend>
+                <div class="visit-outcome__row">
+                  <label class="visit-choice">
+                    <input type="radio" name="finished" value="sim" required
+                           {% if ticket.outcome == 'completed' %}checked{% endif %}>
+                    <span>SIM</span>
+                  </label>
+                  <label class="visit-choice">
+                    <input type="radio" name="finished" value="nao" required
+                           {% if ticket.outcome == 'no_show' %}checked{% endif %}>
+                    <span>NÃO</span>
+                  </label>
+                  <button type="submit" class="visit-button visit-button--save">SALVAR</button>
+                </div>
+              </fieldset>
+            </form>
+          {% else %}
+            <h2 class="visit-ticket__heading">A Visita Ocorreu?</h2>
+            <p>O registro de presença será liberado após o horário da visita.</p>
+          {% endif %}
+        </section>
+
+        {% if can_edit_schedule %}
+          <section class="visit-reschedule">
+            <h2 class="visit-ticket__heading">Reagendar / Retorno de Visita</h2>
+            <form action="/schedules/{{ schedule.pk }}/" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reschedule">
+              <input type="hidden" name="booking_operation_id" value="{{ booking_operation_id }}">
+              <input type="hidden" name="booking_revision" value="{{ booking_revision }}">
+              <label for="visit-date">Nova data e horário</label>
+              <div class="form-group input-group visit-date-picker">
+                <input id="visit-date" name="date" class="form-control"
+                       placeholder="dd/mm/aaaa hh:mm" autocomplete="off" required>
+                <span class="input-group-addon visit-reschedule__calendar" title="Abrir calendário">
+                  <i class="glyphicon glyphicon-calendar" aria-hidden="true"></i>
+                </span>
+              </div>
+              <button type="submit" class="visit-button">CONFIRMAR NOVA DATA</button>
+            </form>
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <footer class="visit-ticket__footer">
+      <a class="visit-button visit-button--footer" href="/schedules/">VOLTAR PARA A AGENDA</a>
+      {% if can_delete_schedule %}
+        <form action="/schedules/{{ schedule.pk }}/" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="booking_operation_id" value="{{ booking_operation_id }}">
+          <input type="hidden" name="booking_revision" value="{{ booking_revision }}">
+          <button type="submit" class="visit-button visit-button--footer visit-ticket__delete">EXCLUIR AGENDAMENTO</button>
+        </form>
+      {% endif %}
+    </footer>
+  </article>
+</main>
+{% endblock %}
+
+{% block js %}
+{% if can_edit_schedule %}
+<script src="{% static 'pages/js/moment-with-locales.js' %}"></script>
+<script src="{% static 'pages/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script>
+  $(function () {
+    $('.visit-date-picker').datetimepicker({
+      locale: 'pt-br',
+      format: 'DD/MM/YYYY HH:mm'
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

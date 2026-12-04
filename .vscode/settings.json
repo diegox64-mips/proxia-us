@@ -1,0 +1,5 @@
+{
+  "terminal.integrated.fontFamily": "MesloLGS NF, JetBrainsMono Nerd Font, DejaVu Sans Mono, monospace",
+  "terminal.integrated.gpuAcceleration": "off",
+  "terminal.integrated.customGlyphs": true
+}

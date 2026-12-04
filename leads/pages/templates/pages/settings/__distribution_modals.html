@@ -1,0 +1,41 @@
+{% load static %} 
+
+<!-- DUTY MODAL -->
+<div class="modal fade modal-alert distribution-picker-modal" id="duty_modal" tabindex="-1" role="dialog" aria-labelledby="distribution-picker-title">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+                <div class="distribution-modal-header-content">
+                    <p class="distribution-modal-kicker"><i class="glyphicon glyphicon-random"></i> Configuração de leads</p>
+                    <h4 class="modal-title" id="distribution-picker-title">DISTRIBUIÇÃO AUTOMÁTICA</h4>
+                    <p class="distribution-modal-subtitle">Configure como os novos leads serão encaminhados para sua equipe.</p>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="distribution-modal-options">
+                    <a class="distribution-modal-option" href="/settings/distributions/facebook/">
+                        <span class="distribution-modal-option-icon distribution-modal-option-icon--facebook"><i class="glyphicon glyphicon-bullhorn"></i></span>
+                        <span><strong>Campanhas do Facebook</strong><small>Distribua leads de formulários e anúncios.</small></span>
+                        <i class="glyphicon glyphicon-chevron-right distribution-modal-option-arrow"></i>
+                    </a>
+                    <a class="distribution-modal-option" href="/settings/distributions/landingpage/">
+                        <span class="distribution-modal-option-icon distribution-modal-option-icon--landingpage"><i class="glyphicon glyphicon-globe"></i></span>
+                        <span><strong>Landing pages</strong><small>Configure a distribuição dos leads do site.</small></span>
+                        <i class="glyphicon glyphicon-chevron-right distribution-modal-option-arrow"></i>
+                    </a>
+                    <a class="distribution-modal-option" href="/settings/distributions/operators/">
+                        <span class="distribution-modal-option-icon distribution-modal-option-icon--operators"><i class="glyphicon glyphicon-user"></i></span>
+                        <span><strong>Operadores</strong><small>Escolha corretores ou configure a roleta manual.</small></span>
+                        <i class="glyphicon glyphicon-chevron-right distribution-modal-option-arrow"></i>
+                    </a>
+                    <a class="distribution-modal-option" href="/settings/distributions/whatsapp/">
+                        <span class="distribution-modal-option-icon distribution-modal-option-icon--whatsapp"><i class="glyphicon glyphicon-comment"></i></span>
+                        <span><strong>WhatsApp</strong><small>Encaminhe leads recebidos pelo WhatsApp.</small></span>
+                        <i class="glyphicon glyphicon-chevron-right distribution-modal-option-arrow"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

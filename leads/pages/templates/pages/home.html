@@ -1,0 +1,848 @@
+{% extends 'pages/layout.html' %}
+
+{% load static %}
+{% load map_status_flow %} 
+
+{% block head_script%}
+<link rel="stylesheet" href="{% static 'pages/css/bootstrap-datetimepicker.min.css' %}">
+<link rel="stylesheet" href="{% static 'pages/css/kanban.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="filterLeads">
+    <div class="container-fluid">
+        <div class="row filter">
+            <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+                <ul>
+                    <li>
+                        <a {% if not request.user_agent.is_mobile %} class="filter-active" {% endif %} id="filter_btn">
+                            <img class="img-responsive mauto" src="{% static 'pages/images/search_icon.png' %}" alt="">Filtro de<br />Leads
+                        </a>
+                    </li>
+                    {% if user_role != "operadores" %}
+                    <li>
+                        <a id="select_btn">
+                            <img class="img-responsive mauto" src="{% static 'pages/images/check_icon.png' %}" alt="">Selecionar<br />Leads
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-lg-8 col-md-8 col-sm-6 col-xs-12">
+                <div id="filter-leads" {% if request.user_agent.is_mobile %}style="display: none;"{% endif %}>
+                    <h3 class="text-center">FILTRO DE LEADS</h3>
+                    <form action="/leads/" method="GET">
+                        <div class="col-md-4 form-group filter-key-field">
+                            <label>Nome</label>
+                            <input type="text" class="form-control" name="name">
+                        </div>
+                        <div class="col-md-4 form-group filter-key-field">
+                            <label>Telefone</label>
+                            <input type="text" class="form-control phonenumber" name="phone">
+                        </div>
+                        <div class="col-md-4 form-group filter-key-field">
+                            <label>E-mail</label>
+                            <input type="text" class="form-control" name="email" value="{{ request.GET.email|default:'' }}" placeholder="Digite o e-mail ou parte dele" autocomplete="email">
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label>Campanha</label>
+                            <select name="campaign" class="form-control">
+                                <option value="">Selecione</option>
+                                {% for cam in campaigns %}
+                                <option value="{{cam.name}}">{{cam.name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label>Status</label>
+                            <select name="condition" class="form-control">
+                                <option value="">Selecione</option>
+                                {% for s in statuses %}
+                                    <option value="{{s.pk}}">{{s.name}} ({{s.flow|map_status_flow}})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% if user_role != "operadores" %}
+                        <div class="col-md-4 form-group">
+                            <label>Responsável</label>
+                            <select name="responsible" class="form-control">
+                                <option value="">Selecione</option>
+                                {% for o in operators %}
+                                <option value="{{o.pk}}">{{o.name}}</option>
+                                {% endfor %}    
+                            </select>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-4 form-group">
+                            <label>Canal de Entrada</label>
+                            <select name="provider" class="form-control">
+                                <option value="">Selecione</option>
+                                <option value="carteira-corretor">Carteira Corretor</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="ia-luna">IA Luna</option>
+                                <option value="roleta-banca">Roleta/Vez</option>
+                                <option value="fb_mkt">Facebook ADS</option>
+                                <option value="site">Site</option>
+                                <option value="email">E-mail</option>
+                                                                                                <option value="whatsapp-bot">WhatsApp Bot</option>
+                                <option value="off">Off</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label>Área de Interesse</label>
+                            <select name="interest" class="form-control">
+                                <option value="">Selecione</option>
+                                {% for i in interest_area %}
+                                <option value="{{i.pk}}">{{i.area|title}} - {{i.name}}</option>
+                                {% endfor %}    
+                            </select>
+                        </div>
+                        <div class="col-md-4 form-group">
+                            <label>Tempo de Atendimento</label>
+                            <select name="last_update" class="form-control">
+                                <option value="">Selecione</option>
+                                <option value="0">N/A</option>
+                                <option value="900">15 min</option>
+                                <option value="3600">1 hora</option>
+                                <option value="14400">4 horas</option>
+                                <option value="28800">8 horas</option>
+                                <option value="43200">12 horas</option>
+                                <option value="57600">16 horas</option>
+                                <option value="57601">Mais de 16 horas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2 form-group">
+                            <label>Data de Entrada</label>
+                            <input type="text" class="form-control datetimepicker" name="date" />
+                        </div>
+                        <div class="col-md-2 form-group">
+                            <label>Última Atualização</label>
+                            <input type="text" class="form-control datetimepicker" name="modified_date" />
+                        </div>
+                        <div id="advancedFilter" style="display: none;">
+                            <div class="col-md-4 form-group">
+                                <label>Tipo da renda:</label>
+                                <input type="text" class="form-control" name="type_income">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Renda total:</label>
+                                <select name="total_income" class="form-control">
+                                    <option value="">Selecione</option>
+                                    <option value="1800,00">Até R$ 1800,00</option>
+                                    <option value="1801,00">De R$ 1801,00 até R$ 2600,00</option>
+                                    <option value="2601,00">De R$ 2601,00 até R$ 3999,00</option>
+                                    <option value="4000,00">De R$ 4000,00 até R$ 7000,00</option>
+                                    <option value="7000,00">Acima de R$ 7000,00</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Empreendimento interessado:</label>
+                                <input type="text" class="form-control" name="enterprise">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Idade:</label>
+                                <input type="text" class="form-control" name="age">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Cidade:</label>
+                                <input type="text" class="form-control" name="city">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Bairro:</label>
+                                <input type="text" class="form-control" name="neighborhood">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Pendência no Documento:</label>
+                                <select name="doc_pend" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="sim">Sim</option>
+                                    <option value="nao">Não</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Tipologia:</label>
+                                <select name="tipologia" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="1">1 Quarto</option>
+                                    <option value="2">2 Quartos</option>
+                                    <option value="3">3 Quartos</option>
+                                    <option value="+">Mais de 3 Quartos</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Conceito de Lazer:</label>
+                                <select name="lazer" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="aberto">Aberto</option>
+                                    <option value="fechado">Fechado</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Declara imposto de renda:</label>
+                                <select name="irf" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="sim">Sim</option>
+                                    <option value="nao">Não</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Objetivo:</label>
+                                <select name="target" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="moradia">Moradia</option>
+                                    <option value="investimento">Investimento</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Período Início</label>
+                                <input type="text" class="form-control datetimepicker" name="date_from" />
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Período Final</label>
+                                <input type="text" class="form-control datetimepicker" name="date_to" />
+                            </div>
+                             <div class="col-md-2 form-group">
+                                <label>Data Venda - Início</label>
+                                <input type="text" class="form-control" name="date_of_sale_initial" id="date_of_sale_initial"/>
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Data Venda - Final</label>
+                                <input type="text" class="form-control" name="date_of_sale_final" id="date_of_sale_final" />
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Situação:</label>
+                                <select name="status" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option value="1">Pendente</option>
+                                    <option value="2">Visualizado</option>
+                                    <option value="3">Atendido</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-md-offset-8 form-group">
+                            <button class="link-info filter-advanced-toggle" style="float: right;" type="button" onclick="toggleAdvancedFilter();">+ Filtro avançado</button>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <input type="hidden" name="page" value="1">
+                            <button type="submit" onclick="ga('send', 'event', 'leads', 'leads_click__filter', 'leads_filter');" class="btn center-block filter-search-button">
+                                <span class="glyphicon glyphicon-search" aria-hidden="true"></span>
+                                <span>BUSCAR</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div id="select_leads" style="display: none;">
+                    <h3 class="text-center">SELECIONE A OPERAÇÃO DESEJADA</h3>
+                    <div class="col-md-6 form-group">
+                        <select class="form-control" name="selectOption" id="selectOption">
+                            <option value="">Selecione...</option>
+                            <option value="excludeAll">Excluir Selecionados</option>
+                            <option value="transferAll">Transferir lead para...</option>
+                        </select>
+                        <label id="selectTitle" style="display: none; margin-top: 15px; margin-left: 5px;">Selecione para onde quer transferir:</label>
+                        <select class="form-control selection-targets" name="selectUser" id="selectUser" multiple style="display: none;">
+                            {% if user_role == "clientes" %}<option value="gestor">Gestor</option>{% endif %}
+                            {% for o in operators %}
+                            <option value="{{o.pk}}">{{o.name}}</option>
+                            {% endfor %}                       
+                        </select>
+                        <div id="selectSubTitle" class="selection-helper" style="display: none;">
+                            <span class="glyphicon glyphicon-info-sign selection-helper-icon" aria-hidden="true"></span>
+                            <span>Ao clicar em um nome, se você segurar CTRL ou CMD, consegue selecionar mais de um destino.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group">
+                        <button type="button" class="btn selection-complete-button" onclick="$(this).attr('disabled', true); SelectValues();">
+                            <span class="glyphicon glyphicon-ok" aria-hidden="true"></span>
+                            <span>CONCLUIR</span>
+                        </button>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if user_role != "operadores" %}
+<section class="leads-total">
+    <div class="container">
+        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <p class="text-center">
+                <a href="/leads/" style="margin-bottom: 0.5em;" class="btn btn-gestor">Gestor ({{gestor}}/{{gestor_totalunanswered}})</a>
+                {% for o in operators %}
+                <a href="/leads?responsible={{o.pk}}" style="margin-bottom: 0.5em;" class="btn btn-users">{{o.name}} ({{o.leads}}/{{o.unanswered}})</a>
+                {% endfor %}
+            </p>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="leads">
+    <div class="container-fluid">
+        <div class="row" style="margin-bottom: 15px;">
+            <div class="col-md-12">
+                <div class="kanban-toolbar">
+                    <div class="kanban-switch">
+                        <button type="button" id="viewTableBtn" class="active"><span class="glyphicon glyphicon-th-list"></span>Tabela</button>
+                        <button type="button" id="viewKanbanBtn"><span class="glyphicon glyphicon-th-large"></span>Kanban</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="leadsTableView">
+        {% if not request.user_agent.is_mobile %}
+        <table class="table table-base">
+            <thead>
+                <tr>
+                    <th class="chkBox" style="display: none;" ><input type="checkbox" name="all" id="markAll" class="chkBoxSelect markAll" /></th>
+                    {% if user_role != "operadores" %}<th>Responsável</th>{% endif %}
+                    <th>Nome</th>
+                    <th>Campanha</th>
+                    <th>Dt. de Chegada</th>
+                    <th>Dt. Última Atualização</th>
+                    <th>Rede</th>
+                    <th>TA</th>
+                    <th>Status</th>
+                    <th>Rating</th>
+                    <th>Situação</th>
+                </tr>
+                <tr class="separator" colspan="2"></tr>
+            </thead>
+            <tbody class="tbodytable">
+                {% for lead in leads %}
+                <tr>
+                    <td class="chkBox" style="display: none;"><input value="{{lead.pk}}" id="chkBoxSelect[]" class="chkBoxSelect" name="chkBoxSelect" type="checkbox"/></td>
+                    {% if user_role != "operadores" %}
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.responsible|default_if_none:"Gestor"}}</a></td>
+                    {% endif %}
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.name|default_if_none:"Sem nome"}}</a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.campaign|truncatechars:25}}</a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.created_date|date:"d/m/Y H:i"}}</a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.modified_date|date:"d/m/Y H:i"}}</a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/"><img src="{% get_static_prefix %}pages/images/icons/{{ lead.provider }}_icon.png" width="35"></a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.get_TA}}</td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.condition|default_if_none:"N/A"}}</a></td>
+                    <td><a onclick="setLastPage();" href="/chat/{{lead.pk}}/">{{lead.rating}}</td>
+                    <td>
+                        <a onclick="setLastPage();" href="/chat/{{lead.pk}}/">
+                            {% if lead.status == '1' %}
+                            <img class="img-responsive mauto" src="{% static 'pages/images/danger_icon.png' %}">
+                            {% elif lead.status == '2' %} 
+                            <img class="img-responsive mauto" src="{% static 'pages/images/warning_icon.png' %}">
+                            {% else %} 
+                            <img class="img-responsive mauto" src="{% static 'pages/images/success_icon.png' %}">
+                            {% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="col-sm-12 col-xs-12 chkBox" style="display: none;">
+                <p class="text-center"><input type="checkbox" name="all" id="markAll" class="chkBoxSelect markAll" /> Selecinonar todos os leads</p>
+            </div>
+            {% for lead in leads %}
+                <div class="col-sm-2 col-xs-2 chkBox" style="display: none;">
+                    <input value="{{lead.pk}}" id="chkBoxSelect[]" class="chkBoxSelect" name="chkBoxSelect" type="checkbox" style="margin-top: 6em;"/>
+                </div>
+                <div class="col-sm-12 col-xs-12 mobileLeadBox">
+                    <div class="leads_box_status_{{lead.status}}">
+                        <a href="/chat/{{lead.pk}}/">
+                            <p><strong>Responsável: </strong>{{lead.responsible.first_name|default_if_none:"Gestor"}}</p>
+                            <p><strong>Nome: </strong>{{lead.name|default_if_none:"Sem nome"}}</p>
+                            <p><strong>Campanha: </strong>{{lead.campaign|truncatechars:25|default_if_none:"N/A" }}</p>
+                            <p><strong>Dt. de Chegada: </strong>{{lead.created_date|date:"d/m/Y H:i"}}</p>
+                            <p><strong>Dt. Última Atualização: </strong>{{lead.modified_date|date:"d/m/Y H:i"}}</p>
+                            <p><strong>Rede: </strong><img src="{% get_static_prefix %}pages/images/icons/{{ lead.provider }}_icon.png" width="35""></p>
+                            <p><strong>TA: </strong>{{lead.get_TA}}</p>
+                            <p><strong>Status: </strong>{{lead.condition|default_if_none:"N/A"}}</p>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+        </div>
+        <div id="leadsKanbanView" style="display:none;">
+            <div class="kanban-group-tabs">
+                {% for group in kanban_groups %}
+                <button type="button" class="kanban-group-tab{% if forloop.first %} active{% endif %}" data-group="{{ group.slug }}">{{ group.label }}</button>
+                {% endfor %}
+            </div>
+            {% for group in kanban_groups %}
+            <div class="kanban-board kanban-board--{{ group.slug }}"{% if not forloop.first %} style="display:none;"{% endif %}>
+                {% for col in group.columns %}
+                <div class="kanban-column kanban-column--{{ col.status|status_color_class }}" data-condition="{{ col.status.pk }}" data-total="{{ col.total }}">
+                    <div class="kanban-column__header">
+                        <span class="kanban-column__title">{{ col.status.name }}</span>
+                        <span class="kanban-column__count">{{ col.total }}</span>
+                    </div>
+                    <div class="kanban-column__body">
+                        {% if col.total == 0 %}<div class="kanban-empty">Sem leads</div>{% else %}<div class="kanban-empty kanban-loading">Carregando...</div>{% endif %}
+                    </div>
+                    {% if col.total > kanban_page_size %}
+                    <div class="kanban-column__footer">
+                        <button type="button" class="btn btn-link btn-sm btn-load-more" data-condition="{{ col.status.pk }}" data-offset="{{ kanban_page_size }}">Carregar mais</button>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<div class="container-fluid">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-center">
+    {% if leads.has_other_pages %}
+        <ul class="pagination">
+            {% if leads.has_previous %}
+                <li class="padding-pagination"><a href="/leads/?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}{% if not '&' in key %}&{%endif%}{{key}}={{value}}{% endif %}{% endfor %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-backward"></i></a></li>
+                <li class="padding-pagination"><a href="/leads/?page={{leads.previous_page_number}}{% for key, value in request.GET.items %}{% if key != 'page' %}{% if not '&' in key %}&{%endif%}{{key}}={{value}}{% endif %}{% endfor %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+            {% else %}
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-backward"></i></a></li>
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+            {% endif %}
+            {% for i in leads.paginator.page_range %}
+                {% if leads.number == i %}
+                    <li class="padding-pagination active"><span>{{ i }} <span class="sr-only">(current)</span></span></li>
+                {% elif i > leads.number|add:'-7' and i < leads.number|add:'7' %}
+                    <li class="padding-pagination page-item"><a class="page-link" href="/leads/?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}{% if not '&' in key %}&{%endif%}{{key}}={{value}}{% endif %}{% endfor %}">{{ i }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if leads.has_next %}
+                <li class="padding-pagination"><a href="?page={{ leads.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}{% if not '&' in key %}&{%endif%}{{key}}={{value}}{% endif %}{% endfor %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+                <li class="padding-pagination"><a href="?page={{ leads.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}{% if not '&' in key %}&{%endif%}{{key}}={{value}}{% endif %}{% endfor %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-forward"></i></a></li>
+            {% else %}
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-forward"></i></a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="expirationDate" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="overflow-y:unset !important;">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+                
+            <div class="modal-body" style="padding: 0 !important;">                    
+                <h1 style="font-size: 6rem; font-weight: bold; line-height: 1; color: #1a11ae;" class="text-center">Você está prestes a <span style="text-decoration: underline;font-size: 6rem; font-weight: bold; line-height: 1; color: #fd7f18;">perder</span> os benefícios</h1>
+                <h3 style="text-align: center; font-weight: bold; font-size: 3rem;">Não deixe sua jornada para o sucesso estagnar.</h3>
+                <h4 style="text-align: center; font-size: 2.4rem; color: black;">Sem a renovação da sua assinatura, você perderá não apenas o acesso, mas também tudo que construiu aqui.</h4>
+
+                <div class="daysLeft" style="display: flex; align-items: center; justify-content: center; background-color: #b8b6de; margin: 1.5em; border-radius: 20px; padding: 1em;">
+                    <div style="display: flex; align-items: center; justify-content: center; max-width: 50%;">
+                        <img style="margin-top: -0.1em;" src="{% static 'pages/images/sad-emoji.png' %}" alt="" class="img-responsive" />
+                        <p id="expireDate" style="margin-bottom: 0 !important;font-size: 2.2rem; font-weight: bold; padding-left: 0.5em; line-height: 1;"></p>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: center; max-width: 50%;">
+                        <h2 id="daysLeft" style="margin-top: 0 !important; margin-bottom: 0 !important; color: #fd7f18; font-weight: bold; font-size: 8rem;">10</h2>
+                        <p style="font-size: 2.2rem; font-weight: bold; padding-left: 0.5em; line-height: 1;margin-bottom: 0 !important;">Dias restantes para renovar sua assinatura</p>
+                    </div>
+                </div>
+
+                <button onclick="window.location='https://api.whatsapp.com/send?phone=5512981508726'" class="btn btn-save center-block">Renovar Assinatura</button>
+                <button onclick="closeExpirationModal()" class="btn center-block link-ghost">Decidir depois</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade modal-alert" id="ClassPopupAds" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="overflow-y:unset !important;">
+                <!-- <button type="button" style="padding-right: 0.6em ; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> -->
+            </div>
+
+            <div class="modal-body" style="padding: 1em 2em !important;">        
+                <h2 style="width: 100%; text-align: center;">Selecione o Local de Trabalho:</h2>
+                <select onchange="setUserWorkspace(event);" style="width: 100%; min-height: 45px; margin-top: 1em;" id="workspacestatus" name="changeStatus">
+                    <option style="color: black;" value="">Selecionar...</option>
+                    <option style="color: black;" value="homeoffice">Home Office</option>
+                    <option style="color: black;" value="plantao_manha">Plantão Manhã</option>
+                    <option style="color: black;" value="plantao_tarde">Plantão Tarde</option>
+                </select>
+                <button onclick="CloseWorkspaceModal()" class="btn btn-save center-block">Salvar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+    {% for m in messages %}
+        {% if m.message == "lead_not_assigned" %}
+        <script>alert("Este lead não está mais atribuído a você.");</script>
+        {% endif %}
+    {% endfor %}
+    <script src="{% static 'pages/js/main.js' %}"></script>
+    <script src="{% static 'pages/js/moment-with-locales.js' %}"></script>
+    <script src="{% static 'pages/js/bootstrap-datetimepicker.min.js' %}"></script>
+    <script type="text/javascript">
+        localStorage.removeItem("last_page");
+        
+        $(function () {
+            $('.datetimepicker').datetimepicker({
+                locale: 'pt-Br',
+                viewMode: 'days',
+                format: 'DD/MM/YYYY',
+            });
+        });
+
+        function setLastPage() {
+            localStorage.setItem('last_page', window.location.search);
+        }
+    </script>
+    <script type="text/javascript">
+        $(function () {
+            $('#date_of_sale_initial').datetimepicker({
+                locale: 'pt-Br',
+                viewMode: 'days',
+                format: 'DD/MM/YYYY'
+            });
+            $('#date_of_sale_final').datetimepicker({
+                useCurrent: false,
+                locale: 'pt-Br',
+                viewMode: 'days',
+                format: 'DD/MM/YYYY'
+            });
+            $("#date_of_sale_initial").on("dp.change", function (e) {
+                $('#date_of_sale_final').data("DateTimePicker").minDate(e.date);
+                $('#date_of_sale_final').prop('required', true);
+            });
+            $("#date_of_sale_final").on("dp.change", function (e) {
+                $('#date_of_sale_initial').data("DateTimePicker").maxDate(e.date);
+            });
+        });
+     </script>
+
+    <script type="text/javascript">
+        function toggleAdvancedFilter() {
+            $(`#advancedFilter`).toggle();
+        }
+        function SelectValues(){
+            var selected = [];
+            var selectUser = $('#selectUser').val();
+            var selectOption = $("#selectOption option").filter(":selected").val();
+
+            $("input:checkbox[class=chkBoxSelect]:checked").each(function () {
+                selected.push($(this).val());
+            });
+            
+            if (selectOption == "transferAll" && selectUser.length === 0){
+                alert('Selecione ao menos um usuário.')
+                return false;
+            }
+            
+            if(selected.length === 0){
+                alert('Selecione os leads!')
+                return false;
+            }
+
+            if (selectOption == "excludeAll" && !window.confirm("Você realmente deseja excluir os leads selecionados?")) { 
+                return false;
+            }
+
+            $.ajax({
+                url: '/leads/transfer/',
+                type: 'POST',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                data: {
+                    contexts: selected,
+                    users: selectUser, 
+                    type: selectOption
+                },
+                dataType: "json",
+                complete: function(data){
+                    var eventType = selectOption === "excludeAll" ? 'leads_action__exclude' : 'leads_action__transfer';
+                    var successMessage = selectOption === "excludeAll" ? 'Leads excluídos com sucesso.' : 'Leads enviados com sucesso.';
+                    
+                    ga('send', 'event', 'leads', eventType, eventType === 'leads_action__exclude' ? 'excluir leads em massa' : 'transferir leads em massa');
+                    alert(successMessage);
+                    location.reload();
+                }
+            });
+        }
+    </script>
+    
+    <script type="text/javascript">
+        //SHOW SELECT LEADS
+        $('#select_btn').on('click', function(){
+            $('#filter_btn').removeClass('filter-active');
+            $(".mobileLeadBox").removeClass("col-sm-12").removeClass("col-xs-12").addClass("col-xs-10");
+            $(this).addClass('filter-active');
+            $('#filter-leads').hide();
+            $('#select_leads').show("fast");
+            $('.chkBox').show();
+            // clearInterval(interval);
+            $('.markAll').on('click',function(){
+                var checked = $(this).prop('checked');
+                $('input:checkbox[class=chkBoxSelect]').not(this).prop('checked', this.checked);
+            });
+
+        });
+
+        //SHOW FILTER LEADS
+        $('#filter_btn').on('click', function(){
+            $(this).addClass('filter-active');
+            $(".mobileLeadBox").removeClass("col-sm-10").removeClass("col-xs-10").addClass("col-xs-12");
+            $('#select_btn').removeClass('filter-active');
+            $('#filter-leads').show("fast");
+            $('#select_leads').hide();
+            $('.chkBox').hide();
+        });
+    </script>
+    <script>
+         $("#selectOption").change(function(){
+            if ($(this).val() == "transferAll"){
+                $("#selectUser, #selectTitle, #selectSubTitle").show();
+            } else{
+                $("#selectUser, #selectTitle, #selectSubTitle").hide();
+            }
+        });
+    </script>
+
+    <script>
+        function formatStringToDateTime(dateString) {
+            const mapMonth = [
+                { "name": "Janeiro", "abbr": "Jan", "number": 1 },
+                { "name": "Fevereiro", "abbr": "Fev", "number": 2 },
+                { "name": "Março", "abbr": "Mar", "number": 3 },
+                { "name": "Abril", "abbr": "Apr", "number": 4 },
+                { "name": "Maio", "abbr": "May", "number": 5 },
+                { "name": "Junho", "abbr": "Jun", "number": 6 },
+                { "name": "Julho", "abbr": "Jul", "number": 7 },
+                { "name": "Agosto", "abbr": "Aug", "number": 8 },
+                { "name": "Setembro", "abbr": "Sep", "number": 9 },
+                { "name": "Outubro", "abbr": "Oct", "number": 10 },
+                { "name": "Novembro", "abbr": "Nov", "number": 11 },
+                { "name": "Dezembro", "abbr": "Dec", "number": 12 },
+            ];
+
+            const formattedDateString = dateString.replaceAll(' de ', ' ').replaceAll(' às ', ' ');
+            let month = mapMonth.find(m => m.name === formattedDateString.split(' ')[1]);
+            let dateComplete = `${month["number"]}/${formattedDateString.split(' ')[0]}/${formattedDateString.split(' ')[2]}`;
+
+            return new Date(dateComplete);
+        }
+
+        const centralName = '{{user.central.name}}';
+        const month_map = {
+            1: "Janeiro",
+            2: "Fevereiro",
+            3: "Março",
+            4: "Abril",
+            5: "Maio",
+            6: "Junho",
+            7: "Julho",
+            8: "Agosto",
+            9: "Setembro",
+            10: "Outubro",
+            11: "Novembro",
+            12: "Dezembro"
+        }
+        const getShowExpirationModal = localStorage.getItem('showExpirationModal');
+
+        if (centralName.includes('PROXIA') && !getShowExpirationModal) {
+            const expiratinoDate = formatStringToDateTime('{{user.company.max_date_plan}}');
+            const timeDiff = expiratinoDate.getTime() - Date.now();
+
+            const diffMilliseconds = Math.abs(expiratinoDate - Date.now());
+            const diffDays = diffMilliseconds / (1000 * 60 * 60 * 24);
+            const roundedDiffDays = Math.round(diffDays) + 1;
+            
+            if (roundedDiffDays <= 10) {
+                const now = new Date();
+                $("#expireDate").text(`Sua assinatura vence em ${month_map[now.getMonth()]} de ${now.getFullYear()}`);
+                $("#daysLeft").text(roundedDiffDays);
+                $('#expirationDate').modal('show');
+            }
+        }
+
+        function closeExpirationModal() {
+            localStorage.setItem('showExpirationModal', false);
+            $('#expirationDate').modal('hide');
+        }
+    </script>
+    
+    <script>
+        function setItemWithExpiration(key, value) {
+            var expiration = new Date();
+            expiration.setHours(23, 59, 59, 0);
+        
+            var item = { value: value, expiration: expiration.getTime() };
+        
+            localStorage.setItem(key, JSON.stringify(item));
+        }
+        function canShowModal(key) {
+            var item = JSON.parse(localStorage.getItem(key));
+            if (!item) {
+                return true;
+            }
+            var currentTime = new Date().getTime();
+            return currentTime > item.expiration;
+        }
+
+        function checkCurrentTime() {
+            const date = new Date();
+            return {
+                "hour": date.getHours(),
+                "minute": date.getMinutes(),
+            }
+        }
+
+        function showPopupClassAds() {
+            const date = checkCurrentTime();
+            if (date.hour >= 10 && date.hour <= 15 && canShowModal("MorningWorkspaceComplete")) {
+                $('#ClassPopupAds').modal('show', {backdrop: 'static', keyboard: false});
+            }
+
+            if (date.hour >= 15 && canShowModal("AfternoonWorkspaceComplete")) {
+                $('#ClassPopupAds').modal('show', {backdrop: 'static', keyboard: false});
+            }
+        }
+
+        function CloseWorkspaceModal() {
+            const date = checkCurrentTime();
+            if (date.hour >= 10 && date.hour <= 15) {
+                setItemWithExpiration("MorningWorkspaceComplete", "true");
+            } else {
+                setItemWithExpiration("AfternoonWorkspaceComplete", "true");
+            }
+            $('#ClassPopupAds').modal('hide');
+        }
+    
+        $(function () {
+            const user_role = '{{user_role}}';
+            
+            if (user_role == 'operadores') {
+                showPopupClassAds();
+            }
+        });
+    
+    </script>
+
+    <script type="text/javascript">
+        $(function () {
+            var $tableView = $('#leadsTableView');
+            var $kanbanView = $('#leadsKanbanView');
+            var $btnTable = $('#viewTableBtn');
+            var $btnKanban = $('#viewKanbanBtn');
+
+            function kanbanColumnUrl(condition, offset) {
+                var filters = window.location.search.replace(/^\?/, '');
+                var url = '/leads/kanban/column/?kanban_condition=' + encodeURIComponent(condition) + '&offset=' + offset;
+                if (filters) {
+                    url += '&' + filters;
+                }
+                return url;
+            }
+
+            // Cards do kanban são carregados sob demanda, por grupo, na primeira
+            // vez que o grupo fica visível (a página só traz os totais).
+            function loadKanbanBoard($board) {
+                if (!$board.length || $board.data('loaded')) {
+                    return;
+                }
+                $board.data('loaded', true);
+                $board.find('.kanban-column').each(function () {
+                    var $col = $(this);
+                    if (parseInt($col.data('total'), 10) === 0) {
+                        return;
+                    }
+                    var $body = $col.find('.kanban-column__body');
+                    $.get(kanbanColumnUrl($col.data('condition'), 0), function (resp) {
+                        $body.html(resp.html);
+                        $col.find('.btn-load-more').data('offset', resp.loaded);
+                        if (!resp.has_more) {
+                            $col.find('.kanban-column__footer').hide();
+                        }
+                    }).fail(function () {
+                        $body.html('<div class="kanban-empty">Erro ao carregar. Recarregue a página.</div>');
+                    });
+                });
+            }
+
+            function loadVisibleKanbanBoard() {
+                if ($kanbanView.is(':visible')) {
+                    loadKanbanBoard($('.kanban-board:visible'));
+                }
+            }
+
+            function applyView(view) {
+                if (view === 'kanban') {
+                    $tableView.hide();
+                    $kanbanView.show();
+                    $btnKanban.addClass('active');
+                    $btnTable.removeClass('active');
+                    loadVisibleKanbanBoard();
+                } else {
+                    $tableView.show();
+                    $kanbanView.hide();
+                    $btnTable.addClass('active');
+                    $btnKanban.removeClass('active');
+                }
+            }
+
+            $('#viewTableBtn').on('click', function () {
+                localStorage.setItem('leads_view', 'table');
+                applyView('table');
+            });
+
+            $('#viewKanbanBtn').on('click', function () {
+                localStorage.setItem('leads_view', 'kanban');
+                applyView('kanban');
+            });
+
+            $('.kanban-group-tab').on('click', function () {
+                var group = $(this).data('group');
+                $('.kanban-group-tab').removeClass('active');
+                $(this).addClass('active');
+                $('.kanban-board').hide();
+                $('.kanban-board--' + group).show();
+                localStorage.setItem('kanban_group', group);
+                loadVisibleKanbanBoard();
+            });
+
+            var savedGroup = localStorage.getItem('kanban_group');
+            if (savedGroup) {
+                var $tab = $('.kanban-group-tab[data-group="' + savedGroup + '"]');
+                if ($tab.length) {
+                    $tab.trigger('click');
+                }
+            }
+
+            // Depois de restaurar a aba salva, para carregar só o grupo visível.
+            var savedView = localStorage.getItem('leads_view');
+            if (savedView === 'kanban') {
+                applyView('kanban');
+            }
+
+            $('.kanban-column__footer').on('click', '.btn-load-more', function () {
+                var $btn = $(this);
+                var condition = $btn.data('condition');
+                var offset = parseInt($btn.data('offset'), 10);
+                var $body = $btn.closest('.kanban-column').find('.kanban-column__body');
+                $.get(kanbanColumnUrl(condition, offset), function (resp) {
+                    $body.append(resp.html);
+                    var newOffset = offset + resp.loaded;
+                    $btn.data('offset', newOffset);
+                    if (!resp.has_more) {
+                        $btn.closest('.kanban-column__footer').hide();
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

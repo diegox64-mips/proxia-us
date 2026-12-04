@@ -1,0 +1,72 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label='pages' %}">Integrações Externas</a>
+    &rsaquo; <a href="{% url 'admin:pages_netivconfig_changelist' %}">Configuração Netiv</a>
+    &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <form method="post" action="">
+        {% csrf_token %}
+        
+        <fieldset class="module aligned">
+            <h2>🔍 Filtros de Sincronização</h2>
+            
+            <div class="form-row">
+                <div>
+                    <label for="enterprise_id">Empreendimento:</label>
+                    <select name="enterprise_id" id="enterprise_id" style="width: 300px;">
+                        <option value="all">Todos os empreendimentos</option>
+                        {% for enterprise in enterprises %}
+                            <option value="{{ enterprise.pk }}">
+                                {{ enterprise.name }}
+                                {% if enterprise.company %}(→ {{ enterprise.company.name }}){% else %}(não mapeado){% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <p class="help">Selecione um empreendimento específico ou "Todos" para sincronizar leads de todos os empreendimentos mapeados.</p>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div style="display: inline-block; margin-right: 20px;">
+                    <label for="date_from">Data inicial:</label>
+                    <input type="date" name="date_from" id="date_from" value="{{ default_date }}" required style="width: 150px;">
+                </div>
+                <div style="display: inline-block;">
+                    <label for="date_to">Data final:</label>
+                    <input type="date" name="date_to" id="date_to" value="{{ default_date }}" required style="width: 150px;">
+                </div>
+                <p class="help" style="clear: both; margin-top: 5px;">
+                    Período de criação das conversas no NETIV. Por padrão, sincroniza apenas o dia anterior.
+                </p>
+            </div>
+        </fieldset>
+        
+        <div class="submit-row">
+            <input type="submit" value="🚀 Iniciar Sincronização" class="default" style="background: #0e00ff;">
+            <a href="../" class="button" style="background: #6c757d; color: white; padding: 10px 15px; text-decoration: none; margin-left: 10px;">
+                Cancelar
+            </a>
+        </div>
+    </form>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #4a3a1a; border-radius: 5px; border-left: 4px solid #ffc107; color: #e0e0e0;">
+        <h3 style="margin-top: 0; color: #ffffff;">⚠️ Informações Importantes</h3>
+        <ul style="margin-bottom: 0; color: #e0e0e0;">
+            <li>A sincronização é executada em <strong>segundo plano</strong> via Celery.</li>
+            <li>Leads duplicados (mesmo telefone ou conversation_id) serão ignorados automaticamente.</li>
+            <li>Leads de empreendimentos <strong>não mapeados</strong> serão descartados, a menos que haja uma equipe padrão configurada na Central.</li>
+            <li>Acompanhe o resultado em <a href="{% url 'admin:pages_netivsynclog_changelist' %}" style="color: #655de2;">Logs de Sincronização Netiv</a>.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

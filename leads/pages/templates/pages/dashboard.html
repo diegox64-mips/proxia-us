@@ -1,0 +1,180 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+ 
+<section class="dashboard">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-3 col-sm-6 col-xs-6 box_total">
+                <a href="?flow=top">
+                    <div onclick="ga('send', 'event', 'dashboard', 'dashboard_click__flow', 'flow_top');" class="box box_total_top">
+                        <h1>ENTRADA</h1>
+                        <hr width="20%" />
+                        <p>{{boxes.top}}</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-12 col-xs-6 box_total">
+                <a href="?flow=mid">
+                    <div onclick="ga('send', 'event', 'dashboard', 'dashboard_click__flow', 'flow_mid');" class="box box_total_mid">
+                        <h1>RELACIONAMENTO</h1>
+                        <hr width="20%" />
+                        <p>{{boxes.mid}}</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-12 col-xs-6 box_total">
+                <a href="?flow=end">
+                    <div onclick="ga('send', 'event', 'dashboard', 'dashboard_click__flow', 'flow_end');" class="box box_total_end">
+                        <h1>OPORTUNIDADES</h1>
+                        <hr width="20%" />
+                        <p>{{boxes.end}}</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3 col-sm-12 col-xs-6 box_total">
+                <div onClick="" class="box box_total_sales">
+                    <h1>VENDAS</h1>
+                    <hr width="20%" />
+                    <p>{{boxes.sales}}</p>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 col-sm-12 col-xs-12">
+                <div class="conversion">
+                    <div class="col-md-4 col-sm-12 col-xs-12 hidden-sm hidden-xs">
+                        <img src="{% static 'pages/images/dashboard_taxa.png' %}" class="img-responsive"/>
+                    </div>
+                    <div class="col-md-8 col-sm-12 col-xs-12' conversion_values">
+                        <h2 class="text-center">Taxa de conversão para<br />
+                            <strong>{% if request.GET.flow == 'top' %}RELACIONAMENTO{% elif request.GET.flow == 'mid' %}OPORTUNIDADE{%elif request.GET.flow == "end"%}VENDAS{% else %}RELACIONAMENTO{%endif%}</strong>
+                        </h2>
+                        <h1 class="text-center">{{percentage}}%</h1>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-sm-12 col-xs-12">
+                <div class="status">
+                    <div class="col-md-4 col-sm-12 col-xs-12 hidden-sm hidden-xs">
+                        <img src="{% static 'pages/images/dashboard_status.png' %}" class="img-responsive"/>
+                    </div>
+                    <div class="col-md-8 col-sm-12 col-xs-12' status_values">
+                        <h1 class="text-center">LEADS SEM STATUS<br /><br />
+                            <strong>{{total.empty_status}}</strong>
+                        </h1>
+                        <h2 class="text-center">estão sem status, ou seja, não foram atendidos</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row" style="margin-bottom: 1.5em;">
+            <div class="col-md-6 col-sm-12 col-xs-12 leads_answered">
+                <div class="leads_answered_header">
+                    <h1 class="text-center">LEADS POR SITUAÇÃO</h1>
+                </div>
+                <div class="leads_answered_body text-center">
+                    <canvas id="leadsAnswered" onmouseout="ga('send', 'event', 'dashboard', 'dashboard_hover__situacao', 'leads por situação');" width="100%"></canvas>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-sm-12 col-xs-12 rpp">
+                <div class="leads_answered_header">
+                    <h1 class="text-center">AGENDAMENTOS</h1>
+                </div>
+                <div class="leads_answered_body text-center">
+                    <canvas id="schedules" onmouseout="ga('send', 'event', 'dashboard', 'dashboard_hover__agendamentos', 'agendamentos');" width="100%"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row dashboard_salesmanagement" style="margin-bottom: 1em; display: flex; justify-content: space-between;">
+            <div class="box_total" style="flex-basis: 100%; margin-right: 1em; margin-left: 1em;">
+                <div class="box box_total_top" style="background-image: none; background-color: #161260;">
+                    <h1>COLHENDO DOCUMENTAÇÃO</h1>
+                    <hr width="20%" />
+                    <p>{{salesmanagement.waiting_documents}}</p>
+                </div>
+            </div>
+            <div class="box_total" style="flex-basis: 100%; margin-right: 1em; margin-left: 1em;">
+                <div class="box box_total_top" style="background-image: none; background-color: #2f2a7e;">
+                    <h1>EM ANÁLISE DE CRÉDITO</h1>
+                    <hr width="20%" />
+                    <p>{{salesmanagement.in_progress}}</p>
+                </div>
+            </div>
+            <div class="box_total" style="flex-basis: 100%; margin-right: 1em; margin-left: 1em;">
+                <div class="box box_total_top" style="background-image: none; background-color: #433bc1;">
+                    <h1>CRÉDITO APROVADO DA SEMANA</h1>
+                    <hr width="20%" />
+                    <p>{{salesmanagement.approved_week}}</p>
+                </div>
+            </div>
+            <div class="box_total" style="flex-basis: 100%; margin-right: 1em; margin-left: 1em;">
+                <div class="box box_total_top" style="background-image: none; background-color: #161260;">
+                    <h1>CRÉDITO APROVADO DO MÊS</h1>
+                    <hr width="20%" />
+                    <p>{{salesmanagement.approved_month}}</p>
+                </div>
+            </div>
+            <div class="box_total" style="flex-basis: 100%; margin-right: 1em; margin-left: 1em;">
+                <div class="box box_total_top" style="background-image: none; background-color: #161260;">
+                    <h1>VENDAS DO MÊS</h1>
+                    <hr width="20%" />
+                    <p>{{salesmanagement.seles_month}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/charts.min.js" %}"></script>
+<script>
+    
+    new Chart(document.getElementById("leadsAnswered"), {
+        type: 'pie',
+        data: {
+            labels:["Pendentes", "Visualizados", "Respondidos"],
+            datasets: [{
+                data: [
+                    {% for p in total_answered %}
+                        {{p.unanswered}},
+                        {{p.pending}},
+                        {{p.answered}}
+                    {% endfor %}],
+                backgroundColor: ['#e52619', '#d9c42a', '#1ab12c'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            legend: {
+                position: 'bottom',
+            }
+        }
+    });
+    
+    new Chart(document.getElementById("schedules"), {
+        type: 'pie',
+        data: {
+            labels:["Dia", "Mês", "Semana", "Efetivos do Mês", "Efetivos da Semana"],
+            datasets: [{
+                data: [{{schedules.today}}, {{schedules.month}}, {{schedules.week}}, {{schedules.effective.month}}, {{schedules.effective.week}}],
+                backgroundColor: ['#e52619', '#d9c42a', '#1ab12c', '#161260', '#433bc1'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            legend: {
+                position: 'bottom',
+            }
+        }
+    });
+</script>
+{% endblock %}

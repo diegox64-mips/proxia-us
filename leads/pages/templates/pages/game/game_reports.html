@@ -1,0 +1,95 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+{% load get_query_list %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static "pages/css/bootstrap-datetimepicker.min.css" %}">
+{% endblock %}
+
+{% block content %}
+<section class="box reports">
+    <div class="container-fluid">
+        <div class="col-md-12 box_container">
+            <div class="row">
+                <form class="form-horizontal" action="" method="GET" style="max-width: 330px; margin: 0 auto;">
+                    <div class="col-lg-6 col-md-6 col-sm-3 col-xs-12">
+                        <div class="form-group" style="margin-right: 0em;">
+                            <label>De</label>
+                            <input value="{{range_from.day}}/{{range_from.month}}/{{range_from.year}}" required name="from" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-from" type="text">
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-3 col-xs-12">
+                        <div class="form-group" style="margin-left: 0em;">
+                            <label>Até</label>
+                            <input value="{{range_to.day}}/{{range_to.month}}/{{range_to.year}}" required name="to" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-to" mindate="" type="text">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <button style="max-width: 200px" type="submit" class="btn btn-users btn-block center-block">Filtrar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-12 box_container" style="margin-top: 2em;">
+                <div class="col-md-12 text-center">
+                    <h5><strong>GAME PROXIA</strong></h5>
+                    <div class="graphic">
+                        <canvas id="operadorsTotal" width="100%"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/charts.min.js" %}"></script>
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+
+<script>
+    $(function () {
+        $('.datetimepicker').datetimepicker({
+            locale: 'pt-Br',
+            format: 'L'
+        });
+    });
+
+    function color() {
+        return 'rgba(' + (Math.floor(Math.random() * 256)) + ',' + (Math.floor(Math.random() * 256)) + ',' + (Math.floor(Math.random() * 256)) + ', 0.5)';
+    }
+
+    new Chart(document.getElementById("operadorsTotal"), {
+        type: 'horizontalBar',
+        start: 0,
+        responsive: true,
+        min: 0,
+        barEnd: 1000,
+        barPercentage: 0.1,
+        data: {
+            labels: [{% for u in pontuation %}"{{u.user}} - {{u.total_value}}",{% endfor %}],
+            datasets: [{
+                axis: 'y',
+                label: 'Pontuação',
+                data: [{% for u in pontuation %} {{ u.total_value }}, {% endfor %}],
+                fill: false,
+                backgroundColor: [{% for u in pontuation %}color(),{% endfor %}],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    ticks: {
+                        beginAtZero: true
+                    }
+                }]
+            }
+        }
+    });
+</script>
+{% endblock %}

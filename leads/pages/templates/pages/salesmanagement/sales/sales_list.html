@@ -1,0 +1,3562 @@
+
+{% extends 'pages/layout.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block content %}
+<style>
+    /* ========== ESTILOS DO BOTÃO "DADOS DA VENDA" ========== */
+    .btn-dados-venda {
+        background: linear-gradient(135deg, #7771d8 0%, #120a99 100%);
+        color: white !important;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-size: 1.3rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(109, 102, 234, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-dados-venda:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(109, 102, 234, 0.5);
+        background: linear-gradient(135deg, #7771d8 0%, #120a99 100%);
+        color: white !important;
+    }
+
+    .btn-dados-venda:active {
+        transform: translateY(0);
+        box-shadow: 0 2px 10px rgba(109, 102, 234, 0.3);
+    }
+
+    .btn-dados-venda i {
+        margin-right: 5px;
+    }
+
+    /* ========== STATUS DE ENVIO AO RANKING ========== */
+    .ranking-status-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f7f8fc 0%, #eef0f7 100%);
+        border: 1px solid #e0dfee;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .ranking-status-icon {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+    }
+
+    .ranking-status-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .ranking-status-box.ranking-status-sent {
+        background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+        border-color: #ffd54f;
+    }
+
+    .ranking-status-box.ranking-status-sent .ranking-status-text {
+        color: #8a6d00;
+    }
+
+    /* ========== STATUS DE ENVIO À WEBROPAY ========== */
+    .webropay-status-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #f7f8fc 0%, #eef0f7 100%);
+        border: 1px solid #e0dfee;
+        border-left: 4px solid #adb5bd;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .webropay-status-icon {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 900;
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .webropay-status-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .webropay-status-text {
+        font-size: 13px;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .webropay-status-detail {
+        font-size: 11px;
+        color: #7f8c8d;
+        margin-top: 2px;
+    }
+
+    .webropay-status-box.webropay-status-sent {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        border-color: #a5d6a7;
+        border-left-color: #2e7d32;
+    }
+
+    .webropay-status-box.webropay-status-sent .webropay-status-icon {
+        background: #2e7d32;
+        color: #ffffff;
+    }
+
+    .webropay-status-box.webropay-status-sent .webropay-status-text {
+        color: #1b5e20;
+    }
+
+    .webropay-status-box.webropay-status-failed {
+        background: linear-gradient(135deg, #fdecea 0%, #f9d6d5 100%);
+        border-color: #f5c6cb;
+        border-left-color: #c62828;
+    }
+
+    .webropay-status-box.webropay-status-failed .webropay-status-icon {
+        background: #c62828;
+        color: #ffffff;
+    }
+
+    .webropay-status-box.webropay-status-failed .webropay-status-text {
+        color: #8e1b1b;
+    }
+
+    /* ========== CARD "PAGAMENTO DA COMISSÃO" ========== */
+    .payer-selector-card {
+        position: relative;
+        border: 1px solid #d2cfff;
+        border-left: 4px solid #150da1;
+        border-radius: 16px;
+        padding: 16px 18px;
+        background: #f8fbff;
+        box-shadow: 0 2px 10px rgba(21, 13, 161, 0.08);
+        margin-top: 10px;
+    }
+
+    .payer-selector-card .payer-selector-title {
+        font-size: 13px;
+        font-weight: 700 !important;
+        color: #150da1;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .payer-selector-card .payer-selector-title > span {
+        font-weight: 700 !important;
+    }
+
+    .payer-sale-id {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        border: 1px solid #d2cfff;
+        border-radius: 6px;
+        color: #150da1;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-transform: none;
+        background: #ffffff;
+    }
+
+    .payer-option {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        margin-bottom: 4px;
+    }
+
+    .payer-option:hover {
+        background: rgba(109, 102, 234, 0.06);
+        border-color: #dedcf7;
+    }
+
+    .payer-option.payer-option-selected {
+        background: #f1f0ff;
+        border-color: #ccc9ff;
+        box-shadow: none;
+    }
+
+    .payer-option.payer-option-selected .payer-option-label {
+        color: #443f9b;
+    }
+
+    .payer-option input[type="radio"] {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        margin: 0;
+        accent-color: #6d66ea;
+        cursor: pointer;
+    }
+
+    .payer-option-label {
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #495057;
+        cursor: pointer;
+    }
+
+    .commission-mode-options .payer-option-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+    }
+
+    /* Bloqueia apenas os campos do pagador. O card de pagamento da comissão fica
+       dentro de #buyerDataFields, então o bloqueio é por campo, não pelo container. */
+    .payer-field-locked {
+        background-color: #f1f3f5;
+        cursor: not-allowed;
+        opacity: 0.75;
+    }
+
+    #installment_date {
+        background-color: #fff !important;
+        cursor: pointer;
+        opacity: 1 !important;
+    }
+
+    .commission-mode-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .commission-mode-value {
+        float: none;
+        flex: 0 0 auto;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .commission-installments-card,
+    .commission-parcels-grid {
+        margin-top: 12px;
+    }
+
+    .commission-parcels-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+    }
+
+    .commission-parcel-card {
+        border: 1px solid #d2cfff;
+        border-radius: 6px;
+        padding: 12px;
+        background: #f8fbff;
+    }
+
+    .commission-parcel-card h5 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #150da1;
+    }
+
+    .commission-parcel-total,
+    .commission-parcel-diff {
+        margin-top: 8px;
+        font-weight: 600;
+    }
+
+    .commission-parcel-total-input {
+        font-weight: 700;
+        border-color: #150da1;
+    }
+
+    .commission-parcel-total-help {
+        display: block;
+        margin-top: 4px;
+        color: #5f6b7a;
+        font-size: 11px;
+    }
+
+    .commission-parcel-diff.is-positive {
+        color: #b42318;
+    }
+
+    .commission-parcel-diff.is-zero {
+        color: #087443;
+    }
+
+    /* ========== BLOCO "DADOS DO COMPRADOR" (exibido só quando essa opção é escolhida) ========== */
+    #buyerDataFields {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px dashed #d9d9d9;
+    }
+
+    /* ========== CALENDÁRIO "Data do Pagamento de Comissão" ========== */
+    .installment-date-card {
+        border: 1px solid #e0dfee;
+        border-radius: 16px;
+        padding: 16px 18px;
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        margin-top: 14px;
+    }
+
+    .installment-date-card .installment-date-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #e69521;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    /* ========== DESTAQUE PARA CAMPOS OBRIGATÓRIOS NA APROVAÇÃO WEBROPAY ========== */
+    .form-group.modern-input.webropay-required label {
+        color: #b96b00;
+        font-weight: 700;
+    }
+    .form-group.modern-input.webropay-required label::after {
+        content: ' *';
+        color: #e69521;
+        font-weight: 900;
+    }
+    .form-group.modern-input.webropay-required input,
+    .form-group.modern-input.webropay-required select,
+    .form-group.modern-input.webropay-required textarea,
+    .webropay-required-card {
+        border-left: 4px solid #e69521 !important;
+    }
+
+    .webropay-required-card {
+        padding-left: 12px;
+    }
+    .webropay-required-note {
+        font-size: 12px;
+        color: #7f8c8d;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+
+    .form-group.modern-input.webropay-optional label {
+        color: #333333;
+        font-weight: 600;
+    }
+
+    .webropay-send-toggle label {
+        display: block;
+        margin-bottom: 6px;
+    }
+
+    .webropay-send-toggle .form-text {
+        display: block;
+        margin-top: 0;
+        line-height: 1.4;
+    }
+
+    .commission-audit-warning {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #ffcc80;
+        border-radius: 8px;
+        background-color: #fff3e0;
+        text-align: center;
+    }
+
+    .commission-audit-warning-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        color: #e69521;
+    }
+
+    .commission-audit-warning-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: #ffe0b2;
+        color: #e69521;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .commission-audit-warning-text {
+        margin: 0;
+        color: #8a5a14;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .commission-audit-warning-text + .commission-audit-warning-text {
+        margin-top: 6px;
+    }
+
+    .commission-table-manual-warning {
+        margin-bottom: 12px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .sales-export-column {
+        padding-top: 25px;
+    }
+
+    .sales-export-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 34px;
+        padding: 6px 13px;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        background:
+            linear-gradient(#fff, #fff) padding-box,
+            linear-gradient(135deg, #83c99c 0%, #28734f 52%, #15583a 100%) border-box;
+        color: #216b48;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(20, 78, 51, .16);
+        cursor: pointer;
+        transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .sales-export-button:hover:not(:disabled) {
+        background:
+            linear-gradient(#f4faf6, #f4faf6) padding-box,
+            linear-gradient(135deg, #83c99c 0%, #28734f 52%, #15583a 100%) border-box;
+        box-shadow: 0 3px 8px rgba(20, 78, 51, .22);
+        transform: translateY(-1px);
+    }
+
+    .sales-export-button:focus-visible {
+        outline: 3px solid #74b88d;
+        outline-offset: 3px;
+    }
+
+    @media (max-width: 991px) {
+        .sales-export-column {
+            padding-top: 0;
+            margin-bottom: 15px;
+        }
+    }
+</style>
+
+<section class="sales-list" id="sales-list">
+    <div class="container">
+        <h1>Vendas Faturadas</h1>
+
+        {% if schedule_scope %}
+        <p><strong>{{ schedule_scope.company.name }}</strong> ·
+            {{ schedule_scope.from|date:'d/m/Y' }} a {{ schedule_scope.to|date:'d/m/Y' }}
+            {% if schedule_scope.channel_label %} · {{ schedule_scope.channel_label }}{% endif %}
+            · sem distratos
+        </p>
+        <p>
+            <a href="{{ schedule_scope.back_url }}">Voltar aos agendamentos</a> ·
+            <a href="{% url 'sales_list' %}">Abrir vendas com os filtros normais</a>
+        </p>
+        {% else %}
+        <!-- Filtros -->
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-12">
+                <form id="salesFilters" method="GET" action="/sales/">
+                    <div class="col-md-3">
+                        <label>Filtrar por Status:</label>
+                        <select name="status" class="form-control" onchange="this.form.submit()">
+                            <option value="">Todos os Status</option>
+                            <option value="em_analise" {% if status_selected == 'em_analise' %}selected{% endif %}>ANÁLISE SUP.</option>
+                            <option value="aprovada" {% if status_selected == 'aprovada' %}selected{% endif %}>APROVADA</option>
+                            <option value="sicaq_futuro" {% if status_selected == 'sicaq_futuro' %}selected{% endif %}>SICAQ FUTURO</option>
+                            <option value="devolvida" {% if status_selected == 'devolvida' %}selected{% endif %}>DEVOLVIDA</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Filtrar por Empreendimento:</label>
+                        <select name="empreendimento" class="form-control" onchange="this.form.submit()">
+                            <option value="">Todos os Empreendimentos</option>
+                            {% for emp in empreendimentos %}
+                                <option value="{{ emp.id }}" {% if emp_selected == emp.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ emp.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Filtrar por Mês:</label>
+                        <select name="mes" class="form-control" onchange="this.form.submit()">
+                            <option value="">Todos os Meses</option>
+                            {% for month in months_list %}
+                                <option value="{{ month.value }}" {% if month_selected == month.value %}selected{% endif %}>
+                                    {{ month.label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    {% if can_approve_sales %}
+                    <div class="col-md-3 sales-export-column">
+                        <button type="submit" name="export" value="xls"
+                                id="btnExportSales" class="sales-export-button"
+                                title="Exportar a lista atual (limite de 5.000 vendas)"
+                                aria-label="Baixar XLS, limite de 5.000 vendas">
+                            <span>Baixar XLS</span>
+                            <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    {% endif %}
+                </form> 
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Contador de Vendas -->
+    <div class="container">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-md-12">
+                <div class="alert alert-info" style="margin-bottom: 0; padding: 12px 15px; border-radius: 8px; background-color: #dbd9f7; border-color: #bce8f1;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <div>
+                            <i class="fa fa-info-circle" style="color: #36318f; margin-right: 8px;"></i>
+                            <strong style="color: #36318f;">{{ total_filtered_sales }}</strong>
+                            <span style="color: #36318f;">venda(s) encontrada(s)</span>
+                            {% if status_selected or emp_selected or month_selected %}
+                                <span style="color: #36318f; margin-left: 5px;">com os filtros aplicados</span>
+                            {% endif %}
+                        </div>
+                        {% if status_selected or emp_selected or month_selected %}
+                            <a href="/sales/" class="btn btn-sm btn-clear-filters">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
+                                    <path d="M16.5 3.5 8.2 14.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="m8.2 12.8 6.1 4.8-2 3.1-7.5-4.3 3.4-3.6Z" fill="currentColor"/>
+                                    <path d="m6.5 16.3 5.2 3.1M8.1 14.6l5.2 3.1" stroke="white" stroke-width="1" stroke-linecap="round"/>
+                                </svg>
+                                <span>Limpar Filtros</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    .btn-clear-filters {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: transparent !important;
+        color: #2b24a6 !important;
+        border: 1px solid #3d34d4 !important;
+        border-radius: 8px !important;
+        padding: 6px 15px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+        transition: all 0.2s ease !important;
+        box-shadow: none !important;
+        text-decoration: none !important;
+    }
+    
+    .btn-clear-filters:hover {
+        transform: translateY(-1px) !important;
+        background: rgba(61, 52, 212, 0.08) !important;
+        border-color: #2b24a6 !important;
+        color: #221c8b !important;
+        box-shadow: 0 2px 6px rgba(43, 36, 166, 0.12) !important;
+        text-decoration: none !important;
+    }
+    
+    .btn-clear-filters:active {
+        transform: translateY(0) !important;
+        box-shadow: none !important;
+    }
+    </style>
+
+    <div class="container-fluid">
+        <div class="container-content">
+            <!-- Barra de Ações em Massa - Só para usuários com permissão de aprovar -->
+            {% if can_approve_sales %}
+            <div id="bulkActionsBar" class="bulk-actions-bar" style="display: none;">
+                <div class="bulk-actions-content">
+                    <div class="bulk-actions-left">
+                        <i class="fa fa-check-square-o"></i>
+                        <span id="selectedCount">0</span> venda(s) selecionada(s)
+                    </div>
+                    <div class="bulk-actions-right">
+                        <button id="btnAprovarSelecionadas" class="btn-bulk-approve">
+                            <span class="button-icon" aria-hidden="true">✓</span>
+                            <span>Aprovar</span>
+                        </button>
+                        <button id="btnDesmarcarTodas" class="btn-bulk-clear">
+                            <span class="button-icon" aria-hidden="true">×</span>
+                            <span>Desmarcar</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if sales_list %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead style="background-color: #2e25be; color: white;">
+                            <tr>
+                                <th style="width: 40px; text-align: center;">
+                                    <input type="checkbox" id="selectAll" title="Selecionar Vendas Não Aprovadas">
+                                </th>
+                                <th>Cliente</th>                                
+                                <th>Empreendimento</th>
+                                <th>Unidade</th>
+                                <th>Corretor</th>
+                                <th>Data da Venda</th>
+                                <th>Valor Total</th>
+                                <th>% Total (Comissão)</th>
+                                <th>Valor Total (Comissão)</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sale in sales_list %}
+                            <tr>
+                                <td style="text-align: center; vertical-align: middle;">
+                                    {% if sale.sale_status != 'aprovada' %}
+                                        <input type="checkbox" class="sale-checkbox" data-sale-id="{{sale.id}}" data-lead-id="{{sale.lead_id}}">
+                                    {% else %}
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{sale.lead_name}}</strong></td>
+                                <td>{{sale.empreendimento}}</td>
+                                <td>
+                                    {% if sale.type == 'contract' %}
+                                        {{sale.unit_name}} - Nº {{sale.unit_number}}
+                                    {% elif sale.reservation_id %}
+                                        <!-- Venda "Comprou" com reserva vinculada -->
+                                        {{sale.unit_name}} - Nº {{sale.unit_number}}
+                                    {% else %}
+                                        <em style="color: #999;">Sem unidade Reservada</em>
+                                    {% endif %}
+                                </td>
+                                <td>{{sale.responsible}}</td>
+                                <td>{{sale.sale_date|date:"d/m/Y H:i"}}</td>
+                                <!-- Coluna 7: Valor da Venda (CORRIGIDO) -->
+                                <td>
+                                    {% if sale.sale_value %}
+                                        {{ sale.sale_value|usd_currency }}
+                                    {% else %}
+                                        <span style="color: #999;">Não Registrado</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Coluna 8: Percentual da Venda (NOVO) -->
+                                <td style="text-align: center;">
+                                    {% if sale.sale_commission_percent %}
+                                        {{ sale.sale_commission_percent }}%
+                                    {% else %}
+                                        <span style="color: #999;">-</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Coluna 9: Cálculo da Comissão (NOVO) -->
+                                <td>
+                                    {% if sale.sale_commission_value %}
+                                        {{ sale.sale_commission_value|usd_currency }}
+                                    {% else %}
+                                        <span style="color: #999;">-</span>
+                                    {% endif %}
+                                </td>
+                                <!-- Coluna 10: Status (POSIÇÃO CORRETA) -->
+                                <td>
+                                    <span id="status-{{ sale.lead_id }}" class="label {% if sale.sale_status == 'aprovada' %}label-success{% elif sale.sale_status == 'em_analise' or sale.sale_status == 'sicaq_futuro' %}label-warning{% elif sale.sale_status == 'editar' or sale.sale_status == 'devolvida' %}label-default{% elif sale.sale_status == 'distrato' %}label-danger{% else %}label-info{% endif %}" style="{% if sale.sale_status == 'aprovada' %}background-color: #5cb85c !important; color: white !important;{% endif %}">{{ sale.sale_status_display }}</span>
+                                </td>
+                                <!-- Coluna 11: Ações (POSIÇÃO CORRETA) -->
+                                <td class="row-actions text-center">
+                                    {% if can_view_sale_data %}
+                                        <button class="btn btn-dados-venda"
+                                                data-sale-id="{{sale.id}}"
+                                                data-lead-id="{{sale.lead_id}}"
+                                                data-lead-name="{{sale.lead_name|escape}}"
+                                                data-empreendimento="{{sale.empreendimento|escape}}"
+                                                data-unit-name="{{sale.unit_name|escape}}"
+                                                data-unit-number="{{sale.unit_number}}"
+                                                data-sale-value="{{sale.sale_value}}"
+                                                data-sale-date="{{sale.sale_date|date:"d/m/Y"}}"
+                                                data-responsible="{{sale.responsible|escape}}"
+                                                data-lead-phone="{{sale.lead_phone}}"
+                                                data-lead-email="{{sale.lead_email|default:''|escape}}"
+                                                data-type="{{sale.type}}"
+                                                data-sale-status="{{sale.sale_status}}"
+                                                data-sale-broker-name="{{sale.sale_broker_name|escape}}"
+                                                data-sale-broker-cpf="{{sale.sale_broker_cpf}}"
+                                                data-sale-broker-pix="{{sale.sale_broker_pix|escape}}"
+                                                data-sale-manager-name="{{sale.sale_manager_name|escape}}"
+                                                data-sale-square-meters="{{sale.sale_square_meters}}"
+                                                data-sale-acquisition-channel="{{sale.sale_acquisition_channel}}"
+                                                data-sale-commission-percent="{{sale.sale_commission_percent|default:""}}"
+                                                data-sale-is-fifty="{{sale.sale_is_fifty|lower}}"
+                                                data-sale-fifty-observation="{{sale.sale_fifty_observation|default:""}}"
+                                                data-sale-is-closer="{{sale.sale_is_closer|lower}}"
+                                                data-sale-closer-observation="{{sale.sale_closer_observation|default:""}}"
+                                                data-sale-send-to-webropay="{{ sale.sale_send_to_webropay|yesno:'true,false' }}"
+                                                data-ranking-sent="{{ sale.ranking_sent|yesno:'true,false' }}"
+                                                data-buyer-cpf-cnpj="{{sale.buyer_cpf_cnpj|default:''}}"
+                                                data-buyer-address="{{sale.buyer_address|escape}}"
+                                                data-buyer-address-number="{{sale.buyer_address_number|default:''}}"
+                                                data-buyer-address-complement="{{sale.buyer_address_complement|escape}}"
+                                                data-buyer-neighborhood="{{sale.buyer_neighborhood|escape}}"
+                                                data-buyer-city="{{sale.buyer_city|escape}}"
+                                                data-buyer-state="{{sale.buyer_state|default:''}}"
+                                                data-buyer-cep="{{sale.buyer_cep|default:''}}"
+                                                data-installment-date="{{sale.installment_date|date:'Y-m-d'|default:''}}"
+                                                data-commission-payment-mode="{{sale.commission_payment_mode|default:'integral'}}"
+                                                data-commission-installments="{{sale.commission_installments|default:'1'}}"
+                                                data-payer-source="{{sale.payer_source|default:'comprador'}}"
+                                                data-webropay-sent="{{ sale.webropay_sent|yesno:'true,false' }}"
+                                                data-webropay-sent-at="{{ sale.webropay_sent_at|date:'d/m/Y H:i'|default:'' }}"
+                                                data-webropay-last-status="{{ sale.webropay_last_status|default:'' }}"
+                                                data-webropay-last-attempt-at="{{ sale.webropay_last_attempt_at|date:'d/m/Y H:i'|default:'' }}"
+                                                onclick="abrirDadosVenda(this)">
+                                            <span class="button-icon" aria-hidden="true">▤</span>
+                                            DADOS DA VENDA
+                                        </button>
+                                    {% else %}
+                                        <span class="sem-permissao">
+                                            <i class="fa fa-lock" aria-hidden="true"></i> Sem permissão
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                                <!-- Modal: Dados da Venda - VERSÃO MODERNA -->
+                <div class="modal fade" id="dadosVendaModal" tabindex="-1" role="dialog" aria-labelledby="dadosVendaModalLabel">
+                    <div class="modal-dialog modal-lg modern-modal" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header modern-header">
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                                <h4 class="modal-title" id="dadosVendaModalLabel">
+                                    <i class="fa fa-file-text-o"></i> DADOS DA VENDA
+                                </h4>
+                            </div>
+                            <div class="modal-body modern-body">
+                                <form id="dadosVendaForm" method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" id="venda_id" name="venda_id" value="">
+                                    <input type="hidden" id="lead_id_hidden" name="lead_id" value="">
+                                    <input type="hidden" id="tipo_venda" name="tipo_venda" value="">
+
+                                    <fieldset id="saleDataFields"{% if not can_approve_sales %} disabled{% endif %}>
+                                    <div class="row">
+                                        <!-- Coluna Esquerda -->
+                                        <div class="col-md-6">
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="corretor"><i class="fa fa-user"></i> CORRETOR / IMOBILIÁRIA (Quem fez a Venda)</label>
+                                                <input type="text" class="form-control" id="corretor" name="corretor"
+                                                       value="{{ user.full_name|default_if_none:'' }}"
+                                                       placeholder="Nome do Corretor / Imobiliária">
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="cpf_corretor"><i class="fa fa-id-card"></i> CPF/CNPJ (Corretor / Imobiliária) </label>
+                                                <input type="text" class="form-control" id="cpf_corretor" name="cpf_corretor"
+                                                       value="{{ user.cpf|default_if_none:'' }}"
+                                                       placeholder="Digite apenas os números do CPF ou CNPJ" maxlength="14">
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="pix_corretor"><i class="fa fa-key"></i> CHAVE PIX (Recebimento da Comissão)</label>
+                                                <input type="text"
+                                                       class="form-control {% if not can_approve_sales %}input-readonly{% endif %}"
+                                                       id="pix_corretor" name="pix_corretor"
+                                                       placeholder="Chave PIX do corretor"
+                                                       {% if not can_approve_sales %}readonly{% endif %}>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-optional">
+                                                <label for="gerente"><i class="fa fa-briefcase"></i> GERENTE</label>
+                                                <input type="text" class="form-control" id="gerente" name="gerente" placeholder="Digite o nome do gerente">
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="cliente"><i class="fa fa-user-circle"></i> CLIENTE</label>
+                                                <input type="text" class="form-control input-readonly" id="cliente" name="cliente" placeholder="Nome do cliente" readonly>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="telefone_cliente"><i class="fa fa-phone"></i> TELEFONE DO CLIENTE</label>
+                                                <input type="text" class="form-control input-readonly" id="telefone_cliente" name="telefone_cliente" placeholder="(00) 00000-0000" readonly>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="email_cliente"><i class="fa fa-envelope"></i> E-MAIL DO CLIENTE</label>
+                                                <input type="email" class="form-control input-readonly" id="email_cliente" name="email_cliente" placeholder="email@exemplo.com" readonly>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-optional">
+                                                <label for="metros_quadrados"><i class="fa fa-arrows-alt"></i> M² (Ex: 43.34 - Números fracionários com ponto)</label>
+                                                <input type="text" class="form-control" id="metros_quadrados" name="metros_quadrados" placeholder="00.00">
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-optional">
+                                                <label for="canal_aquisicao"><i class="fa fa-bullseye"></i> CANAL DE AQUISIÇÃO</label>
+                                                <select class="form-control" id="canal_aquisicao" name="canal_aquisicao">
+                                                    <option value="">Selecione...</option>
+                                                    <option value="facebook">📘 Facebook</option>
+                                                    <option value="google">🔍 Google</option>
+                                                    <option value="instagram">📷 Instagram</option>
+                                                    <option value="indicacao">👥 Indicação</option>
+                                                    <option value="site">🌐 Site</option>
+                                                    <option value="outros">➕ Outros</option>
+                                                </select>
+                                            </div>
+
+                                            <!-- Seção: Tabela de Comissões da Venda -->
+                                            <div class="commission-table-section webropay-required-card" style="margin-top: 25px;">
+                                                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                                    <h5 style="margin: 0; font-size: 16px; font-weight: 700; color: #e69521;">
+                                                        <i class="fa fa-pie-chart" style="color: #e69521; margin-right: 8px;"></i>
+                                                        TABELA DE COMISSÕES DA VENDA
+                                                    </h5>
+                                                    {% if can_approve_sales %}
+                                                    <button type="button" id="btnRestaurarPadrao" class="btn btn-sm btn-restore"
+                                                            style="display: none;" title="Restaurar valores padrão do empreendimento" aria-label="Restaurar padrão">
+                                                        <span class="btn-restore-icon" aria-hidden="true">!</span>
+                                                        <span class="sr-only">Restaurar Padrão</span>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+
+                                                <div class="form-group modern-input webropay-required" style="margin-bottom: 20px;">
+                                                    <label for="sale_commission_table_id">
+                                                        <i class="fa fa-percent"></i> COMISSÃO
+                                                    </label>
+                                                    <select class="form-control" id="sale_commission_table_id" name="selected_commission_table_id"
+                                                            {% if not can_approve_sales %}disabled{% endif %}>
+                                                        <option value="">Selecione uma tabela de comissão...</option>
+                                                    </select>
+                                                    <input type="hidden" id="sale_commission_percent" name="sale_commission_percent" value="">
+                                                </div>
+
+                                                <!-- Alerta: Empreendimento sem tabela padrão -->
+                                                <div id="noCommissionTableAlert" class="commission-audit-warning commission-table-manual-warning" style="display: none;" role="alert">
+                                                    <p class="commission-audit-warning-text">
+                                                        Campos liberados para preenchimento manual.
+                                                    </p>
+                                                </div>
+
+                                                <!-- Tabela de Comissões -->
+                                                <div class="table-responsive" style="border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                                                    <table class="table" id="commissionTable" style="margin-bottom: 0; background: white;">
+                                                        <thead style="background: linear-gradient(135deg, #150da1 0%, #2319d2 52%, #4c42f5 100%); color: white;">
+                                                            <tr>
+                                                                <th style="text-align: left; padding: 14px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                                                    Função
+                                                                </th>
+                                                                <th style="width: 180px; text-align: center; padding: 14px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                                                    Porcentagem (%)
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="commissionTableBody">
+                                                            <!-- Preenchido via JS -->
+                                                        </tbody>
+                                                        <tfoot>
+                                                            <tr style="background: linear-gradient(135deg, #f0f4f8 0%, #e8ecf1 100%); border-top: 2px solid #d9d9d9;">
+                                                                <td style="text-align: left; padding: 14px 20px; font-weight: 800; font-size: 15px; color: #1a11ae;">
+                                                                    <i class="fa fa-calculator"></i> TOTAL
+                                                                </td>
+                                                                <td style="text-align: center; padding: 14px 20px; font-weight: 800; font-size: 15px;" id="commissionTotalDisplay">
+                                                                    0,00%
+                                                                </td>
+                                                            </tr>
+                                                        </tfoot>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            {% if can_approve_sales %}
+                                            <!-- Responsáveis que receberão a distribuição da comissão -->
+                                            <div id="commissionRecipientsCard"
+                                                 class="commission-recipients-card webropay-required-card"
+                                                 style="display: none; margin-top: 20px;">
+                                                <div class="commission-recipients-title">
+                                                    <span>
+                                                        <i class="fa fa-users"></i>
+                                                        RESPONSÁVEIS PELA COMISSÃO
+                                                    </span>
+                                                </div>
+                                                <p class="commission-recipients-help">
+                                                    Dados necessários para identificar quem possui recebível de comissão.
+                                                </p>
+                                                <div id="commissionRecipientsBody"></div>
+                                                <div class="commission-recipients-notice" role="alert">
+                                                    <span>Os dados dessa tabela só aparecem para o Administrativo e Diretoria.</span>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Coluna Direita -->
+                                        <div class="col-md-6">
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="empreendimento"><i class="fa fa-building"></i> EMPREENDIMENTO</label>
+                                                <input type="text" class="form-control input-readonly" id="empreendimento" name="empreendimento" placeholder="Nome do empreendimento" readonly>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="unidade"><i class="fa fa-home"></i> UNIDADE</label>
+                                                <input type="text" class="form-control input-readonly" id="unidade" name="unidade" placeholder="Ex: Apto 101" readonly>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="valor_unidade"><i class="fa fa-dollar"></i> VALOR DA UNIDADE</label>
+                                                <input type="text" class="form-control" id="valor_unidade" name="valor_unidade" placeholder="R$ 0,00" readonly>
+                                                <small id="valor_unidade_help" class="form-text text-muted" style="display: none;">
+                                                    <i class="fa fa-info-circle"></i> Para vendas simples ("Comprou"), você pode editar este valor.
+                                                </small>
+                                            </div>
+
+                                            <div class="form-group modern-input webropay-required">
+                                                <label for="data_venda"><i class="fa fa-calendar"></i> DATA DA VENDA</label>
+                                                <input type="text" class="form-control" id="data_venda" name="data_venda" placeholder="dd/mm/aaaa">
+                                            </div>
+
+                                            <div class="form-group modern-input">
+                                                <label for="responsavel"><i class="fa fa-user-tie"></i> RESPONSÁVEL</label>
+                                                <input type="text" class="form-control input-readonly" id="responsavel" name="responsavel" placeholder="Nome do responsável" readonly>
+                                            </div>
+
+                                            {% if can_approve_sales %}
+                                            <div class="form-group modern-input">
+                                                <label for="sale_status"><i class="fa fa-pencil"></i> STATUS</label>
+                                                <select class="form-control" id="sale_status" name="sale_status">
+                                                    <option value="em_analise">ANÁLISE SUP.</option>
+                                                    <option value="distrato">DISTRATO</option>
+                                                    <option value="sicaq_futuro">SICAQ FUTURO</option>
+
+                                                    {% if can_use_restricted_status %}
+                                                    <option value="editar">EDITAR</option>
+                                                    <option value="devolvida">DEVOLVIDA</option>
+                                                    {% endif %}
+                                                </select>
+                                            </div>
+                                            {% endif %}
+
+                                            <!-- ========== CHECKBOX VENDA FIFTY ========== -->
+                                            <div class="form-group modern-input webropay-optional">
+                                                <label>
+                                                    <input type="checkbox" id="sale_is_fifty" name="sale_is_fifty">
+                                                    <strong>Venda Fifty</strong>
+                                                </label>
+                                                <div id="fifty_observation_group" style="display: none; margin-top: 10px;">
+                                                    <textarea class="form-control" id="sale_fifty_observation" name="sale_fifty_observation"
+                                                              rows="3" style="resize: none;" placeholder="Por favor, detalhe como a comissão será distribuída"></textarea>
+                                                </div>
+                                            </div>
+
+                                            <!-- ========== CHECKBOX VENDA CLOSER ========== -->
+                                            <div class="form-group modern-input webropay-optional">
+                                                <label>
+                                                    <input type="checkbox" id="sale_is_closer" name="sale_is_closer">
+                                                    <strong>Venda Closer</strong>
+                                                </label>
+                                                <div id="closer_observation_group" style="display: none; margin-top: 10px;">
+                                                    <textarea class="form-control" id="sale_closer_observation" name="sale_closer_observation"
+                                                              rows="3" style="resize: none;" placeholder="Por favor, digite o nome do closer e demais dados da venda"></textarea>
+                                                </div>
+                                            </div>
+
+                                            {% if can_approve_sales %}
+                                            <!-- ========== CHECKBOX ENVIO À WEBROPAY ========== -->
+                                            <div class="form-group modern-input webropay-optional webropay-send-toggle">
+                                                <label for="sale_send_to_webropay">
+                                                    <input type="checkbox" id="sale_send_to_webropay" name="sale_send_to_webropay">
+                                                    <input type="hidden" id="sale_send_to_webropay_locked" name="sale_send_to_webropay_locked" value="false">
+                                                    <strong>Enviar comissão para a Webropay</strong>
+                                                </label>
+                                                <small id="webropay_toggle_help" class="form-text text-muted">
+                                                    Marque para validar e enviar os dados da comissão. Desmarcado, a venda será aprovada sem envio à Webropay.
+                                                </small>
+                                            </div>
+                                            {% endif %}
+
+                                            <!-- ========== STATUS DE ENVIO AO RANKING ========== -->
+                                            <div class="form-group modern-input webropay-required">
+                                                <div id="rankingStatusBox" class="ranking-status-box">
+                                                    <img id="rankingStatusIcon"
+                                                         src="{% static 'pages/images/icons/trofeu_prédio_prata.png' %}"
+                                                         alt="Status Ranking" class="ranking-status-icon">
+                                                    <span id="rankingStatusText" class="ranking-status-text">Ainda não enviado ao Ranking</span>
+                                                </div>
+                                            </div>
+
+                                            {% if can_approve_sales %}
+                                            <!-- ========== STATUS DE ENVIO À WEBROPAY ========== -->
+                                            <div class="form-group modern-input">
+                                                <div id="webropayStatusBox" class="webropay-status-box">
+                                                    <span id="webropayStatusIcon" class="webropay-status-icon" aria-hidden="true">…</span>
+                                                    <div class="webropay-status-content">
+                                                        <span id="webropayStatusText" class="webropay-status-text">Dados ainda não enviados ao Webropay</span>
+                                                        <span id="webropayStatusDetail" class="webropay-status-detail"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- ========== NOVO: CARD "PAGAMENTO DA COMISSÃO" (Webropay) ========== -->
+                                            <div class="form-group modern-input webropay-required">
+                                                <div class="payer-selector-card">
+                                                    <div class="payer-selector-title">
+                                                        <span><i class="fa fa-money"></i> PAGAMENTO DA COMISSÃO</span>
+                                                        <span id="payerSaleId" class="payer-sale-id">ID da venda: —</span>
+                                                    </div>
+
+                                                    <label class="payer-option" id="payerOptionBuyerLabel">
+                                                        <input type="radio" name="payer_source" id="payer_source_buyer" value="comprador" checked>
+                                                        <span class="payer-option-label">Usar outros dados de pagador</span>
+                                                    </label>
+
+                                                    <label class="payer-option" id="payerOptionRealPrimeLabel">
+                                                        <input type="radio" name="payer_source" id="payer_source_real_prime" value="real_prime">
+                                                        <span class="payer-option-label">Usar dados da REAL PRIME</span>
+                                                    </label>
+
+                                                    <!-- Campos do comprador único: sempre visíveis, independente de quem paga a comissão -->
+                                                    <p class="webropay-required-note">
+                                                        <i class="fa fa-info-circle"></i>
+                                                        Informe pagador da comissão que será enviado à Webropay. Para cônjuges/duas pessoas físicas, use o CPF escolhido. Quando a compra for por empresa, preencha com o CNPJ da empresa.
+                                                    </p>
+                                                    <div id="buyerDataFields">
+                                                        <div class="form-group modern-input webropay-required">
+                                                            <label for="buyer_cpf_cnpj"><i class="fa fa-id-card"></i> CPF/CNPJ DO COMPRADOR</label>
+                                                            <input type="text" class="form-control" id="buyer_cpf_cnpj" name="buyer_cpf_cnpj"
+                                                                   placeholder="Digite apenas números do CPF ou CNPJ" maxlength="18">
+                                                        </div>
+                                                        <div class="form-group modern-input webropay-required">
+                                                            <label for="buyer_address"><i class="fa fa-road"></i> ENDEREÇO DO COMPRADOR (Logradouro)</label>
+                                                            <input type="text" class="form-control" id="buyer_address" name="buyer_address" placeholder="Rua, Av...">
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <div class="form-group modern-input webropay-required">
+                                                                    <label for="buyer_address_number"><i class="fa fa-hashtag"></i> NÚMERO</label>
+                                                                    <input type="text" class="form-control" id="buyer_address_number" name="buyer_address_number">
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <div class="form-group modern-input webropay-optional">
+                                                                    <label for="buyer_address_complement"><i class="fa fa-building-o"></i> COMPLEMENTO</label>
+                                                                    <input type="text" class="form-control" id="buyer_address_complement" name="buyer_address_complement">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="form-group modern-input webropay-required">
+                                                            <label for="buyer_neighborhood"><i class="fa fa-map-marker"></i> BAIRRO DO COMPRADOR</label>
+                                                            <input type="text" class="form-control" id="buyer_neighborhood" name="buyer_neighborhood">
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-12">
+                                                                <div class="form-group modern-input webropay-required">
+                                                                    <label for="buyer_city"><i class="fa fa-map"></i> CIDADE DO COMPRADOR</label>
+                                                                    <input type="text" class="form-control" id="buyer_city" name="buyer_city">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-6">
+                                                                <div class="form-group modern-input webropay-required">
+                                                                    <label for="buyer_state"><i class="fa fa-flag"></i> UF</label>
+                                                                    <select class="form-control" id="buyer_state" name="buyer_state">
+                                                                        <option value="">Selecione</option>
+                                                                        <option value="AC">AC - Acre</option>
+                                                                        <option value="AL">AL - Alagoas</option>
+                                                                        <option value="AP">AP - Amapá</option>
+                                                                        <option value="AM">AM - Amazonas</option>
+                                                                        <option value="BA">BA - Bahia</option>
+                                                                        <option value="CE">CE - Ceará</option>
+                                                                        <option value="DF">DF - Distrito Federal</option>
+                                                                        <option value="ES">ES - Espírito Santo</option>
+                                                                        <option value="GO">GO - Goiás</option>
+                                                                        <option value="MA">MA - Maranhão</option>
+                                                                        <option value="MT">MT - Mato Grosso</option>
+                                                                        <option value="MS">MS - Mato Grosso do Sul</option>
+                                                                        <option value="MG">MG - Minas Gerais</option>
+                                                                        <option value="PA">PA - Pará</option>
+                                                                        <option value="PB">PB - Paraíba</option>
+                                                                        <option value="PR">PR - Paraná</option>
+                                                                        <option value="PE">PE - Pernambuco</option>
+                                                                        <option value="PI">PI - Piauí</option>
+                                                                        <option value="RJ">RJ - Rio de Janeiro</option>
+                                                                        <option value="RN">RN - Rio Grande do Norte</option>
+                                                                        <option value="RS">RS - Rio Grande do Sul</option>
+                                                                        <option value="RO">RO - Rondônia</option>
+                                                                        <option value="RR">RR - Roraima</option>
+                                                                        <option value="SC">SC - Santa Catarina</option>
+                                                                        <option value="SP">SP - São Paulo</option>
+                                                                        <option value="SE">SE - Sergipe</option>
+                                                                        <option value="TO">TO - Tocantins</option>
+                                                                    </select>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <div class="form-group modern-input webropay-required">
+                                                                    <label for="buyer_cep"><i class="fa fa-envelope"></i> CEP</label>
+                                                                    <input type="text" class="form-control" id="buyer_cep" name="buyer_cep" maxlength="9">
+                                                                </div>
+                                                            </div>
+                                                    </div>
+                                                    <div id="commissionPaymentMode" class="commission-mode-options">
+                                                        <label class="payer-option" for="commission_payment_mode_integral">
+                                                            <input type="radio" name="commission_payment_mode" id="commission_payment_mode_integral" value="integral" checked>
+                                                            <span class="payer-option-label">
+                                                                Pagamento integral:
+                                                                <strong id="commissionIntegralValue" class="commission-mode-value">R$ 0,00</strong>
+                                                            </span>
+                                                        </label>
+                                                        <label class="payer-option" for="commission_payment_mode_fracionado">
+                                                            <input type="radio" name="commission_payment_mode" id="commission_payment_mode_fracionado" value="fracionado">
+                                                            <span class="payer-option-label">Pagamento fracionado</span>
+                                                        </label>
+                                                    </div>
+                                                    <div id="commissionInstallmentsCard" class="commission-installments-card" hidden>
+                                                        <label for="commission_installments">Parcelas da Comissão</label>
+                                                        <select id="commission_installments" name="commission_installments" class="form-control">
+                                                            <option value="1">01</option>
+                                                            <option value="2">02</option>
+                                                            <option value="3">03</option>
+                                                            <option value="4">04</option>
+                                                            <option value="5">05</option>
+                                                        </select>
+                                                    </div>
+                                                    <div id="installmentDateCard" class="form-group modern-input webropay-required">
+                                                        <div class="installment-date-card">
+                                                            <div class="installment-date-title">
+                                                                <i class="fa fa-calendar-check-o"></i> Pagamento da parcela única
+                                                            </div>
+                                                            <input type="date" class="form-control" id="installment_date" name="installment_date">
+                                                        </div>
+                                                    </div>
+                                                    <div id="commissionParcelsContainer" class="commission-parcels-grid" hidden></div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    </fieldset>
+
+                                    <!-- Botões de Ação Modernos -->
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="modal-actions-modern">
+                                                <a href="#" id="btnVerLead" class="btn-modern btn-modern-info" target="_blank">
+                                                    <span class="button-icon" aria-hidden="true">☏</span>
+                                                    <span>Ver Lead</span>
+                                                </a>
+                                                
+                                                <div class="right-actions">
+                                                    <!-- Botão APROVAR - Apenas usuários com permissão -->
+                                                    {% if can_approve_sales %}
+                                                    <button type="button" id="btnAprovar" class="btn-modern btn-modern-success" title="Aprovar e enviar ao Ranking">
+                                                        <span class="button-icon" aria-hidden="true">✓</span>
+                                                        <span style="text-align: center;">Aprovar e enviar</span>
+                                                    </button>
+                                                    {% endif %}
+
+                                                    <!-- Botão EXCLUIR - Apenas usuários com permissão e vendas não aprovadas -->
+                                                    {% if can_approve_sales %}
+                                                    <button type="button" id="btnExcluirVenda" class="btn-modern btn-modern-danger" style="display: none;">
+                                                        <span class="button-icon" aria-hidden="true">⌫</span>
+                                                        <span>EXCLUIR VENDA</span>
+                                                    </button>
+                                                    {% endif %}
+
+                                                    {% if can_approve_sales %}
+                                                    <button type="submit" id="btnSalvarDados" class="btn-modern btn-modern-primary">
+                                                        <span class="button-icon" aria-hidden="true">▣</span>
+                                                        <span>Salvar</span>
+                                                    </button>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                                
+                                <!-- ALERTA DE AUDITORIA -->
+                                <div class="commission-audit-warning" role="alert">
+                                    <h5 class="commission-audit-warning-title">
+                                        <span class="commission-audit-warning-icon" aria-hidden="true">!</span>
+                                        <strong>AVISO!</strong>
+                                    </h5>
+                                    <p class="commission-audit-warning-text">
+                                        As alterações realizadas serão registradas no histórico para fins de auditoria.
+                                    </p>
+                                    <p class="commission-audit-warning-text">
+                                        Os campos que possuem a borda esquerda laranja são essenciais para o pagamento da comissão.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            {% else %}
+                <div class="alert alert-info text-center" style="margin: 50px 0;">
+                    <h3>Nenhuma venda realizada encontrada</h3>
+                    <p>As vendas faturadas (contratos assinados ou marcados como "Comprou") aparecerão aqui.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Container Principal */
+    .sales-list {
+        padding: 20px 0;
+    }
+   
+    .sales-list h1 {
+        color: #2e25be;
+        margin-bottom: 30px;
+        font-weight: 600;
+    }
+
+    /* Tabela Moderna */
+    .table {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .table thead th {
+        border: none !important;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 15px 10px;
+    }
+    
+    .table tbody td {
+        vertical-align: middle !important;
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+        transform: translateX(2px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Labels/Badges */
+    .label {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    
+    .label-success {
+        background-color: #5cb85c !important;
+        color: white !important;
+    }
+    
+    /* Regras adicionais com maior especificidade para garantir cor verde */
+    .sales-list .label-success,
+    .table .label-success,
+    .label-success.label {
+        background-color: #5cb85c !important;
+        color: white !important;
+        border-color: #5cb85c !important;
+    }
+    
+    .label-warning {
+        background-color: #c96c15;
+        color: white;
+    }
+
+    /* ========== BARRA DE AÇÕES EM MASSA ========== */
+    .bulk-actions-bar {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        border-radius: 12px;
+        padding: 15px 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .bulk-actions-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: white;
+    }
+
+    .bulk-actions-left {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .bulk-actions-left i {
+        margin-right: 8px;
+        font-size: 20px;
+    }
+
+    .bulk-actions-left #selectedCount {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 5px;
+    }
+
+    .bulk-actions-right {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-bulk-approve,
+    .btn-bulk-clear {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-bulk-approve {
+        background: white;
+        color: #28a745;
+    }
+
+    .btn-bulk-approve:hover {
+        background: #f8f9fa;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-bulk-clear {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+    }
+
+    .btn-bulk-clear:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Checkbox personalizado */
+    .sale-checkbox,
+    #selectAll {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        transform: scale(1.2);
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+        .bulk-actions-content {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bulk-actions-right {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-bulk-approve,
+        .btn-bulk-clear {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* ========== MODAL MODERNIZADO ========== */
+    .modern-modal .modal-content {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+    }
+
+    .modern-header {
+        position: relative;
+        background: linear-gradient(135deg, #150da1 0%, #2319d2 52%, #4c42f5 100%);
+        color: white;
+        padding: 25px 30px;
+        border: none;
+        box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    .modern-header .modal-title {
+        margin: 0;
+        padding: 0 45px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-align: center;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .modern-header .modal-title i {
+        margin-right: 10px;
+    }
+
+    .modern-header .close {
+        position: absolute;
+        top: 18px;
+        right: 24px;
+        z-index: 1;
+        color: white;
+        opacity: 0.8;
+        text-shadow: none;
+        font-size: 32px;
+    }
+
+    .modern-header .close:hover {
+        opacity: 1;
+    }
+
+    .modern-body {
+        padding: 35px 30px;
+        background: #f8f9fa;
+    }
+
+    /* Input Groups Modernos */
+    .modern-input {
+        margin-bottom: 20px;
+    }
+
+    .modern-input label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .modern-input label i {
+        margin-right: 6px;
+        color: #2e25be;
+    }
+
+    .modern-input .form-control {
+        height: auto;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .modern-input .form-control:focus {
+        border-color: #2e25be;
+        box-shadow: 0 0 0 3px rgba(46, 37, 190, 0.1);
+        background: white;
+    }
+
+    .modern-input .input-readonly {
+        background: #f5f5f5 !important;
+        cursor: not-allowed;
+        border-color: #d0d0d0;
+    }
+
+    /* Select Moderno */
+    .modern-input select.form-control {
+        cursor: pointer;
+    }
+
+    /* Botões Modernos */
+    .modal-actions-modern {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 2px solid #e0e0e0;
+    }
+
+    .modal-actions-modern .right-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn-modern {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        text-decoration: none;
+    }
+
+    .btn-modern:active {
+        transform: translateY(0);
+    }
+
+    .btn-modern .button-icon,
+    .btn-bulk-approve .button-icon,
+    .btn-bulk-clear .button-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    /* Botão Info (Ver Lead) */
+    .btn-modern-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white !important;
+    }
+
+    .btn-modern-info:hover {
+        background: linear-gradient(135deg, #1ab5cd 0%, #0f6674 100%);
+        color: white !important;
+    }
+
+    /* Botão Success (Aprovar) - SECRETO */
+    .btn-modern-success {
+        background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        color: white !important;
+        animation: pulse-green 2s infinite;
+    }
+
+    .btn-modern-success:hover {
+        background: linear-gradient(135deg, #2bc157 0%, #155724 100%);
+        animation: none;
+    }
+
+    @keyframes pulse-green {
+        0%, 100% {
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        50% {
+            box-shadow: 0 4px 20px rgba(40, 167, 69, 0.6);
+        }
+    }
+
+    /* Botão Primary (Salvar) */
+    .btn-modern-primary {
+        background: linear-gradient(135deg, #150da1 0%, #2319d2 52%, #4c42f5 100%);
+        color: white !important;
+    }
+
+    .btn-modern-primary:hover {
+        background: linear-gradient(135deg, #1f15c0 0%, #291ee5 52%, #6c64f6 100%);
+    }
+
+    /* Botão Danger (Excluir) */
+    .btn-modern-danger {
+        background: linear-gradient(135deg, #dc3545 0%, #a71d2a 100%);
+        color: white !important;
+    }
+
+    .btn-modern-danger:hover {
+        background: linear-gradient(135deg, #e84c5a 0%, #8c1823 100%);
+        color: white !important;
+    }
+
+    /* Responsividade do Modal */
+    @media (max-width: 768px) {
+        .modal-actions-modern {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .modal-actions-modern .right-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+        
+        .btn-modern {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    .btn-restore {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        background: #fff !important;
+        color: #6c757d !important;
+        border: 2px solid #adb5bd;
+        border-radius: 50%;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease !important;
+    }
+
+    .btn-restore-icon {
+        display: inline-block;
+        color: #6c757d !important;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .btn-restore:hover {
+        background: #f1f3f5 !important;
+        border-color: #6c757d;
+        transform: translateY(-1px);
+        color: #495057 !important;
+    }
+
+    .btn-restore:hover .btn-restore-icon {
+        color: #495057 !important;
+    }
+
+    /* Seção da tabela */
+    .commission-table-section {
+        background: #f8fbff;
+        border: 1px solid #d2cfff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 2px 10px rgba(21, 13, 161, 0.08);
+    }
+
+    .commission-table-section.webropay-required-card,
+    .commission-recipients-card.webropay-required-card {
+        border-left: 4px solid #150da1 !important;
+    }
+
+    .commission-table-section .section-header h5,
+    .commission-table-section .section-header h5 i {
+        color: #150da1 !important;
+    }
+
+    .commission-recipients-card {
+        padding: 18px;
+        border-radius: 14px;
+        background: #f8fbff;
+        border: 1px solid #d2cfff;
+        box-shadow: 0 2px 10px rgba(21, 13, 161, 0.08);
+    }
+
+    .commission-recipients-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+        color: #150da1;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .commission-recipients-help {
+        margin: 0 0 14px;
+        color: #5f6b7a;
+        font-size: 12px;
+    }
+
+    .commission-recipients-notice {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 14px 0 0;
+        padding: 12px 14px;
+        border: 1px solid #ffcc80;
+        border-radius: 8px;
+        background-color: #fff3e0;
+        color: #8a5a14;
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+    .commission-recipients-notice strong {
+        color: #e69521;
+    }
+
+    .commission-recipients-notice-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: #ffe0b2;
+        color: #e69521;
+        font-size: 14px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .commission-recipient-box {
+        margin-bottom: 12px;
+        padding: 14px;
+        border: 1px solid #dddcf2;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+    .commission-recipient-box.is-locked {
+        opacity: 0.58;
+    }
+
+    .commission-recipient-role {
+        margin-bottom: 10px;
+        color: #263238;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .commission-recipient-role small {
+        color: #150da1;
+        font-weight: 600;
+    }
+
+    .commission-recipient-box .form-control.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.12);
+    }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script>
+    // ========== VARIÁVEIS GLOBAIS PARA COMISSÕES ==========
+    var defaultCommissionRoles = [];  // Roles do empreendimento (padrão)
+    var saleCommissionRoles = [];     // Roles customizadas da venda (se existirem)
+    var shouldRestoreDefaultCommissionRoles = false;
+    var canApproveSales = {{ can_approve_sales|lower }};  // Permissão para editar manualmente
+    var commissionTables = [];        // Todas as tabelas de comissão do empreendimento
+    var selectedCommissionTableId = null;  // Tabela atualmente selecionada no dropdown
+    var savedInstallments = [];       // Parcelas da comissão salvas da venda
+    // Fonte da verdade das parcelas no modal. Sobrevive aos re-renders do grid,
+    // que acontecem sempre que percentuais, corretor ou valor da unidade mudam.
+    var commissionParcelState = {};
+
+    function commissionParcelEntry(number) {
+        if (!commissionParcelState[number]) {
+            commissionParcelState[number] = { total: null, due_date: '', receivables: {} };
+        }
+        return commissionParcelState[number];
+    }
+
+    function resetCommissionParcelState() {
+        commissionParcelState = {};
+    }
+
+    function initCommissionParcelStateFromSaved(installments) {
+        resetCommissionParcelState();
+        (installments || []).forEach(function(installment) {
+            var entry = commissionParcelEntry(installment.number);
+            entry.due_date = installment.due_date || '';
+            var total = 0;
+            (installment.receivables || []).forEach(function(receivable) {
+                var value = parseMoneyToNumber(receivable.value);
+                entry.receivables[receivable.role_key] = value;
+                total += value;
+            });
+            entry.total = total > 0 ? total : null;
+        });
+    }
+
+    function formatarTelefone(telefone) {
+            if (telefone === null || telefone === undefined || String(telefone).trim() === '') return '';
+            var str = String(telefone).trim();
+            // Remove tudo que não é número
+            var numeros = str.replace(/\D/g, '');
+            // Remover código de país BR '55' se presente e houver mais de 11 dígitos
+            if (numeros.length > 11 && numeros.startsWith('55')) {
+                numeros = numeros.slice(-11);
+            }
+            // Formata: (XX) XXXXX-XXXX ou (XX) XXXX-XXXX
+            if (numeros.length === 11) {
+                return '(' + numeros.substring(0,2) + ') ' + numeros.substring(2,7) + '-' + numeros.substring(7);
+            } else if (numeros.length === 10) {
+                return '(' + numeros.substring(0,2) + ') ' + numeros.substring(2,6) + '-' + numeros.substring(6);
+            }
+            // Fallback: retorna apenas os dígitos limpos, ou a string original se vazia
+            return numeros || str;
+        }
+
+    // Strings vindas do backend usam ponto decimal ("30.00"); as digitadas no
+    // padrão brasileiro usam vírgula ("1.234,56"). Remover o ponto sem checar
+    // faria "30.00" virar 3000.
+    function normalizeMoneyString(valor) {
+        var normalized = String(valor).replace(/\s/g, '').replace('R$', '');
+        if (normalized.indexOf(',') !== -1) {
+            normalized = normalized.replace(/\./g, '').replace(',', '.');
+        } else if (!/^[-+]?\d+\.\d{1,2}$/.test(normalized)) {
+            normalized = normalized.replace(/\./g, '');
+        }
+        return normalized.replace(/[^0-9.-]/g, '');
+    }
+
+    function formatarMoeda(valor) {
+            if (valor === null || valor === undefined || valor === '') return '';
+            // Se já for string com R$, retorna como está
+            if (typeof valor === 'string' && valor.includes('R$')) return valor;
+            var numero;
+            if (typeof valor === 'string') {
+                numero = parseFloat(normalizeMoneyString(valor));
+            } else {
+                numero = Number(valor);
+            }
+            if (isNaN(numero)) return valor;
+            // Formata: R$ 1.234,56
+            var parts = numero.toFixed(2).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            return 'R$ ' + parts[0] + ',' + parts[1];
+        }
+
+    var buyerFieldsBeforeRealPrime = {};
+    // Campos do pagador. Só estes são preenchidos/bloqueados pela REAL PRIME —
+    // os campos das parcelas da comissão moram no mesmo container e não entram aqui.
+    var payerFieldIds = [
+        'buyer_cpf_cnpj',
+        'buyer_address',
+        'buyer_address_number',
+        'buyer_address_complement',
+        'buyer_neighborhood',
+        'buyer_city',
+        'buyer_state',
+        'buyer_cep'
+    ];
+
+    function payerFields() {
+        return $(payerFieldIds.map(function(id) { return '#' + id; }).join(', '));
+    }
+
+    var realPrimePayerData = {
+        cpf_cnpj: '39.155.588/0001-98',
+        address: 'Rua Professor Pedreira de Freitas',
+        address_number: '1368',
+        address_complement: 'Sala 08',
+        neighborhood: 'Tatuapé',
+        city: 'São Paulo',
+        state: 'SP',
+        cep: '03312-052'
+    };
+
+    function saveBuyerFieldsBeforeRealPrime() {
+        if (Object.keys(buyerFieldsBeforeRealPrime).length) return;
+        payerFields().each(function() {
+            buyerFieldsBeforeRealPrime[this.id] = $(this).val() || '';
+        });
+    }
+
+    function fillBuyerFieldsWithRealPrime() {
+        var values = {
+            buyer_cpf_cnpj: realPrimePayerData.cpf_cnpj,
+            buyer_address: realPrimePayerData.address,
+            buyer_address_number: realPrimePayerData.address_number,
+            buyer_address_complement: realPrimePayerData.address_complement,
+            buyer_neighborhood: realPrimePayerData.neighborhood,
+            buyer_city: realPrimePayerData.city,
+            buyer_state: realPrimePayerData.state,
+            buyer_cep: realPrimePayerData.cep
+        };
+        Object.keys(values).forEach(function(id) {
+            $('#' + id).val(values[id]);
+        });
+    }
+
+    function clearBuyerFieldsAfterRealPrime() {
+        payerFields().val('');
+    }
+
+    function buyerFieldsMatchRealPrimeData() {
+        var values = {
+            buyer_cpf_cnpj: realPrimePayerData.cpf_cnpj,
+            buyer_address: realPrimePayerData.address,
+            buyer_address_number: realPrimePayerData.address_number,
+            buyer_address_complement: realPrimePayerData.address_complement,
+            buyer_neighborhood: realPrimePayerData.neighborhood,
+            buyer_city: realPrimePayerData.city,
+            buyer_state: realPrimePayerData.state,
+            buyer_cep: realPrimePayerData.cep
+        };
+
+        return Object.keys(values).every(function(id) {
+            return $('#' + id).val() === values[id];
+        });
+    }
+
+    function atualizarVisualPagador() {
+        var isBuyer = $('#payer_source_buyer').is(':checked');
+        if (isBuyer) {
+            if (buyerFieldsMatchRealPrimeData()) {
+                clearBuyerFieldsAfterRealPrime();
+            }
+        } else {
+            saveBuyerFieldsBeforeRealPrime();
+            fillBuyerFieldsWithRealPrime();
+        }
+        $('#payerOptionBuyerLabel').toggleClass('payer-option-selected', isBuyer);
+        $('#payerOptionRealPrimeLabel').toggleClass('payer-option-selected', !isBuyer);
+
+        // Os dados do pagador continuam no formulário, mas ficam bloqueados
+        // quando a REAL PRIME é definida como pagadora da comissão.
+        $('#buyerDataFields').show();
+        var $payer = payerFields();
+        $payer.toggleClass('payer-field-locked', !isBuyer);
+        $payer.filter('input, textarea').prop('readonly', !isBuyer);
+        $payer.filter('select')
+            .prop('disabled', false)
+            .prop('tabIndex', isBuyer ? 0 : -1)
+            .css('pointer-events', isBuyer ? '' : 'none')
+            .attr('aria-disabled', isBuyer ? 'false' : 'true');
+    }
+
+    $(document).on('keydown', '.payer-field-locked[aria-disabled="true"]', function(event) {
+        event.preventDefault();
+    });
+
+    function getWebropayRequiredFields() {
+        var required = ['cpf_corretor'];
+        if (!isWebropayEnabled()) return required;
+        return required.concat([
+            'buyer_cpf_cnpj', 'buyer_address', 'buyer_address_number',
+            'buyer_neighborhood', 'buyer_city', 'buyer_state', 'buyer_cep',
+            'installment_date'
+        ]);
+    }
+
+    function cleanDocument(value) {
+        return String(value || '').replace(/\D/g, '');
+    }
+
+    function isValidCpfCnpj(value) {
+        var digits = cleanDocument(value);
+
+        if (digits.length === 11) {
+            if (/(\d)\1{10}/.test(digits)) return false;
+            var cpfSum = 0;
+            for (var cpfIndex = 0; cpfIndex < 9; cpfIndex++) {
+                cpfSum += Number(digits.charAt(cpfIndex)) * (10 - cpfIndex);
+            }
+            var cpfFirst = (cpfSum * 10) % 11;
+            if (cpfFirst === 10) cpfFirst = 0;
+            if (cpfFirst !== Number(digits.charAt(9))) return false;
+
+            cpfSum = 0;
+            for (var cpfSecondIndex = 0; cpfSecondIndex < 10; cpfSecondIndex++) {
+                cpfSum += Number(digits.charAt(cpfSecondIndex)) * (11 - cpfSecondIndex);
+            }
+            var cpfSecond = (cpfSum * 10) % 11;
+            if (cpfSecond === 10) cpfSecond = 0;
+            return cpfSecond === Number(digits.charAt(10));
+        }
+
+        if (digits.length === 14) {
+            if (/(\d)\1{13}/.test(digits)) return false;
+            var cnpjWeightsFirst = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            var cnpjWeightsSecond = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+            var cnpjSum = 0;
+            cnpjWeightsFirst.forEach(function(weight, index) {
+                cnpjSum += Number(digits.charAt(index)) * weight;
+            });
+            var cnpjFirst = cnpjSum % 11 < 2 ? 0 : 11 - (cnpjSum % 11);
+            if (cnpjFirst !== Number(digits.charAt(12))) return false;
+
+            cnpjSum = 0;
+            cnpjWeightsSecond.forEach(function(weight, index) {
+                cnpjSum += Number(digits.charAt(index)) * weight;
+            });
+            var cnpjSecond = cnpjSum % 11 < 2 ? 0 : 11 - (cnpjSum % 11);
+            return cnpjSecond === Number(digits.charAt(13));
+        }
+
+        return false;
+    }
+
+    function formatDocument(value) {
+        var digits = cleanDocument(value).substring(0, 14);
+        if (digits.length <= 11) {
+            return digits
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d)/, '$1.$2')
+                .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        }
+        return digits
+            .replace(/^(\d{2})(\d)/, '$1.$2')
+            .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+            .replace(/\.(\d{3})(\d)/, '.$1/$2')
+            .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    }
+
+    function isValidClientName(value) {
+        var length = Array.from(String(value || '').trim()).length;
+        return length > 0 && length <= 255;
+    }
+
+    function validateClientName() {
+        var $client = $('#cliente');
+        var clientName = $client.val();
+        if (isValidClientName(clientName)) return true;
+        alert('O campo CLIENTE deve estar preenchido e ter até 255 caracteres.\n\nClique no botão VER LEAD para ajustar o cadastro.');
+        $client.focus();
+        return false;
+    }
+
+    function validateCommissionRecipients() {
+        var missing = [];
+        var firstInvalid = null;
+
+        $('.commission-recipient-box').each(function() {
+            var $box = $(this);
+            var roleName = $box.find('.commission-recipient-role').text().trim();
+            var name = $box.find('.commission-recipient-name').val().trim();
+            var cpf = $box.find('.commission-recipient-doc').val().trim();
+
+            if (!name) {
+                missing.push(roleName + ': informe o Nome Completo.');
+                firstInvalid = firstInvalid || $box.find('.commission-recipient-name')[0];
+            } else if (!isValidCpfCnpj(cpf)) {
+                missing.push(roleName + ': informe um CPF/CNPJ válido.');
+                firstInvalid = firstInvalid || $box.find('.commission-recipient-doc')[0];
+            }
+        });
+
+        if (missing.length) {
+            alert(
+                'Não é possível enviar os dados à Webropay.\n\n' +
+                missing.join('\n') +
+                '\n\nPreencha os campos e use SALVAR para guardar os dados.'
+            );
+            if (firstInvalid) firstInvalid.focus();
+            return false;
+        }
+        return true;
+    }
+
+    function validateRequiredForApprove() {
+        if (!isWebropayEnabled()) {
+            return true;
+        }
+
+        if (!validateClientName()) {
+            return false;
+        }
+        if (!validateCommissionRecipients()) {
+            return false;
+        }
+        if (!validateCommissionInstallments()) {
+            return false;
+        }
+
+        var missing = [];
+        getWebropayRequiredFields().forEach(function(id) {
+            var el = document.getElementById(id);
+            if (!el || !String(el.value || '').trim()) {
+                missing.push(id);
+            }
+        });
+        if (missing.length > 0) {
+            alert('⚠️ Preencha os campos obrigatórios para aprovação: ' + missing.length + ' campo(s) em branco.');
+            var firstEl = document.getElementById(missing[0]);
+            if (firstEl) firstEl.focus();
+            return false;
+        }
+        return true;
+    }
+
+    $('input[name="payer_source"]').on('change', atualizarVisualPagador);
+
+    function atualizarStatusWebropay(btnElement) {
+        var box = document.getElementById('webropayStatusBox');
+        if (!box) return;
+
+        var icon = document.getElementById('webropayStatusIcon');
+        var text = document.getElementById('webropayStatusText');
+        var detail = document.getElementById('webropayStatusDetail');
+        var sent = btnElement.getAttribute('data-webropay-sent') === 'true';
+        var sentAt = btnElement.getAttribute('data-webropay-sent-at') || '';
+        var lastStatus = btnElement.getAttribute('data-webropay-last-status') || '';
+        var lastAttemptAt = btnElement.getAttribute('data-webropay-last-attempt-at') || '';
+
+        box.classList.remove('webropay-status-sent', 'webropay-status-failed');
+
+        if (sent) {
+            box.classList.add('webropay-status-sent');
+            icon.textContent = '✓';
+            text.textContent = 'Dados enviados ao Webropay em ' + sentAt;
+            detail.textContent = lastStatus === 'failed'
+                ? 'Atenção: a tentativa mais recente (' + lastAttemptAt + ') falhou. Confira os logs no Admin.'
+                : 'Último envio de dados bem-sucedido registrado no histórico.';
+        } else if (lastStatus === 'failed') {
+            box.classList.add('webropay-status-failed');
+            icon.textContent = '!';
+            text.textContent = 'Falha no envio dos dados ao Webropay em ' + lastAttemptAt;
+            detail.textContent = 'Nenhum envio bem-sucedido registrado para esta venda.';
+        } else {
+            icon.textContent = '…';
+            text.textContent = 'Dados ainda não enviados ao Webropay';
+            detail.textContent = 'O envio dos dados acontece ao aprovar a venda.';
+        }
+    }
+
+    function abrirDadosVenda(btnElement) {
+        // Ler dados do botão através dos atributos data-*
+        var vendaId = btnElement.getAttribute('data-sale-id');
+        var leadId = btnElement.getAttribute('data-lead-id');
+        var clienteNome = btnElement.getAttribute('data-lead-name');
+        var empreendimento = btnElement.getAttribute('data-empreendimento');
+        var unitName = btnElement.getAttribute('data-unit-name');
+        var unitNumber = btnElement.getAttribute('data-unit-number');
+        var valorVenda = btnElement.getAttribute('data-sale-value');
+        var dataVenda = btnElement.getAttribute('data-sale-date');
+        var responsavel = btnElement.getAttribute('data-responsible');
+        var telefone = btnElement.getAttribute('data-lead-phone');
+        var email = btnElement.getAttribute('data-lead-email');
+        var tipoVenda = btnElement.getAttribute('data-type');
+        var status = btnElement.getAttribute('data-sale-status');
+        var corretor = btnElement.getAttribute('data-sale-broker-name');
+        var cpfCorretor = btnElement.getAttribute('data-sale-broker-cpf');
+        var pixCorretor = btnElement.getAttribute('data-sale-broker-pix');
+        var gerente = btnElement.getAttribute('data-sale-manager-name');
+        var metrosQuadrados = btnElement.getAttribute('data-sale-square-meters');
+        var canalAquisicao = btnElement.getAttribute('data-sale-acquisition-channel');
+        var percentualComissao = btnElement.getAttribute('data-sale-commission-percent');
+
+        // Ler campos Fifty/Clover
+        var isFifty = btnElement.getAttribute('data-sale-is-fifty');
+        var fiftyObs = btnElement.getAttribute('data-sale-fifty-observation');
+        var isCloser = btnElement.getAttribute('data-sale-is-closer');
+        var closerObs = btnElement.getAttribute('data-sale-closer-observation');
+
+        // Ler status de envio ao Ranking
+        var rankingSent = btnElement.getAttribute('data-ranking-sent') === 'true';
+        var sendToWebropay = btnElement.getAttribute('data-sale-send-to-webropay') === 'true';
+        var webropayAlreadySent = btnElement.getAttribute('data-webropay-sent') === 'true';
+        var $sendToWebropay = $('#sale_send_to_webropay');
+        $sendToWebropay
+            .prop('checked', sendToWebropay || webropayAlreadySent)
+            .prop('disabled', webropayAlreadySent);
+        $('#sale_send_to_webropay_locked').val(webropayAlreadySent ? 'true' : 'false');
+
+        // Preencher campos hidden
+        document.getElementById('venda_id').value = vendaId;
+        var payerSaleId = document.getElementById('payerSaleId');
+        if (payerSaleId) {
+            payerSaleId.textContent = 'ID da venda: ' + (vendaId || '—');
+        }
+        document.getElementById('lead_id_hidden').value = leadId;
+        document.getElementById('tipo_venda').value = tipoVenda;
+
+        // Preencher campos editáveis COM os valores do banco
+        document.getElementById('corretor').value = corretor || '';
+        document.getElementById('cpf_corretor').value = cpfCorretor || '';
+        document.getElementById('pix_corretor').value = pixCorretor || '';
+        document.getElementById('gerente').value = gerente || '';
+        document.getElementById('metros_quadrados').value = metrosQuadrados || '';
+        document.getElementById('canal_aquisicao').value = canalAquisicao || '';
+        document.getElementById('sale_commission_percent').value = percentualComissao || '';
+
+        // Preencher checkboxes e observações Fifty/Clover
+        document.getElementById('sale_is_fifty').checked = (isFifty === 'true');
+        document.getElementById('sale_fifty_observation').value = fiftyObs || '';
+        document.getElementById('sale_is_closer').checked = (isCloser === 'true');
+        document.getElementById('sale_closer_observation').value = closerObs || '';
+
+        // Mostrar/esconder textareas conforme estado dos checkboxes
+        document.getElementById('fifty_observation_group').style.display = (isFifty === 'true') ? 'block' : 'none';
+        document.getElementById('closer_observation_group').style.display = (isCloser === 'true') ? 'block' : 'none';
+
+        // Atualizar ícone de status do Ranking
+        var rankingBox = document.getElementById('rankingStatusBox');
+        var rankingIcon = document.getElementById('rankingStatusIcon');
+        var rankingText = document.getElementById('rankingStatusText');
+
+        if (rankingSent) {
+            rankingIcon.src = "{% static 'pages/images/icons/trofeu_prédio_ouro.png' %}";
+            rankingText.textContent = 'Enviado ao Ranking com sucesso';
+            rankingBox.classList.add('ranking-status-sent');
+        } else {
+            rankingIcon.src = "{% static 'pages/images/icons/trofeu_prédio_prata.png' %}";
+            rankingText.textContent = 'Ainda não enviado ao Ranking';
+            rankingBox.classList.remove('ranking-status-sent');
+        }
+
+        // Atualizar status de envio à Webropay
+        atualizarStatusWebropay(btnElement);
+
+        // Preencher campos do Webropay (pagador / comprador / parcela)
+        if (document.getElementById('payer_source_buyer')) {
+            var payerSource = btnElement.getAttribute('data-payer-source') || 'comprador';
+            document.getElementById('payer_source_buyer').checked = (payerSource === 'comprador');
+            document.getElementById('payer_source_real_prime').checked = (payerSource === 'real_prime');
+            document.getElementById('buyer_cpf_cnpj').value = btnElement.getAttribute('data-buyer-cpf-cnpj') || '';
+            document.getElementById('buyer_address').value = btnElement.getAttribute('data-buyer-address') || '';
+            document.getElementById('buyer_address_number').value = btnElement.getAttribute('data-buyer-address-number') || '';
+            document.getElementById('buyer_address_complement').value = btnElement.getAttribute('data-buyer-address-complement') || '';
+            document.getElementById('buyer_neighborhood').value = btnElement.getAttribute('data-buyer-neighborhood') || '';
+            document.getElementById('buyer_city').value = btnElement.getAttribute('data-buyer-city') || '';
+            document.getElementById('buyer_state').value = btnElement.getAttribute('data-buyer-state') || '';
+            document.getElementById('buyer_cep').value = btnElement.getAttribute('data-buyer-cep') || '';
+            document.getElementById('installment_date').value = btnElement.getAttribute('data-installment-date') || '';
+
+            var commissionPaymentMode = btnElement.getAttribute('data-commission-payment-mode') || 'integral';
+            var commissionInstallments = btnElement.getAttribute('data-commission-installments') || '1';
+            document.getElementById('commission_payment_mode_' + commissionPaymentMode).checked = true;
+            document.getElementById('commission_installments').value = commissionInstallments;
+
+            atualizarVisualPagador();
+        }
+
+        // Preencher o dropdown de status (se existir)
+        var statusDropdown = document.getElementById('sale_status');
+        if (statusDropdown) {
+            statusDropdown.value = status;
+        }
+
+        // Preencher campos readonly
+        document.getElementById('cliente').value = clienteNome || '';
+        document.getElementById('empreendimento').value = empreendimento || '';
+
+        var unidadeText = '';
+        if (unitName && unitName !== 'None' && unitName !== 'null' && unitName !== 'null') {
+            unidadeText = unitName;
+            if (unitNumber && unitNumber !== 'None' && unitNumber !== 'null' && unitNumber !== 'null') {
+                unidadeText += ' - Nº ' + unitNumber;
+            }
+        }
+        document.getElementById('unidade').value = unidadeText;
+
+        document.getElementById('valor_unidade').value = formatarMoeda(valorVenda) || '';
+        document.getElementById('data_venda').value = dataVenda || '';
+        document.getElementById('responsavel').value = responsavel || '';
+        document.getElementById('telefone_cliente').value = formatarTelefone(telefone) || '';
+        document.getElementById('email_cliente').value = email || '';
+
+        // HABILITAR EDIÇÃO DO VALOR APENAS PARA VENDAS SIMPLES
+        var valorUnidadeField = document.getElementById('valor_unidade');
+        var valorUnidadeHelp = document.getElementById('valor_unidade_help');
+        
+        if (tipoVenda === 'simple' && canApproveSales) {
+            // Venda simples ("Comprou"): permitir edição
+            valorUnidadeField.removeAttribute('readonly');
+            valorUnidadeField.classList.remove('input-readonly');
+            valorUnidadeHelp.style.display = 'block';
+        } else {
+            // Venda por contrato: manter readonly
+            valorUnidadeField.setAttribute('readonly', true);
+            valorUnidadeField.classList.add('input-readonly');
+            valorUnidadeHelp.style.display = 'none';
+        }
+
+        // Link do Ver Lead
+        document.getElementById('btnVerLead').href = '/chat/' + leadId + '/';
+
+        // Abrir modal
+        $('#dadosVendaModal').modal('show');
+
+        // Carregar tabela de comissões
+        loadCommissionTable(empreendimento, vendaId);
+        atualizarVisibilidadeWebropay();
+
+        // Controla visibilidade dos botões conforme status da venda
+        if (status === 'aprovada') {
+            $('#btnAprovar').hide();
+            $('#btnExcluirVenda').hide();
+        } else {
+            $('#btnAprovar').show();
+            $('#btnExcluirVenda').show();
+        }
+    }
+
+    function setSaleCommissionPercentField(total) {
+        var formatted = total.toFixed(2).replace('.', ',');
+        $('#sale_commission_percent').val(formatted);
+    }
+
+    function populateCommissionTablesDropdown(tables, selectedId) {
+        var $select = $('#sale_commission_table_id');
+        $select.empty();
+
+        if (!tables || tables.length === 0) {
+            $select.append('<option value="">Nenhuma Tabela Cadastrada</option>');
+            $select.prop('disabled', true);
+            return;
+        }
+
+        $select.append('<option value="">Selecione uma tabela de comissão...</option>');
+        tables.forEach(function(t) {
+            var label = t.name +
+                ' — ' + (parseFloat(t.comissao_total) || 0).toFixed(2).replace('.', ',') + '%' +
+                (t.is_default ? ' (Padrão)' : '');
+            $select.append($('<option>').val(t.id).text(label));
+        });
+
+        if (selectedId) {
+            $select.val(String(selectedId));
+        }
+
+        // Apenas usuários com permissão podem trocar a tabela.
+        $select.prop('disabled', !canApproveSales);
+    }
+
+    function applyCommissionTableSelection(tableId) {
+        var tbl = commissionTables.find(function(t) { return String(t.id) === String(tableId); });
+        if (!tbl) {
+            defaultCommissionRoles = [];
+            $('#commissionTableBody').empty();
+            updateCommissionTotal();
+            return;
+        }
+        // Trocar de tabela invalida quaisquer customizações anteriores da venda.
+        defaultCommissionRoles = tbl.roles || [];
+        saleCommissionRoles = [];
+        shouldRestoreDefaultCommissionRoles = true;
+        renderCommissionTable();
+    }
+
+    function loadCommissionTable(empreendimentoName, vendaId) {
+        // Resetar estados
+        resetCommissionParcelState();
+        defaultCommissionRoles = [];
+        saleCommissionRoles = [];
+        commissionTables = [];
+        selectedCommissionTableId = null;
+        shouldRestoreDefaultCommissionRoles = false;
+        $('#commissionTableBody').empty();
+        $('#commissionRecipientsBody').empty();
+        $('#commissionRecipientsCard').hide();
+        $('#commissionTotalDisplay').text('0,00%').css('color', '#999');
+        setSaleCommissionPercentField(0);
+        $('#btnRestaurarPadrao').hide();
+        $('#noCommissionTableAlert').hide();
+        $('.commission-table-section').show();
+        populateCommissionTablesDropdown([], null);
+
+        $.ajax({
+            url: '/salesmanagement/api/commission-table/',
+            method: 'GET',
+            data: { empreendimento: empreendimentoName, venda_id: vendaId },
+            success: function(response) {
+                commissionTables = response.tables || [];
+                saleCommissionRoles = response.sale_roles || [];
+                selectedCommissionTableId = response.selected_table_id || null;
+                savedInstallments = response.installments || [];
+                initCommissionParcelStateFromSaved(savedInstallments);
+
+                // Popular o dropdown de tabelas
+                populateCommissionTablesDropdown(commissionTables, selectedCommissionTableId);
+
+                // Carregar modo e parcelas salvas
+                $('#commissionPaymentMode input[value="' + (response.commission_payment_mode || 'integral') + '"]').prop('checked', true);
+                $('#commission_installments').val(String(response.commission_installments || '1'));
+                atualizarModoPagamentoComissao();
+
+                // Definir as roles "padrão" exibidas com base na tabela selecionada
+                if (selectedCommissionTableId) {
+                    var sel = commissionTables.find(function(t) {
+                        return String(t.id) === String(selectedCommissionTableId);
+                    });
+                    defaultCommissionRoles = sel ? (sel.roles || []) : (response.roles || []);
+                } else {
+                    defaultCommissionRoles = response.roles || [];
+                }
+
+                // Sem nenhuma tabela cadastrada → comportamento de fallback antigo
+                if (commissionTables.length === 0) {
+                    $('#noCommissionTableAlert').show();
+                    if (canApproveSales) {
+                        addManualCommissionRow();
+                    } else {
+                        $('.commission-table-section').hide();
+                    }
+                    return;
+                }
+
+                // Há tabelas: renderizar a selecionada
+                renderCommissionTable();
+            },
+            error: function() {
+                console.warn('Erro ao carregar tabela de comissões');
+                $('#noCommissionTableAlert').show();
+                populateCommissionTablesDropdown([], null);
+
+                if (canApproveSales) {
+                    addManualCommissionRow();
+                } else {
+                    $('.commission-table-section').hide();
+                }
+            }
+        });
+    }
+
+    // Trocar de tabela no dropdown → repopula a lista de roles e o total.
+    $(document).on('change', '#sale_commission_table_id', function() {
+        var newId = $(this).val();
+        if (!newId) {
+            // Nenhuma tabela selecionada
+            defaultCommissionRoles = [];
+            saleCommissionRoles = [];
+            shouldRestoreDefaultCommissionRoles = true;
+            $('#commissionTableBody').empty();
+            $('#btnRestaurarPadrao').hide();
+            updateCommissionTotal();
+            selectedCommissionTableId = null;
+            return;
+        }
+        if (String(newId) === String(selectedCommissionTableId)) return;
+        if (!confirm('Trocar a tabela de comissão substituirá os percentuais atuais pelos da tabela escolhida. Continuar?')) {
+            $(this).val(selectedCommissionTableId ? String(selectedCommissionTableId) : '');
+            return;
+        }
+        selectedCommissionTableId = newId;
+        applyCommissionTableSelection(newId);
+    });
+
+    function renderCommissionTable() {
+        var tbody = $('#commissionTableBody');
+        tbody.empty();
+
+        // Usar valores customizados da venda, ou fallback para padrão
+        var rolesToRender = saleCommissionRoles.length > 0
+            ? saleCommissionRoles
+            : defaultCommissionRoles;
+
+        if (rolesToRender.length === 0) {
+            tbody.html('<tr><td colspan="2" class="text-center" style="padding: 30px; color: #999;"><i class="fa fa-info-circle"></i> Nenhuma comissão definida</td></tr>');
+            updateCommissionTotal();
+            $('#commissionRecipientsBody').empty();
+            $('#commissionRecipientsCard').hide();
+            return;
+        }
+
+        rolesToRender.forEach(function(role, index) {
+            var isModified = saleCommissionRoles.length > 0 &&
+                saleCommissionRoles.find(function(sr) { return sr.role_key === role.role_key; });
+
+            var tr = $('<tr>').css('border-bottom', '1px solid #f0f0f0');
+
+            var tdName = $('<td>').css({
+                'text-align': 'left',
+                'padding': '12px 20px',
+                'font-weight': '600',
+                'color': '#333'
+            });
+
+            if (isModified) {
+                tdName.html('<i class="fa fa-pencil" style="color: #fd7f18; margin-right: 6px;" title="Valor customizado"></i>' + role.role_display_name);
+            } else {
+                tdName.text(role.role_display_name);
+            }
+
+            var tdPercent = $('<td>').css({
+                'text-align': 'center',
+                'padding': '12px 20px'
+            });
+
+            var input = $('<input>')
+                .attr('type', 'text')
+                .attr('inputmode', 'decimal')
+                .attr('data-role-key', role.role_key)
+                .attr('data-default-value', role.percentage)
+                .addClass('commission-input form-control')
+                .val(formatPercentage(role.percentage))
+                .css('width', '120px')
+                .on('input', function() {
+                    onCommissionInputChange($(this));
+                });
+
+            if (isModified) {
+                input.addClass('modified');
+            }
+
+            tdPercent.append(input);
+            tr.append(tdName, tdPercent);
+            tbody.append(tr);
+        });
+
+        updateCommissionTotal();
+        renderCommissionRecipients();
+
+        // Mostrar botão "Restaurar Padrão" se houver dados customizados
+        if (saleCommissionRoles.length > 0) {
+            $('#btnRestaurarPadrao').show();
+        } else {
+            $('#btnRestaurarPadrao').hide();
+        }
+    }
+
+    function formatPercentage(value) {
+        var num = parseFloat(value);
+        if (isNaN(num)) return '0,00';
+        return num.toFixed(2).replace('.', ',');
+    }
+
+    function parsePercentage(value) {
+        if (!value) return 0;
+        var cleaned = String(value).replace(/\s/g, '').replace(',', '.');
+        var parsed = parseFloat(cleaned);
+        return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function parseMoneyToNumber(value) {
+        if (value === null || value === undefined || value === '') return 0;
+        if (typeof value === 'number') return isNaN(value) ? 0 : value;
+        var parsed = parseFloat(normalizeMoneyString(value));
+        return isNaN(parsed) ? 0 : parsed;
+    }
+
+    function currentCommissionRoles() {
+        var roles = [];
+        $('.commission-input').each(function() {
+            var $input = $(this);
+            var $row = $input.closest('tr');
+            var roleName = $row.find('td:first').text().trim();
+            var roleKey = $input.attr('data-role-key') || '';
+            if ($input.hasClass('commission-input-manual')) {
+                roleName = $row.find('.commission-input-manual').val().trim();
+                roleKey = roleName.replace(/\s+/g, '_').toLowerCase();
+            }
+            roles.push({
+                role_key: roleKey,
+                role_display_name: roleName,
+                percentage: parsePercentage($input.val())
+            });
+        });
+        return roles;
+    }
+
+    function collectCommissionRolesForSubmit() {
+        return currentCommissionRoles().map(function(role) {
+            var $recipientBox = $('.commission-recipient-box[data-role-key="' + role.role_key + '"]');
+            return {
+                role_key: role.role_key,
+                role_display_name: role.role_display_name,
+                percentage: role.percentage,
+                recipient_name: $recipientBox.find('.commission-recipient-name').val() || '',
+                recipient_cpf_cnpj: cleanDocument(
+                    $recipientBox.find('.commission-recipient-doc').val() || ''
+                )
+            };
+        });
+    }
+
+    function savedRecipientForRole(roleKey) {
+        return saleCommissionRoles.find(function(role) {
+            return String(role.role_key) === String(roleKey);
+        }) || {};
+    }
+
+    function isBrokerCommissionRole(role) {
+        var roleKey = String(role.role_key || '').trim().toLowerCase();
+        var roleName = String(role.role_display_name || '').trim().toLowerCase();
+        return roleKey === 'corretor' || roleName === 'corretor';
+    }
+
+    function syncBrokerCommissionRecipient() {
+        $('.commission-recipient-box[data-broker-role="true"]').each(function() {
+            $(this).find('.commission-recipient-name').val($('#corretor').val() || '');
+            $(this).find('.commission-recipient-doc').val(
+                formatDocument($('#cpf_corretor').val() || '')
+            );
+        });
+        updateRecipientProgress();
+    }
+
+    $(document).on('input change', '#corretor, #cpf_corretor', function() {
+        syncBrokerCommissionRecipient();
+    });
+
+    function renderCommissionRecipients() {
+        if (!canApproveSales) return;
+        if (!isWebropayEnabled()) {
+            $('#commissionRecipientsCard').hide();
+            return;
+        }
+
+        var $card = $('#commissionRecipientsCard');
+        var $body = $('#commissionRecipientsBody');
+        if (!$card.length || !$body.length) return;
+
+        var previousValues = {};
+        $body.find('.commission-recipient-box').each(function() {
+            var roleKey = $(this).attr('data-role-key');
+            previousValues[roleKey] = {
+                name: $(this).find('.commission-recipient-name').val() || '',
+                cpf: $(this).find('.commission-recipient-doc').val() || ''
+            };
+        });
+
+        $body.empty();
+        var roles = currentCommissionRoles().filter(function(role) {
+            return role.percentage > 0 && role.role_key && role.role_display_name;
+        });
+
+        if (!roles.length) {
+            $card.hide();
+            return;
+        }
+
+        $card.show();
+        roles.forEach(function(role, index) {
+            var saved = savedRecipientForRole(role.role_key);
+            var previous = previousValues[role.role_key] || {};
+            var isBrokerRole = isBrokerCommissionRole(role);
+            var nameValue = isBrokerRole
+                ? ($('#corretor').val() || '')
+                : (previous.name || saved.recipient_name || '');
+            var cpfValue = isBrokerRole
+                ? ($('#cpf_corretor').val() || '')
+                : (previous.cpf || saved.recipient_cpf_cnpj || '');
+            var isLocked = false;
+            var valueText = formatarMoeda(
+                (parseMoneyToNumber($('#valor_unidade').val()) * role.percentage) / 100
+            );
+
+            var $box = $('<div>')
+                .addClass('commission-recipient-box' + (isLocked ? ' is-locked' : ''))
+                .attr('data-role-key', role.role_key)
+                .attr('data-role-index', index)
+                .attr('data-broker-role', isBrokerRole ? 'true' : 'false');
+            var $title = $('<div>').addClass('commission-recipient-role')
+                .text(role.role_display_name + ' — ' + formatPercentage(role.percentage) + '% ')
+                .append($('<small>').text('(estimado: ' + valueText + ')'));
+            var $row = $('<div>').addClass('row');
+            var $nameColumn = $('<div>').addClass('col-md-6');
+            var $cpfColumn = $('<div>').addClass('col-md-6');
+            var $name = $('<input>')
+                .attr({ type: 'text', placeholder: 'Nome Completo' })
+                .addClass('form-control commission-recipient-name')
+                .val(nameValue);
+            var $cpf = $('<input>')
+                .attr({ type: 'text', placeholder: 'CPF/CNPJ' })
+                .addClass('form-control commission-recipient-doc')
+                .val(formatDocument(cpfValue));
+            if (isBrokerRole) {
+                $name.prop('readonly', true).attr('title', 'Preenchido pelo campo CORRETOR / IMOBILIÁRIA');
+                $cpf.prop('readonly', true).attr('title', 'Preenchido pelo campo CPF/CNPJ do corretor');
+            }
+            $nameColumn.append($('<label>').text('Nome Completo'), $name);
+            $cpfColumn.append($('<label>').text('CPF/CNPJ'), $cpf);
+            $row.append($nameColumn, $cpfColumn);
+            $box.append($title, $row);
+            $body.append($box);
+
+            $name.on('input', function() {
+                updateRecipientProgress();
+            });
+            $cpf.on('input', function() {
+                $(this).val(formatDocument($(this).val()));
+                updateRecipientProgress();
+            });
+        });
+
+        updateRecipientProgress();
+        syncBrokerCommissionRecipient();
+        renderCommissionParcels();
+    }
+
+    function updateRecipientProgress() {
+        $('.commission-recipient-box').each(function() {
+            var $box = $(this);
+            var $name = $box.find('.commission-recipient-name');
+            var $cpf = $box.find('.commission-recipient-doc');
+            var isBrokerRole = $box.attr('data-broker-role') === 'true';
+            var nameComplete = Boolean($name.val().trim());
+            var cpfValue = isBrokerRole ? $('#cpf_corretor').val() : $cpf.val();
+            var cpfComplete = isValidCpfCnpj(cpfValue);
+
+            $name.prop('disabled', false);
+            $cpf.prop('disabled', false);
+            $box.removeClass('is-locked');
+            $name.toggleClass('is-invalid', !nameComplete);
+            $cpf.toggleClass('is-invalid', !cpfComplete);
+        });
+    }
+
+    function onCommissionInputChange($input) {
+        shouldRestoreDefaultCommissionRoles = false;
+        var defaultValue = parseFloat($input.attr('data-default-value'));
+        var currentValue = parsePercentage($input.val());
+
+        if (Math.abs(currentValue - defaultValue) > 0.001) {
+            $input.addClass('modified');
+        } else {
+            $input.removeClass('modified');
+        }
+
+        updateCommissionTotal();
+        renderCommissionRecipients();
+
+        var anyModified = $('.commission-input.modified').length > 0;
+        $('#btnRestaurarPadrao').toggle(anyModified);
+    }
+
+    function updateCommissionTotal() {
+        var total = 0;
+        $('.commission-input').each(function() {
+            total += parsePercentage($(this).val());
+        });
+
+        var $totalDisplay = $('#commissionTotalDisplay');
+
+        $totalDisplay.text(total.toFixed(2).replace('.', ',') + '%');
+        setSaleCommissionPercentField(total);
+
+        if (Math.abs(total - 100) > 0.01 && total > 0) {
+            $totalDisplay.css('color', '#E83848');
+        } else if (total === 0) {
+            $totalDisplay.css('color', '#999');
+        } else {
+            $totalDisplay.css('color', '#1a11ae');
+        }
+
+        $('#commissionIntegralValue').text(formatarMoeda(saleCommissionTotalValue()));
+        renderCommissionParcels();
+    }
+
+    function saleCommissionTotalValue() {
+        var unitValue = parseMoneyToNumber($('#valor_unidade').val()) || 0;
+        var totalPercent = currentCommissionRoles().reduce(function(sum, role) {
+            return sum + (parseFloat(role.percentage) || 0);
+        }, 0);
+        return unitValue * totalPercent / 100;
+    }
+
+    function isWebropayEnabled() {
+        var $toggle = $('#sale_send_to_webropay');
+        // Usuários sem o checkbox não podem aprovar pelo modal, mas mantemos
+        // compatibilidade com fluxos que reutilizam estas funções.
+        return $toggle.length ? $toggle.is(':checked') : true;
+    }
+
+    function atualizarVisibilidadeWebropay() {
+        var enabled = isWebropayEnabled();
+        $('#webropayStatusBox').closest('.form-group').toggle(enabled);
+        $('.payer-selector-card').closest('.form-group').toggle(enabled);
+        if (!enabled) {
+            $('#commissionRecipientsCard').hide();
+            $('#commissionParcelsContainer').empty().prop('hidden', true);
+            return;
+        }
+        atualizarModoPagamentoComissao();
+        renderCommissionRecipients();
+    }
+
+    function atualizarModoPagamentoComissao() {
+        if (!isWebropayEnabled()) {
+            $('#commissionInstallmentsCard').prop('hidden', true);
+            $('#commissionParcelsContainer').empty().prop('hidden', true);
+            $('#installmentDateCard').prop('hidden', true);
+            return;
+        }
+        var mode = $('input[name="commission_payment_mode"]:checked').val() || 'integral';
+        var isSplit = mode === 'fracionado';
+        var isIntegral = mode === 'integral';
+
+        $('#commissionInstallmentsCard').prop('hidden', !isSplit);
+        $('#commissionParcelsContainer').prop('hidden', !isSplit);
+        $('#installmentDateCard').prop('hidden', !isIntegral);
+
+        if (isSplit) {
+            renderCommissionParcels();
+        } else {
+            $('#commissionParcelsContainer').empty();
+        }
+    }
+
+    function renderCommissionParcels() {
+        if (!isWebropayEnabled()) {
+            $('#commissionParcelsContainer').empty().prop('hidden', true);
+            return;
+        }
+        var mode = $('input[name="commission_payment_mode"]:checked').val() || 'integral';
+        if (mode !== 'fracionado') {
+            return;
+        }
+
+        var count = parseInt($('#commission_installments').val(), 10) || 1;
+        var roles = currentCommissionRoles().filter(function(role) {
+            return (parseFloat(role.percentage) || 0) > 0 && role.role_key;
+        });
+        var $container = $('#commissionParcelsContainer');
+
+        $container.empty();
+
+        for (var number = 1; number <= count; number += 1) {
+            var entry = commissionParcelEntry(number);
+            var saved = (savedInstallments || []).find(function(item) {
+                return item.number === number;
+            }) || {};
+            var date = number === 1
+                ? ($('#installment_date').val() || entry.due_date || '')
+                : entry.due_date;
+
+            var $card = $('<div>', { class: 'commission-parcel-card' });
+            $card.append('<h5>Parcela ' + (number < 10 ? '0' : '') + number + '</h5>');
+
+            var $dateGroup = $('<div>', { class: 'form-group' });
+            $dateGroup.append($('<label>').text('Vencimento'));
+            $dateGroup.append($('<input>', {
+                type: 'date',
+                class: 'form-control commission-parcel-date',
+                'data-number': number,
+                value: date,
+            }));
+            $card.append($dateGroup);
+
+            // O total nunca é sugerido a partir da comissão calculada: ele vem do
+            // que o usuário digitou ou do que já está salvo na venda.
+            var parcelTotal = entry.total;
+            var $totalGroup = $('<div>', { class: 'form-group' });
+            $totalGroup.append($('<label>').text('Valor total da parcela'));
+            $totalGroup.append($('<input>', {
+                type: 'text',
+                inputmode: 'decimal',
+                class: 'form-control commission-parcel-total-input',
+                'data-number': number,
+                value: parcelTotal ? formatarMoeda(parcelTotal) : '',
+            }));
+            $totalGroup.append($('<small>', {
+                class: 'commission-parcel-total-help',
+                text: 'Ao alterar, o valor será rateado conforme os percentuais abaixo. Cada valor também pode ser editado.'
+            }));
+            $card.append($totalGroup);
+
+            roles.forEach(function(role) {
+                var savedReceivable = (saved.receivables || []).find(function(item) {
+                    return item.role_key === role.role_key;
+                }) || {};
+                // Só há valor quando o total da parcela já foi informado (ou veio salvo).
+                var value = entry.receivables[role.role_key];
+
+                var $group = $('<div>', { class: 'form-group' });
+                $group.append($('<label>').text(role.role_display_name + ' — ' + formatPercentage(role.percentage) + '%'));
+                $group.append($('<input>', {
+                    type: 'text',
+                    class: 'form-control commission-parcel-value',
+                    'data-number': number,
+                    'data-role-key': role.role_key,
+                    'data-role-display-name': role.role_display_name,
+                    'data-role-percentage': role.percentage,
+                    'data-recipient-name': savedReceivable.recipient_name || '',
+                    'data-recipient-cpf-cnpj': savedReceivable.recipient_cpf_cnpj || '',
+                    value: value ? formatarMoeda(value) : '',
+                }));
+                $card.append($group);
+            });
+
+            var $total = $('<div>', { class: 'commission-parcel-total' }).text('Subtotal: R$ 0,00');
+            $card.append($total);
+
+            $container.append($card);
+        }
+
+        updateCommissionInstallmentsSummary();
+    }
+
+    function distributeCommissionParcelTotal($card, totalValue) {
+        var $inputs = $card.find('.commission-parcel-value');
+        var number = parseInt($card.find('.commission-parcel-total-input').data('number'), 10);
+        var entry = commissionParcelEntry(number);
+        var totalPercent = 0;
+        $inputs.each(function() {
+            totalPercent += parsePercentage($(this).attr('data-role-percentage'));
+        });
+
+        entry.total = totalValue > 0 ? totalValue : null;
+
+        if (!$inputs.length || totalPercent <= 0) return;
+
+        if (totalValue <= 0) {
+            entry.receivables = {};
+            $inputs.val('');
+            return;
+        }
+
+        var totalCents = Math.round(totalValue * 100);
+        var distributedCents = 0;
+        $inputs.each(function(index) {
+            var $input = $(this);
+            var valueCents = index === $inputs.length - 1
+                ? totalCents - distributedCents
+                : Math.round(totalCents * parsePercentage($input.attr('data-role-percentage')) / totalPercent);
+            distributedCents += valueCents;
+            entry.receivables[$input.attr('data-role-key')] = valueCents / 100;
+            $input.val(formatarMoeda(valueCents / 100));
+        });
+    }
+
+    // Sincroniza o estado a partir do que está digitado nos campos por responsável.
+    function syncCommissionParcelStateFromInputs($card) {
+        var number = parseInt($card.find('.commission-parcel-total-input').data('number'), 10);
+        var entry = commissionParcelEntry(number);
+        var subtotal = 0;
+
+        entry.receivables = {};
+        $card.find('.commission-parcel-value').each(function() {
+            var $input = $(this);
+            var value = parseMoneyToNumber($input.val());
+            if (value > 0) {
+                entry.receivables[$input.attr('data-role-key')] = value;
+            }
+            subtotal += value;
+        });
+
+        entry.total = subtotal > 0 ? subtotal : null;
+        entry.due_date = $card.find('.commission-parcel-date').val() || '';
+        return subtotal;
+    }
+
+    function updateCommissionInstallmentsSummary() {
+        var total = 0;
+        var calculated = saleCommissionTotalValue();
+
+        $('.commission-parcel-value').each(function() {
+            total += parseMoneyToNumber($(this).val());
+        });
+
+        var diff = total - calculated;
+        var diffText = 'Diferença: R$ ' + formatarMoeda(Math.abs(diff)).replace('R$', '').trim();
+        var diffClass = Math.abs(diff) < 0.01 ? 'is-zero' : 'is-positive';
+
+        $('.commission-parcel-card').each(function() {
+            var $card = $(this);
+            var subtotal = 0;
+            $card.find('.commission-parcel-value').each(function() {
+                subtotal += parseMoneyToNumber($(this).val());
+            });
+            $card.find('.commission-parcel-total').text('Subtotal: R$ ' + formatarMoeda(subtotal).replace('R$', '').trim());
+        });
+
+        if ($('#commissionParcelsDiff').length === 0) {
+            $('#commissionParcelsContainer').after(
+                '<div id="commissionParcelsDiff" class="commission-parcel-diff"></div>'
+            );
+        }
+
+        $('#commissionParcelsDiff')
+            .removeClass('is-positive is-zero')
+            .addClass(diffClass)
+            .text(diffText);
+    }
+
+    function collectCommissionInstallmentsForSubmit(includeEmpty) {
+        var installments = [];
+
+        $('#commissionParcelsContainer .commission-parcel-card').each(function(index) {
+            var $card = $(this);
+            var number = parseInt($card.find('.commission-parcel-date').data('number'), 10) || (index + 1);
+            var receivables = [];
+
+            $card.find('.commission-parcel-value').each(function() {
+                var $input = $(this);
+                var value = $input.val() || '';
+                var numericValue = parseMoneyToNumber(value);
+                if (includeEmpty || numericValue > 0) {
+                    receivables.push({
+                        role_key: $input.data('role-key'),
+                        role_display_name: $input.data('role-display-name'),
+                        recipient_name: $input.data('recipient-name'),
+                        recipient_cpf_cnpj: $input.data('recipient-cpf-cnpj'),
+                        value: numericValue,
+                    });
+                }
+            });
+
+            installments.push({
+                number: number,
+                due_date: $card.find('.commission-parcel-date').val() || '',
+                receivables: receivables,
+            });
+        });
+
+        return installments;
+    }
+
+    function validateCommissionInstallments() {
+        var mode = $('input[name="commission_payment_mode"]:checked').val();
+        if (mode !== 'fracionado') {
+            return true;
+        }
+
+        var installments = collectCommissionInstallmentsForSubmit(true);
+        var invalid = installments.some(function(item) {
+            return !item.due_date || !item.receivables.some(function(r) {
+                return parseMoneyToNumber(r.value) > 0;
+            });
+        });
+
+        if (invalid) {
+            alert('Informe vencimento e ao menos um valor maior que zero em cada parcela.');
+            return false;
+        }
+
+        var total = installments.reduce(function(sum, installment) {
+            return sum + installment.receivables.reduce(function(subtotal, item) {
+                return subtotal + parseMoneyToNumber(item.value);
+            }, 0);
+        }, 0);
+        var calculated = saleCommissionTotalValue();
+
+        if (Math.abs(total - calculated) > 0.01) {
+            return confirm(
+                'A soma das parcelas difere da comissão calculada. Deseja continuar?'
+            );
+        }
+
+        return true;
+    }
+
+    $(document).on('change', 'input[name="commission_payment_mode"]', atualizarModoPagamentoComissao);
+    $(document).on('change', '#commission_installments', function() {
+        // Parcelas removidas não devem "ressuscitar" ao aumentar a quantidade de novo.
+        var count = parseInt($(this).val(), 10) || 1;
+        Object.keys(commissionParcelState).forEach(function(number) {
+            if (parseInt(number, 10) > count) {
+                delete commissionParcelState[number];
+            }
+        });
+        renderCommissionParcels();
+    });
+
+    $(document).on('change', '.commission-parcel-total-input', function() {
+        var $input = $(this);
+        var value = parseMoneyToNumber($input.val());
+        $input.val(value > 0 ? formatarMoeda(value) : '');
+        distributeCommissionParcelTotal($input.closest('.commission-parcel-card'), value);
+        updateCommissionInstallmentsSummary();
+    });
+
+    $(document).on('input change', '.commission-parcel-value, .commission-parcel-date', function() {
+        var $input = $(this);
+        var $card = $input.closest('.commission-parcel-card');
+        if ($input.hasClass('commission-parcel-date') && $input.data('number') === 1) {
+            $('#installment_date').val($input.val());
+        }
+        var subtotal = syncCommissionParcelStateFromInputs($card);
+        // Editar um valor individual redefine o total da parcela pela soma informada.
+        $card.find('.commission-parcel-total-input').val(
+            subtotal > 0 ? formatarMoeda(subtotal) : ''
+        );
+        updateCommissionInstallmentsSummary();
+    });
+
+    $(document).on('click', '#btnRestaurarPadrao', function() {
+        if (!confirm('Restaurar todos os valores para o padrão do empreendimento?')) return;
+
+        shouldRestoreDefaultCommissionRoles = true;
+        saleCommissionRoles = [];
+
+        $('.commission-input').each(function() {
+            var defaultValue = $(this).attr('data-default-value');
+            $(this).val(formatPercentage(defaultValue)).removeClass('modified');
+        });
+
+        $('#commissionTableBody tr').each(function(index) {
+            var role = defaultCommissionRoles[index];
+            if (!role) return;
+            $(this).find('td:first').text(role.role_display_name);
+        });
+
+        updateCommissionTotal();
+        $(this).hide();
+    });
+
+    function addManualCommissionRow() {
+        var tbody = $('#commissionTableBody');
+        tbody.empty();
+
+        var tr = $('<tr>').css('border-bottom', '1px solid #f0f0f0');
+        var tdName = $('<td>').css({'text-align': 'left', 'padding': '12px 20px'});
+        var nameInput = $('<input>')
+            .attr('type', 'text')
+            .attr('placeholder', 'Nome da função')
+            .attr('data-role-key', '')
+            .addClass('form-control commission-input-manual')
+            .css({'width': '100%', 'border-radius': '8px', 'border': '2px solid #e0e0e0', 'padding': '8px 12px'});
+        tdName.append(nameInput);
+
+        var tdPercent = $('<td>').css({'text-align': 'center', 'padding': '12px 20px'});
+        var percentInput = $('<input>')
+            .attr('type', 'text')
+            .attr('inputmode', 'decimal')
+            .attr('placeholder', '0,00')
+            .attr('data-role-key', '')
+            .attr('data-default-value', '0')
+            .addClass('commission-input form-control')
+            .css('width', '120px')
+            .on('input', function() { updateCommissionTotal(); });
+        tdPercent.append(percentInput);
+
+        tr.append(tdName, tdPercent);
+        tbody.append(tr);
+    }
+
+    $(document).ready(function() {
+        // Máscaras
+        $('#data_venda').mask('00/00/0000');
+        // Evento de paste para CPF/CNPJ
+        $('#cpf_corretor').on('paste', function(e) {
+            e.preventDefault();
+            var pastedData = e.originalEvent.clipboardData.getData('text');
+            var cleanValue = pastedData.replace(/\D/g, '');
+            // Limita a 14 caracteres (CNPJ)
+            if (cleanValue.length > 14) {
+                cleanValue = cleanValue.substring(0, 14);
+            }
+            $(this).val(cleanValue);
+        });
+        
+        // Evento de input para CPF/CNPJ (digitação)
+        $('#cpf_corretor').on('input', function() {
+            var value = $(this).val().replace(/\D/g, '');
+            // Limita a 14 caracteres (CNPJ)
+            if (value.length > 14) {
+                value = value.substring(0, 14);
+            }
+            $(this).val(value);
+        });
+        $('#telefone_cliente').mask('(00) 00000-0000');
+        // $('#metros_quadrados').mask('##0.00', {reverse: true}); // Removido para evitar multiplicação de zeros
+        
+        // Validação para metros quadrados - aceita apenas números e ponto decimal
+        $('#metros_quadrados').on('input', function() {
+            var value = $(this).val();
+            // Remove caracteres inválidos, exceto números e ponto
+            value = value.replace(/[^0-9.]/g, '');
+            // Garante que tenha apenas um ponto decimal
+            var parts = value.split('.');
+            if (parts.length > 2) {
+                value = parts[0] + '.' + parts.slice(1).join('');
+            }
+            // Limita a 2 casas decimais após o ponto
+            if (parts.length === 2 && parts[1].length > 2) {
+                value = parts[0] + '.' + parts[1].substring(0, 2);
+            }
+            $(this).val(value);
+        });
+
+        // Toggle: mostrar/esconder textarea da Venda Fifty
+        $('#sale_is_fifty').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#fifty_observation_group').slideDown(300);
+            } else {
+                $('#fifty_observation_group').slideUp(300);
+                $('#sale_fifty_observation').val('');
+            }
+        });
+
+        // Toggle: mostrar/esconder textarea da Venda Closer
+        $('#sale_is_closer').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#closer_observation_group').slideDown(300);
+            } else {
+                $('#closer_observation_group').slideUp(300);
+                $('#sale_closer_observation').val('');
+            }
+        });
+
+        $('#sale_send_to_webropay').on('change', atualizarVisibilidadeWebropay);
+
+        $('#valor_unidade').mask('#.##0,00', {reverse: true});
+        
+        // Reset ao fechar
+        $('#dadosVendaModal').on('hidden.bs.modal', function () {
+            $('#dadosVendaForm')[0].reset();
+            // Resetar campo de valor para readonly
+            $('#valor_unidade').attr('readonly', true).addClass('input-readonly');
+            $('#valor_unidade_help').hide();
+            // Resetar checkboxes e textareas Fifty/Clover
+            $('#sale_is_fifty').prop('checked', false);
+            $('#fifty_observation_group').hide();
+            $('#sale_fifty_observation').val('');
+            $('#sale_is_closer').prop('checked', false);
+            $('#closer_observation_group').hide();
+            $('#sale_closer_observation').val('');
+            $('#sale_send_to_webropay').prop('checked', false).prop('disabled', false);
+            $('#sale_send_to_webropay_locked').val('false');
+            atualizarVisibilidadeWebropay();
+            // Resetar campos Webropay
+            buyerFieldsBeforeRealPrime = {};
+            if ($('#payer_source_buyer').length) {
+                $('#payer_source_buyer').prop('checked', true);
+                $('#payer_source_real_prime').prop('checked', false);
+                $('#buyer_cpf_cnpj').val('');
+                $('#buyer_address').val('');
+                $('#buyer_address_number').val('');
+                $('#buyer_address_complement').val('');
+                $('#buyer_neighborhood').val('');
+                $('#buyer_city').val('');
+                $('#buyer_state').val('');
+                $('#buyer_cep').val('');
+                $('#installment_date').val('');
+                $('#email_cliente').val('');
+                $('#commission_installments').val('1');
+                $('#commission_payment_mode_integral').prop('checked', true);
+                resetCommissionParcelState();
+                $('#commissionParcelsContainer').empty().prop('hidden', true);
+                $('#commissionInstallmentsCard').prop('hidden', true);
+                atualizarModoPagamentoComissao();
+                atualizarVisualPagador();
+            }
+
+            // Resetar box de status da Webropay
+            var webropayBox = document.getElementById('webropayStatusBox');
+            if (webropayBox) {
+                webropayBox.classList.remove('webropay-status-sent', 'webropay-status-failed');
+                document.getElementById('webropayStatusIcon').textContent = '…';
+                document.getElementById('webropayStatusText').textContent = 'Dados ainda não enviados ao Webropay';
+                document.getElementById('webropayStatusDetail').textContent = '';
+            }
+
+            // Resetar responsáveis da comissão
+            $('#commissionRecipientsBody').empty();
+            $('#commissionRecipientsCard').hide();
+
+            // Resetar comissões
+            shouldRestoreDefaultCommissionRoles = false;
+            saleCommissionRoles = [];
+            setSaleCommissionPercentField(0);
+        });
+        
+        // Submit SALVAR
+        $('#dadosVendaForm').on('submit', function(e) {
+            e.preventDefault();
+
+            if (!canApproveSales) {
+                return;
+            }
+
+            if ($('#sale_send_to_webropay').is(':checked') && !validateClientName()) {
+                return;
+            }
+
+            // Format CPF/CNPJ before saving
+            var cpfCnpj = $('#cpf_corretor').val().replace(/\D/g, '');
+            if (cpfCnpj.length <= 11) {
+                // Format CPF: 000.000.000-00
+                if (cpfCnpj.length === 11) {
+                    cpfCnpj = cpfCnpj.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+                }
+            } else {
+                // Format CNPJ: 00.000.000/0000-00
+                if (cpfCnpj.length === 14) {
+                    cpfCnpj = cpfCnpj.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+                }
+            }
+            $('#cpf_corretor').val(cpfCnpj);
+
+            // Preparar percentuais, responsáveis e parcelas da comissão.
+            var commissionRolesJson = collectCommissionRolesForSubmit();
+            var commissionInstallmentsJson = collectCommissionInstallmentsForSubmit(true);
+            var formData = $(this).serialize();
+            formData += '&commission_roles_json=' + encodeURIComponent(JSON.stringify(commissionRolesJson));
+            formData += '&commission_installments_json=' + encodeURIComponent(JSON.stringify(commissionInstallmentsJson));
+            formData += '&restore_default_commissions=' + (
+                shouldRestoreDefaultCommissionRoles ? 'true' : 'false'
+            );
+
+            var $btn = $('#btnSalvarDados');
+            var btnHtml = $btn.html();
+            
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span>Salvando...</span>');
+            
+            $.ajax({
+                url: '/salesmanagement/vendas/salvar/',
+                method: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        alert('✅ ' + response.message + (response.warning ? '\n\n⚠️ ' + response.warning : ''));
+                        $('#dadosVendaModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('❌ ' + response.error);
+                        $btn.prop('disabled', false).html(btnHtml);
+                    }
+                },
+                error: function(xhr) {
+                    var errorMsg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'Erro ao salvar dados.';
+                    alert('❌ ' + errorMsg);
+                    $btn.prop('disabled', false).html(btnHtml);
+                }
+            });
+        });
+        
+        // Botão APROVAR (Secreto - apenas diretoria)
+        $('#btnAprovar').on('click', function() {
+            if (!validateRequiredForApprove()) {
+                return;
+            }
+            if (!confirm('⚠️ Tem certeza que deseja APROVAR esta venda e enviar os dados ao Ranking?')) {
+                return;
+            }
+            
+            var $btn = $(this);
+            var btnHtml = $btn.html();
+            var formData = $('#dadosVendaForm').serialize();
+            var approvalRoles = collectCommissionRolesForSubmit();
+            var approvalInstallments = collectCommissionInstallmentsForSubmit(true);
+            formData += '&commission_roles_json=' + encodeURIComponent(JSON.stringify(approvalRoles));
+            formData += '&commission_installments_json=' + encodeURIComponent(JSON.stringify(approvalInstallments));
+            formData += '&restore_default_commissions=false';
+
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span>Aprovando...</span>');
+
+            $.ajax({
+                url: '/salesmanagement/vendas/aprovar/',
+                method: 'POST',
+                data: formData,
+                success: function(response) {
+                    if (response.success) {
+                        alert('✅ ' + response.message);
+                        $('#dadosVendaModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('❌ ' + response.error);
+                        $btn.prop('disabled', false).html(btnHtml);
+                    }
+                },
+                error: function(xhr) {
+                    var errorMsg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'Erro ao aprovar venda.';
+                    alert('❌ ' + errorMsg);
+                    $btn.prop('disabled', false).html(btnHtml);
+                }
+            });
+        });
+
+        // Botão EXCLUIR
+        $('#btnExcluirVenda').on('click', function() {
+            if (!confirm('⚠️ Tem certeza que deseja EXCLUIR este registro de venda? Esta ação não pode ser desfeita.')) {
+                return;
+            }
+            
+            var leadId = $('#lead_id_hidden').val();
+            var $btn = $(this);
+            var btnHtml = $btn.html();
+            
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> <span>Excluindo...</span>');
+            
+            $.ajax({
+                url: '/salesmanagement/vendas/excluir/',
+                method: 'POST',
+                data: {
+                    lead_id: leadId,
+                    csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('✅ ' + response.message);
+                        $('#dadosVendaModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('❌ ' + response.error);
+                        $btn.prop('disabled', false).html(btnHtml);
+                    }
+                },
+                error: function(xhr) {
+                    var errorMsg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'Erro ao excluir venda.';
+                    alert('❌ ' + errorMsg);
+                    $btn.prop('disabled', false).html(btnHtml);
+                }
+            });
+        });
+
+        
+
+        // ========== FUNCIONALIDADES DE SELEÇÃO EM MASSA ==========
+
+        // Função para atualizar contador e mostrar/esconder barra de ações
+        function updateBulkActionsBar() {
+            var selectedCount = $('.sale-checkbox:checked').length;
+            $('#selectedCount').text(selectedCount);
+
+            if (selectedCount > 0) {
+                $('#bulkActionsBar').slideDown(300);
+            } else {
+                $('#bulkActionsBar').slideUp(300);
+            }
+        }
+
+        // Checkbox "Selecionar Todos" - Apenas vendas não aprovadas
+        $('#selectAll').on('change', function() {
+            var isChecked = $(this).prop('checked');
+            // Seleciona apenas checkboxes de vendas não aprovadas
+            $('.sale-checkbox').prop('checked', isChecked);
+            updateBulkActionsBar();
+        });
+
+        // Checkboxes individuais
+        $(document).on('change', '.sale-checkbox', function() {
+            // Atualizar o estado do "Selecionar Todos" - apenas vendas não aprovadas
+            var totalCheckboxes = $('.sale-checkbox').length;
+            var checkedCheckboxes = $('.sale-checkbox:checked').length;
+
+            $('#selectAll').prop('checked', totalCheckboxes === checkedCheckboxes);
+
+            updateBulkActionsBar();
+        });
+
+        // Botão "Desmarcar Todas" - Apenas vendas não aprovadas
+        $('#btnDesmarcarTodas').on('click', function() {
+            $('.sale-checkbox').prop('checked', false);
+            $('#selectAll').prop('checked', false);
+            updateBulkActionsBar();
+        });
+
+        // Botão "Aprovar Vendas Selecionadas"
+        $('#btnAprovarSelecionadas').on('click', function() {
+            // Pegar todos os IDs das vendas selecionadas
+            var selectedSales = [];
+            $('.sale-checkbox:checked').each(function() {
+                selectedSales.push({
+                    sale_id: $(this).data('sale-id'),
+                    lead_id: $(this).data('lead-id')
+                });
+            });
+
+            if (selectedSales.length === 0) {
+                alert('⚠️ Nenhuma venda selecionada!');
+                return;
+            }
+
+            // Confirmação
+            if (!confirm('⚠️ Você tem certeza que deseja APROVAR ' + selectedSales.length + ' venda(s) selecionada(s)?')) {
+                return;
+            }
+
+            var $btn = $(this);
+            var btnHtml = $btn.html();
+
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Aprovando...');
+
+            // Enviar requisição AJAX para aprovar vendas
+            var leadIds = selectedSales.map(function(s) { return s.lead_id; });
+
+            $.ajax({
+                url: '/salesmanagement/vendas/aprovar/',
+                method: 'POST',
+                data: {
+                    lead_ids: JSON.stringify(leadIds),
+                    csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('✅ ' + response.message);
+                        location.reload();
+                    } else {
+                        alert('❌ ' + response.error);
+                        $btn.prop('disabled', false).html(btnHtml);
+                    }
+                },
+                error: function(xhr) {
+                    var errorMsg = xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : 'Erro ao aprovar vendas.';
+                    alert('❌ ' + errorMsg);
+                    $btn.prop('disabled', false).html(btnHtml);
+                }
+            });
+        });
+        
+        // JavaScript Fallback: Força cor verde para labels APROVADA
+        $('.label-success').each(function() {
+            if ($(this).text().trim() === 'APROVADA') {
+                $(this).css({
+                    'background-color': '#5cb85c',
+                    'color': 'white'
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'pages/layout.html' %} 
+{% load static %} 
+{% block content %}
+
+{% if user.role == "centrais" %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Status</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Selecione o status do seu funil de vendas:</p>
+                </div>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Entrada</h4>
+                            {% for s in status.top %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="{{s.tip}}">
+                                <input type="checkbox" value="{{s.pk}}" name="status" {% if s.name in user.central.conditions %}checked="checked"{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                {{s.name}}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Relacionamento</h4>
+                            {% for s in status.mid %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="{{s.tip}}">
+                                <input type="checkbox" value="{{s.pk}}" name="status" {% if s.name in user.central.conditions %}checked="checked"{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                {{s.name}}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Oportunidades</h4>
+                            {% for s in status.end %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="{{s.tip}}">
+                                <input type="checkbox" value="{{s.pk}}" name="status" {% if s.name in user.central.conditions %}checked="checked"{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                {{s.name}}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <button class="btn btn-default center-block btn-save">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DUTY MODAL -->
+<div class="modal fade settings-modal" id="duty_modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" style="width: 1100px;" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Distribuição Automática de Leads para Empresas</h4>
+            </div>
+            <div class="modal-body" style="min-height:300px;">
+                <div class="col-md-4">
+                    <h3 class="text-center">Por Campanha do Facebook</h3>
+                    <center><a href="/settings/distributions/facebook/"><img src="{% static 'pages/images/distribution_facebook.png' %}" class="img-responsive mauto" alt=""></a></center>
+                </div>
+                <div class="col-md-4" style="border-left:1px solid #e3e3e3; border-right:1px solid #e3e3e3">
+                    <h3 class="text-center">Por Site</h3>
+                    <center><a href="/settings/distributions/landingpage/"><img src="{% static 'pages/images/distribution_landingpage.png' %}" class="img-responsive mauto" alt=""></a></center>
+                </div>
+                <div class="col-md-4">
+                    <h3 class="text-center">Por Empresa</h3>
+                    <center><a href="/settings/distributions/operators/"><img src="{% static 'pages/images/distribution_company.png' %}" class="img-responsive mauto" alt=""></a></center>
+                </div>
+            </div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block js %}
+<script>$('label').popover({ trigger: "hover" });</script>
+{% if messages %}
+    {% for m in messages %}
+    <script>
+        swal("Atualizado!", "Os Status foram atualizados com sucesso!", "success");
+    </script>
+    {% endfor %}
+{% endif %}
+{% endblock %}

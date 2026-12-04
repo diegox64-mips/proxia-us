@@ -1,0 +1,34 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+    <li>
+        <a href="{% url 'admin:netivconfig-sync-enterprises' %}" class="button" style="background:#28a745;color:white;">
+            🏢 Sincronizar Empreendimentos
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'admin:netivconfig-sync-leads' %}" class="button" style="background:#0e00ff;color:white;">
+            👥 Sincronizar Leads
+        </a>
+    </li>
+    {{ block.super }}
+{% endblock %}
+
+{% block after_related_objects %}
+    {{ block.super }}
+    <div style="margin-top: 20px; padding: 15px; background: #1d1a4a; border-radius: 5px; border-left: 4px solid #17a2b8; color: #e0e0e0;">
+        <h3 style="margin-top: 0; color: #ffffff;">📊 Sincronização Manual com NETIV</h3>
+        <p style="margin-bottom: 10px; color: #e0e0e0;">
+            Use os botões acima para forçar a sincronização manual com o sistema NETIV:
+        </p>
+        <ul style="margin-bottom: 0; color: #e0e0e0;">
+            <li><strong>Sincronizar Empreendimentos:</strong> Atualiza a lista de empreendimentos cadastrados no NETIV.</li>
+            <li><strong>Sincronizar Leads:</strong> Importa leads do NETIV para o Django, com filtros de data e empreendimento.</li>
+        </ul>
+        <p style="margin-top: 10px; margin-bottom: 0; color: #a0a0a0;">
+            <em>As sincronizações são executadas em segundo plano. Acompanhe o resultado em 
+            <a href="{% url 'admin:pages_netivsynclog_changelist' %}" style="color: #655de2;">Logs de Sincronização Netiv</a>.</em>
+        </p>
+    </div>
+{% endblock %}

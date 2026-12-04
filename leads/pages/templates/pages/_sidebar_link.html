@@ -1,0 +1,8 @@
+<li>
+    <a class="proxia-nav-row" href="{% url route %}"
+       {% if current == route %}aria-current="page"{% endif %}
+       {% if related %}data-proxia-related="{{ related }}"{% endif %}>
+        {% if icon %}<span class="glyphicon glyphicon-{{ icon }} proxia-nav-icon" aria-hidden="true"></span>{% endif %}
+        <span>{{ label }}</span>
+    </a>
+</li>

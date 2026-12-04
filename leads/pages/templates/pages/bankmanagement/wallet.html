@@ -1,0 +1,152 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Comissões e Adiantamentos</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie suas comissões e adiantamentos:</p>
+                </div>
+                <div class="col-md-12" style="padding: 2em">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Comissões</h5>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <i style="margin-left: 1em; margin-top: 1.7em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    {% for c in comissions %}
+                                        <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; height: 65px; padding-top: 0;">
+                                            <div class="col-md-3">
+                                                <p><strong>Pedido: </strong> {{c.id}}</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p><strong>Status: </strong>{{c.get_status_display}}</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p><strong>Data do Pedido: </strong>{{c.created_date}}</p>
+                                            </div>
+                                            <div class="col-md-3 text-right" style="margin-top: 0.7em;">
+                                                <ul class="list-inline">
+                                                    <li><a href="{{c.id}}/"><button class="btn btn-settings-default">Visualizar</button></a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                    <button data-toggle="modal" data-target="#newEmpreendimentoModal" class="btn btn-default center-block btn-save">Novo pedido</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'pages/settings/__distribution_modals.html' %}
+
+<div class="modal fade modal-alert" id="newEmpreendimentoModal" role="dialog">
+    <div class="modal-dialog modal-lg" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre um novo pedido:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="" enctype="multipart/form-data" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Nome da Incorporadora:</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label>Site:</label>
+                            <input type="text" class="form-control" name="site" required>
+                        </div> -->
+                        
+                        <div class="form-group">
+                            <label>Você está fazendo a cotação de antecipação de quantas vendas ?</label>
+                            <input type="text" class="form-control" name="total_sales" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Responsável pela Carteira:</label>
+                            <input type="text" class="form-control" name="responsible" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone:</label>
+                            <input type="text" class="form-control" name="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>E-mail:</label>
+                            <input type="text" class="form-control" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Qual a natureza da carteira:</label>
+                            <input type="text" class="form-control" name="nature" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Valor total da carteira:</label>
+                            <input type="text" class="form-control" name="total" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Qual a performance da carteira no momento? Indadimplencia?:</label>
+                            <input type="text" class="form-control" name="observations" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Qual valor pretende adiantar do total da carteira ?</label>
+                            <input type="text" class="form-control" name="advance_money" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Qual data prevista para o pagamento da comissão? O cálculo da antecipação será feito em cima dessa data, levando em consideração que essa será uma informação confirmada pela incorporadora, o indicador final de data será passada pela incorporada.</label>
+                            <input type="text" class="form-control" name="commission_prevision_date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Adicione aqui a imagem do email que enviou para incorporadora, onde você comunica que está antecipando suas comissões e autoriza a mesma a fazer o pagamento para o PROXIA</label>
+                            <div class="form-group">
+                                <input type="file" name="contract_files" class="form-control">
+                            </div>
+                        </div>
+                        <!-- <div class="form-group">
+                            <label>A empresa tem todos os balanços financeiros auditados ?:</label>
+                            <input type="text" class="form-control" name="company_observations" required>
+                        </div> -->
+                    </div>
+
+                    <div class="col-md-12">
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <button type="submit" class="btn center-block btn-save" onclick="">Enviar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+
+<script>
+   
+</script>
+
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="row">
+            <div class="tab-content ">
+                <div class="col-md-12">
+                    <h2 class="text-center">Pedido com identificador:<br />{{comission.id}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Status da sua solicitação: {{comission.get_status_display}}</p>
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-12 status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Detalhes do Pedido</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <div class="row">
+                            <form action="" method="POST" enctype="multipart/form-data" style="padding-left: 1em; padding-right: 1em;">
+                                {% csrf_token %}
+                                <div class="form-group" style="margin-top: 30px;">
+                                    <label>Nome da Incorporadora:</label>
+                                    <input type="text" class="form-control" name="name" required disabled value="{{comission.name}}">
+                                </div>
+                                <!-- <div class="form-group">
+                                    <label>Site:</label>
+                                    <input type="text" class="form-control" name="site" required value="{{comission.site}}">
+                                </div> -->
+                                <div class="form-group">
+                                    <label>Responsável pela Carteira:</label>
+                                    <input type="text" class="form-control" name="responsible" required disabled value="{{comission.responsible}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Telefone:</label>
+                                    <input type="text" class="form-control" name="phone" required disabled value="{{comission.phone}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>E-mail:</label>
+                                    <input type="text" class="form-control" name="email" required disabled value="{{comission.email}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Qual a natureza da carteira:</label>
+                                    <input type="text" class="form-control" name="nature" required disabled value="{{comission.nature}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Valor total da carteira:</label>
+                                    <input type="text" class="form-control" name="total" required disabled value="{{comission.total}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Qual a performance da carteira no momento? Indadimplencia?:</label>
+                                    <input type="text" class="form-control" name="observations" required disabled value="{{comission.observations}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Qual valor pretende adiantar do total da carteira ?</label>
+                                    <input type="text" class="form-control" name="advance_money" required disabled value="{{comission.advance_money}}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Você está fazendo a cotação de antecipação de quantas vendas ?</label>
+                                    <input type="text" class="form-control" name="total_sales" disabled value="{{comission.total_sales}}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Qual data prevista para o pagamento da comissão? O cálculo da antecipação será feito em cima dessa data, levando em consideração que essa será uma informação confirmada pela incorporadora, o indicador final de data será passada pela incorporada.</label>
+                                    <input type="text" class="form-control" name="commission_prevision_date" disabled value="{{comission.commission_prevision_date}}" required>
+                                </div>
+                                <!-- <div class="form-group">
+                                    <label>A empresa tem todos os balanços financeiros auditados ?:</label>
+                                    <input type="text" class="form-control" name="company_observations" required value="{{comission.company_observations}}">
+                                </div> -->
+                                <!-- <div class="form-group">
+                                    <label>Caso tenha algum relatório exportado do seu ERP Financeiro, anexe abaixo:</label>
+                                    <form action="" method="POST" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <div class="form-group">
+                                            <input type="file" multiple name="contract_files" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <button class="bt btn-save">Salvar Arquivos</button>
+                                        </div>
+                                    </form>
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    {% for c in documents_contract %}
+                                    <a target="_blank" href="{{c.url}}">
+                                        {% if '.jpg' in c.url or '.png' in c.url or '.jpge' in c.url %}
+                                        <img src="{{c.url}}" style="margin-right: 1em; margin-bottom: 1em; width: 150px; height: 150px; object-fit: cover;" alt="">
+                                        {% else %}
+                                        <img src="{% static 'pages/images/file-icon.jpg' %}" style="margin-right: 1em; margin-bottom: 1em; width: 150px; height: 150px; object-fit: cover;" alt="">
+                                        {% endif %}
+                                    </a>
+                                    {% endfor %}
+                                </div> -->
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-12 status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Retornos</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                            {% if returns|length >= 1 %}
+                                {% for r in returns %}
+                                <div class="row" style="background-color: #E3E3E3; margin-left: 0em; margin-right: 0.5em; border-radius: 5px; margin-bottom: 1em;">
+                                    <p style="padding-left: 1em; padding-top: 0.6em; font-size: 1.6rem;">
+                                        <strong style="font-size: 1.8rem !important;">Mensagem:</strong><br /><br />{{r.message|linebreaksbr}} <br /><br />
+                                        <strong style="font-size: 1.8rem !important;">Data: </strong>{{r.created_date}}
+                                    </p>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                            <p>solicitação em análise</p>
+                            {% endif %}
+                            {% if comission.status == "waiting_owner" %}
+                            <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                                <h4>Opções Disponíveis:</h4>
+                            </div>
+                            <hr style="height: 1px; background-color: #E3E3E3" />
+                            <form action="" method="POST">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <div class="radio">
+                                        <label> <input type="radio" onclick="toggleBankAccount(true);" name="status" value="approved">Aceitar</label>
+                                    </div>
+                                    <div class="radio">
+                                        <label> <input type="radio" onclick="toggleBankAccount(false);" name="status" value="reproved">Rejeitar</label>
+                                    </div>
+                                </div>
+                                <div class="form-group" id="bankAccount" style="display: none;">
+                                    <label>Preencha os dados da sua conta:</label>
+                                    <textarea name="bank_account" id="bank_account" class="form-control" rows="5">
+Banco:
+Número Conta Corrente:
+CPF:</textarea>
+                                </div>
+
+                                <button class="btn btn-default center-block btn-save"">Salvar</button>
+                            </form>
+                        {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if user_role != "centrais" and user_role != "vendas" %}
+<script>
+</script>
+{% endif %}
+<script>
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    
+    $("#area").maskMoney ({
+        decimal: ",",
+    });
+
+    function toggleBankAccount(show) {
+        if (show) {
+            $("#bankAccount").show();
+            $("#bank_account").attr('requred', true);
+        } else {
+            $("#bankAccount").hide();
+            $("#bank_account").attr('requred', false);
+        }
+    }
+</script>
+
+{% endblock %}

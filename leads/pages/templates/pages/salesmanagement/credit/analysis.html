@@ -1,0 +1,162 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static "pages/css/bootstrap-datetimepicker.min.css" %}">
+{% endblock %}
+
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Análise de Crédito</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerenciamento de análises de crédito:</p>
+                </div>
+                <div class="col-md-12">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Fichas</h5>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <button class="btn btn-save" data-target="#filterModal" data-toggle="modal" style="font-size: 1.6rem;">Filtrar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    {% for a in analysis %}
+                                        {% with m2m_first=a.reservations.first %}
+                                        {% if m2m_first or a.reservation or a.lead %}
+                                        <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; min-height: 80px; padding-top: 0;">
+                                            <div class="col-md-3">
+                                                <p><strong>Cliente: </strong>
+                                                    {% if m2m_first %}{{ m2m_first.lead.name }}
+                                                    {% elif a.reservation %}{{ a.reservation.lead.name }}
+                                                    {% else %}{{ a.lead.name }}{% endif %}
+                                                </p>
+                                                <p><strong>Status da Análise: </strong>{{ a.get_status_display }}</p>
+                                                {% if a.reservations.count > 1 %}
+                                                <p><small><strong>Unidades: </strong>{{ a.reservations.count }} unidades</small></p>
+                                                {% elif a.reservation and not m2m_first %}
+                                                <p><small><strong>Unidade: </strong>{{ a.reservation.unit.name }} (nº {{ a.reservation.unit.number }})</small></p>
+                                                {% elif not m2m_first and not a.reservation %}
+                                                <p><small class="text-muted"><em>Sem reserva vinculada</em></small></p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p><strong>Corretor Responsável: </strong>
+                                                    {% if m2m_first %}{{ m2m_first.lead.responsible|default_if_none:"Gestor" }} ({{ m2m_first.lead.company }})
+                                                    {% elif a.reservation %}{{ a.reservation.lead.responsible|default_if_none:"Gestor" }} ({{ a.reservation.lead.company }})
+                                                    {% else %}{{ a.lead.responsible|default_if_none:"Gestor" }} ({{ a.lead.company }}){% endif %}
+                                                </p>
+                                                <p><strong>Data de Criação: </strong>{{ a.created_date }}</p>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <p><strong>Analista Responsável: </strong>{{ a.responsible|default_if_none:"Sem analista selecionado" }}</p>
+                                            </div>
+                                            <div class="col-md-3 text-right">
+                                                <ul class="list-inline" style="margin-top: 0.6em;">
+                                                    <li><a href="/salesmanagement/credit/analysis/{{ a.pk }}/"><button class="btn btn-settings-default" type="button">Visualizar</button></a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                        {% endwith %}
+                                    {% endfor %}
+                                    {% if analysis.has_other_pages %}
+                                    <div class="row text-center" style="margin-top: 1em;">
+                                        <ul class="pagination" style="display: inline-block;">
+                                            {% if analysis.has_previous %}
+                                                <li class="padding-pagination"><a href="?page={{ analysis.previous_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+                                            {% else %}
+                                                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+                                            {% endif %}
+                                            {% for i in analysis.paginator.page_range %}
+                                                {% if analysis.number == i %}
+                                                    <li class="padding-pagination active"><span>{{ i }} <span class="sr-only">(current)</span></span></li>
+                                                {% elif i > analysis.number|add:'-7' and i < analysis.number|add:'7' %}
+                                                    <li class="padding-pagination page-item"><a class="page-link" href="?page={{ i }}{% if querystring %}&amp;{{ querystring }}{% endif %}">{{ i }}</a></li>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% if analysis.has_next %}
+                                                <li class="padding-pagination"><a href="?page={{ analysis.next_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+                                            {% else %}
+                                                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+                                            {% endif %}
+                                        </ul>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="filterModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Filtrar análises</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                <form action="" method="GET">
+                    <div class="form-group col-md-12" style="margin-bottom: 0;">
+                        <label>Nome do comprador:</label>
+                        <input type="text" class="form-control" name="client_name">
+                    </div>
+                    {% if user_role != 'operadores' %}
+                    <div class="form-group col-md-12" style="margin-bottom: 0;">
+                        <label>Nome do corretor:</label>
+                        <input type="text" class="form-control" name="broker">
+                    </div>
+                    {% endif %}
+                    <div class="form-group col-md-12" style="margin-bottom: 0;">
+                        <label>Data de criação:</label>
+                        <input name="created_date" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-from" type="text">
+                    </div>
+                    <div class="form-group col-md-12" style="margin-bottom: 0;">
+                        <label>Status da análise:</label>
+                        <select class="form-control" name="status">
+                            <option value="">Selecionar</option>
+                            <option value="waiting_documents">Esperando a Documentação</option>
+                            <option value="in_progress">Análise em Andamento</option>
+                            <option value="approved">Análise Aprovada</option>
+                            <option value="rejected">Análise Rejeitada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <hr />
+                        <button type="submit" class="btn btn-save center-block" style="margin-top: 10px;">Filtrar</button>
+                    </div>
+                </form>
+            </div>        
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+<script>
+    $(function () {
+        $('.datetimepicker').datetimepicker({ 
+            locale: 'pt-Br',
+            format: 'L'
+        });
+    });
+</script>
+{% endblock%}

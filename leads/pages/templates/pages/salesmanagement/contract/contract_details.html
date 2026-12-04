@@ -1,0 +1,260 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block head_script%}
+<style>
+    p {
+        font-size: 1.6rem !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Contrato: {{contract.proposal.buyers_name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerenciamento de contrato:</p>
+                </div>
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Detalhes</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        
+                        <div class="status_box">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4><strong>Dados dos Compradores</strong></h4>
+                                    {% for b in bidders_documents %}
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <p><strong>Comprador:</strong> {{b.bidder.name}}</p>
+                                    <p><strong>Telefone:</strong> {{b.bidder.phone}}</p>
+                                    <p><strong>E-mail:</strong> {{b.bidder.email}}</p>
+                                    {% endfor %}
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <h4><strong>Dados da Unidade</strong></h4>
+                                    <p><strong>Empreendimento:</strong> {{proposal.reservation.unit.empreendimento}}</p>
+                                    <p><strong>Unidade escolhida:</strong> {{proposal.reservation.unit.name}}</p>
+                                    <p><strong>Bloco:</strong> {{proposal.reservation.unit.block}}</p>
+                                    <p><strong>Andar:</strong> {{proposal.reservation.unit.floor}}</p>
+                                    <p><strong>Preço Total: </strong>R$ {{proposal.reservation.unit.price}}</p>
+                                    <p><strong>Data da Reserva:</strong> {{proposal.created_date}}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4><strong>Dados da Análise de Crédito</strong></h4>
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Forma de Pagamento:</label>
+                                        <input type="text" class="form-control" value="{{credit_analysis.get_payment_type_display}}" disabled>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-right: 0;">
+                                        <label>Status da solicitação:</label>
+                                        <input type="text" class="form-control" value="{{credit_analysis.status_solicitacao|default_if_none:''}}" disabled>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Eligibilidade:</label>
+                                        <input type="text" class="form-control" value="{{credit_analysis.eligibilidade|default_if_none:''}}" disabled>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-right: 0;">
+                                        <label>Classificação:</label>
+                                        <input type="text" class="form-control" value="{{credit_analysis.classificacao|default_if_none:''}}" disabled>
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-left: 0; padding-right: 0;">
+                                        <label>Observação:</label>
+                                        <textarea class="form-control" rows="3" disabled>{{credit_analysis.observacoes}}</textarea>
+                                    </div>                                </div>
+                                <div class="col-md-12">
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                               
+                                <div class="col-md-6">
+                                    <h4><strong>Dados da Proposta</strong></h4>
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Registro:</label>
+                                        <input type="text" class="form-control" name="registro" disabled value="{{proposal.registro}}">
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-left: 0;">
+                                        <label>Custos de Banco:</label>
+                                        <textarea name="custos_banco" class="form-control" rows="3" disabled>{{proposa.custos_banco|default_if_none:''}}</textarea>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Outros:</label>
+                                        <input type="text" class="form-control saleprice" name="outros" disabled value="{{proposal.outros}}">
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Valor total da venda:</label>
+                                        <input type="text" class="form-control saleprice" name="valor_total_venda" disabled value="{{proposal.valor_total_venda}}">
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Valor total da comisão:</label>
+                                        <input type="text" class="form-control saleprice" name="valor_total_comissao" disabled value="{{proposal.valor_total_comissao}}">
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-left: 0;">
+                                        <label>Observações:</label>
+                                        <textarea name="observations" disabled class="form-control" rows="3">{{proposal.observations|default_if_none:''}}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4><strong>Informações do Pagamento</strong></h4>
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <div class="row" style="padding-left: 15px;">
+                                        <div class="form-group" style="padding-left: 0;">
+                                            <label>Mensais:</label>
+                                            <hr style="height: 1px; background-color: #E3E3E3" />
+                                        </div>
+                                        {% for v in proposal_values %}
+                                            {% if v.payment_type == "monthly" %}
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor total Mensal {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.total_value}}" name="total_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Data de pagamento {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control datemask" value="{{v.payment_date|date:'d/m/Y'}}" name="payment_date" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor de cada parcela  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.individual_value}}" name="individual_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-right: 0; margin-bottom: 0;">
+                                                <label>Qtd. de Parcelas  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="{{v.instalment_quantity}}" name="instalment_quantity" disabled>
+                                                <input type="hidden" class="form-control" value="monthly" name="payment_type" disabled>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <div class="row" style="padding-left: 15px;">
+                                        <div class="form-group" style="padding-left: 0; margin-top: 1em;">
+                                            <label>Semetrais:</label>
+                                            <hr style="height: 1px; background-color: #E3E3E3" />
+                                        </div>
+                                        {% for v in proposal_values %}
+                                            {% if v.payment_type == "semiannual" %}
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor total Mensal {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.total_value}}" name="total_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Data de pagamento {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control datemask" value="{{v.payment_date|date:'d/m/Y'}}" name="payment_date" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor de cada parcela  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.individual_value}}" name="individual_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-right: 0; margin-bottom: 0;">
+                                                <label>Qtd. de Parcelas  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="{{v.instalment_quantity}}" name="instalment_quantity" disabled>
+                                                <input type="hidden" class="form-control" value="semiannual" name="payment_type" disabled>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <div class="row" style="padding-left: 15px;">
+                                        <div class="form-group" style="padding-left: 0; margin-top: 1em;">
+                                            <label>Anuais:</label>
+                                            <hr style="height: 1px; background-color: #E3E3E3" />
+                                        </div>
+                                        {% for v in proposal_values %}
+                                            {% if v.payment_type == "annual" %}
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor total Mensal {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.total_value}}" name="total_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Data de pagamento {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control datemask" value="{{v.payment_date|date:'d/m/Y'}}" name="payment_date" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-left: 0; margin-bottom: 0;">
+                                                <label>Valor de cada parcela  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="R$ {{v.individual_value}}" name="individual_value" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3" style="padding-right: 0; margin-bottom: 0;">
+                                                <label>Qtd. de Parcelas  {{forloop.counter}}:</label>
+                                                <input type="text" class="form-control" value="{{v.instalment_quantity}}" name="instalment_quantity" disabled>
+                                                <input type="hidden" class="form-control" value="annual" name="payment_type" disabled>
+                                            </div>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" style="margin-top: 3em;">
+                                <div class="col-md-12">
+                                    {% if contract.status != 'signed' %}
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <form action="" method="POST" enctype="multipart/form-data">
+                                        {% csrf_token %}
+                                        <p><strong>Subir arquivos do contrato</strong></p>
+                                        <div class="form-group">
+                                            <input type="file" multiple name="contract_files" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <button class="bt btn-save">Salvar Arquivos</button>
+                                        </div>
+                                    </form>
+                                    {% endif %}
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <h5>Arquivos:</h5>
+                                    {% for c in documents_contract %}
+                                    <a target="_blank" href="{{c.url}}">
+                                        {% if '.jpg' in c.url or '.png' in c.url or '.jpge' in c.url %}
+                                        <img src="{{c.url}}" style="margin-right: 1em; margin-bottom: 1em; width: 150px; height: 150px; object-fit: cover;" alt="">
+                                        {% else %}
+                                        <img src="{% static 'pages/images/file-icon.jpg' %}" style="margin-right: 1em; margin-bottom: 1em; width: 150px; height: 150px; object-fit: cover;" alt="">
+                                        {% endif %}
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                                {% if contract.status == 'signed' %}
+                                <div class="col-md-12">
+                                    <h1>Contrato assinado</h1>
+                                </div>
+                                {% elif contract.status == 'waiting_signature' %}
+                                <div class="col-md-12">
+                                    <form action="/bff-internal/salesmanagement/contract/{{contract.id}}/disparar-assinaturas/" method="POST">
+                                        {% csrf_token %}
+                                        <div class="form-group">
+                                            <button class="btn btn-save center-block">Disparar Assinaturas</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <div class="col-md-12">
+                                    <form action="" method="POST">
+                                        {% csrf_token %}
+                                        <div class="form-group">
+                                            <button class="btn btn-save center-block">Salvar Contrato</button>
+                                        </div>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js %}
+<script type="text/javascript">
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    $(".proposal :input").attr("disabled", true);
+</script>
+{% endblock %}

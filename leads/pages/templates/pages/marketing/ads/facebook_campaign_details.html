@@ -1,0 +1,332 @@
+{% extends 'pages/layout.html' %}
+{% load static %} 
+
+{% block head_script%}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{campaign.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">{% if campaign.adsets.data and campaign.adsets.data.0.ads %}Detalhes 1x1 do conjunto de anúncios e o anúncio.{% else %}Chegou a hora de criar a segmentação e anúncio.{% endif %}</p>
+                    
+                    {% if erros|length > 0 %}
+                        {% for e in erros %}
+                        <p class="text-center" style="color: red; font-size: 1.6rem;">{{e.error.error_user_title}}: {{e.error.error_user_msg}}</p>
+                        {% endfor%}
+                    {% endif %}
+                    {% if campaign.adsets.data and campaign.adsets.data.0.ads %}
+                        {% if campaign.adsets.data.0.ads.data.0.ad_review_feedback %}
+                        <p class="text-center" style="color: red; font-size: 1.6rem;">{{campaign.adsets.data.0.ads.data.0.ad_review_feedback.global}}</p>
+                        {% else %}
+                            <form action="" method="POST">
+                                {% csrf_token %}
+                                {% if campaign.status == "ACTIVE" %}
+                                <input type="hidden" value="PAUSED" name="status">
+                                <button type="submit" class="btn btn-default center-block btn-save" onclick="ga('send', 'event', 'marketing', 'marketing_click__status', 'pause_campaign');">Pausar Campanha</button>
+                                {% else %}
+                                <input type="hidden" value="ACTIVE" name="status">
+                                <button type="submit" class="btn btn-default center-block btn-save" onclick="ga('send', 'event', 'marketing', 'marketing_click__status', 'start_campaign');">Iniciar Campanha</button>
+                                {% endif %}
+                            </form>
+                            <p class="text-center">
+                                <button style="color: #fd7f18; margin-bottom: 1em; " data-toggle="modal" data-target="#newAd" onclick="ga('send', 'event', 'marketing', 'marketing_click__edit', 'edit_campaign');" class="link-delete">Editar</button>
+                            </p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                {% if campaign.adsets.data.0 %}
+                <div class="col-md-6">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Detalhes do Público</h4>
+                            <h4>Alcance potencial: {{campaign.adsets.data.0.delivery_estimate.data.0.estimate_dau}} pessoas</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Categoria</strong>: Housing</p>
+                                <p>O público de moradia usa critérios amplos e não discrimina por idade, interesses ou comportamento.</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Localização</strong></p>
+                                <ul style="padding-left: 1.1em;">
+                                    {% for l in geo_locations.countries %}
+                                    <li style="padding-bottom: 0.3em;">{{l}}</li>
+                                    {% endfor %}
+                                    {% for l in geo_locations.cities %}
+                                    <li style="padding-bottom: 0.3em;">{{l.name}}, {{l.region}}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Ad Preview</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3;" />
+                        <div class="row">
+                            <div class="col-md-12" id="adpreview"></div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_content row" style="min-height: 250px; display: flex; justify-content: center; flex-direction: column;">
+                            <div class="col-md-12">
+                                <button data-toggle="modal" data-target="#newAd" class="btn btn-default center-block btn-save">Criar anúncio</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newAd" role="dialog">
+    <div class="modal-dialog modal-lg" style="width: 80%;">
+        <div class="modal-content" style="border-radius: 7px;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; border-top-right-radius: 6px;border-top-left-radius: 6px;">
+                <div style="width: 5%;"></div>
+                <h4 style="width: 90%; color: white;" class="text-center">Criar Anúncio</h4>
+                <div style="width: 5%;">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <form action="" method="POST" enctype="multipart/form-data">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Título do Anúncio: <a tabindex="0" style="background-color: transparent; width: 22%; margin: 0 auto; margin-bottom: 2px;" class="btn " data-container="body" data-toggle="popover" data-placement="right" data-trigger="focus" data-content="Um texto curto que ficará em baixo da sua imagem. Use um texto de efeito, uma opção é usar sua melhor condição comercial."><i class="fas fa-question-circle" style="font-size: 1.5rem; color: #333333;"></i></a></label>
+                                <input type="text" class="form-control" name="ads_title" value="{{campaign.adsets.data.0.ads.data.0.name}}" required>
+                            </div>
+                            <div class="form-group">
+                                    <label>Descrição do Anúncio: <a tabindex="0" style="background-color: transparent; width: 10%; margin: 0 auto; margin-bottom: 2px;" class="btn " data-container="body" data-toggle="popover" data-placement="right" data-content="Fale sobre os benefícios de morar no empreendimento, descreva em poucas palavras como ele é, e capriche nas suas condições comerciais."><i class="fas fa-question-circle" style="font-size: 1.5rem; color: #333333;"></i></a></label>
+                                <textarea name="ads_description" required class="form-control" rows="2">{{campaign.adsets.data.0.ads.data.0.creative.body|default_if_none:""}}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Imagem do Anúncio: <span style="font-size: 1.2rem;">(Máximo de 10mb)</span><a tabindex="0" style="background-color: transparent; width: 10%; margin: 0 auto; margin-bottom: 2px;" class="btn " data-container="body" data-toggle="popover" data-placement="right" data-content="Escolha a imagem ou vídeo que queira usar nesta campanha."><i class="fas fa-question-circle" style="font-size: 1.5rem; color: #333333;"></i></a></label>
+                                <input id="file"  required value="{{campaign.adsets.data.0.ads.data.0.creative.image_url}}" type="file" style="display: block"  class="form-control" name="image" required enctype="multipart/form-data" accept=".png,.jpg,.jpge">
+                                {% if campaign.adsets.data.0.ads.data.0.creative != None %}
+                                <img src="{{campaign.adsets.data.0.ads.data.0.creative.image_url}}" class="img-responsive mauto" width="30%" alt="">
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label>Selecione a Página: <a tabindex="0" style="background-color: transparent; width: 10%; margin: 0 auto; margin-bottom: 2px;" class="btn " data-container="body" data-toggle="popover" data-placement="right" data-content="Escolha a sua página comercial para usar em seus anúncios."><i class="fas fa-question-circle" style="font-size: 1.5rem; color: #333333;"></i></a></label>
+                                <select name="page_id" class="form-control" required>
+                                    <option value="">Selecionar</option>
+                                    {% for i in bm.owned_pages.data %}
+                                    <option{% if campaign.adsets.data.0.promoted_object.page_id == i.id %} selected {% endif %}  {% if not i.leadgen_tos_accepted %} disabled {% endif %} value="{{i.id}}@{{i.access_token}}">{{i.name}} {% if not i.leadgen_tos_accepted %} (Necessita o aceite dos termos de uso) {% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% if bm.owned_instagram_accounts != None and bm.owned_instagram_accounts.data|length >= 1 %}
+                            <div class="form-group">
+                                <label>Selecione a Página do Instagram: <a tabindex="0" style="background-color: transparent; width: 10%; margin: 0 auto; margin-bottom: 2px;" class="btn " data-container="body" data-toggle="popover" data-placement="right" data-content="Escolha o Instagram que vai usar"><i class="fas fa-question-circle" style="font-size: 1.5rem; color: #333333;"></i></a></label>
+                                <select name="instagram" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    {% for i in bm.owned_instagram_accounts.data %}
+                                    <option {% if campaign.adsets.data.0.ads.data.0.creative.instagram_actor_id == i.id %} selected {% endif %} value="{{i.id}}">{{i.username}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            {% csrf_token %}
+                            <div class="alert alert-info">Housing ads use Meta's broad audience rules. Age and detailed targeting are fixed by the platform.</div>
+                            <div id="targeting">
+                                <div class="form-group">
+                                    <label>Search city or region (broad housing audience)</label>
+                                    <input type="text" id="selectGeolocation" name="locations" value="{% for l in geo_locations.cities %}{{l.key}};{% endfor %}{% for l in geo_locations.regions %}{{l.key}};{% endfor %}" class="inputSelectValue">
+                                </div>
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label>Você escolheu a seguinte localização:</label>
+                            {% if google_maps_api_key %}<div id="map" style="margin: 0; padding: 0; height: 400px; width: 100%;"></div>{% endif %}
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">                                
+                                {% if campaign.adsets.data != None %}
+                                <input type="hidden" value="updateCampaign" name="updateCampaign">
+                                <button type="submit" class="btn btn-default center-block" onclick="ga('send', 'event', 'marketing', 'marketing_click__update', 'update_campaign');">Atualizar</button>
+                                {% else %}
+                                <button type="submit" class="btn btn-default center-block" onclick="ga('send', 'event', 'marketing', 'marketing_click__create', 'create_campaign');">Criar</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block js %}
+{% if google_maps_api_key %}<script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&v=weekly" async></script>{% endif %}
+<script src="{% static "pages/js/selectize.js" %}"></script>
+{% if not campaign.adsets.data and erros|length == 0 %}
+<script>
+    $('#newAd').modal('show');
+</script>
+{% endif %}
+<script>
+    $(document).ready(function(){
+        $('[data-toggle= "popover"]').popover({
+            trigger: 'focus',
+            html: true
+        });
+
+        
+        $('#targeting input').each(function () {
+            if (this.value != "" && this.value != null) {
+                let value = $(this).val();
+                $(this).val(value.slice(0, -1));
+            }
+        });
+
+        document.getElementById("file").onchange = function() {
+            if(this.files[0].size > 10000000){
+                alert("Arquivo de foto muito grande, o máximo é 10mb!");
+                this.value = "";
+            };
+        };
+    });
+</script>
+<script>
+    let cities = [];
+    let places = [];
+    let neighborhoods = [];
+
+    {% if geo_locations.cities != None %} cities = {{geo_locations.cities|safe}}; {% endif %}
+    {% if geo_locations.neighborhoods != None %} neighborhoods = {{geo_locations.neighborhoods|safe}}; {% endif %}
+    {% if geo_locations.places != None %} places = {{geo_locations.places|safe}}; {% endif %}
+    
+    const locationEdit = [...cities, ...neighborhoods, ...places];
+    var $select = $('#selectGeolocation').selectize({
+        plugins: ['remove_button'],
+        valueField: 'key',
+        labelField: 'name',
+        searchField: ['name', 'region', 'primary_city', 'type', 'type_map'],
+        searchConjunction: "or",
+        create: false,
+        delimiter: ';',
+        loadThrottle: 700,
+        persist: false,
+        closeAfterSelect: true,
+        options: locationEdit,
+        render: {
+            option: function(item, escape) {
+                if (item.type == "place") {
+                    return `<p style="font-size: 1.4rem; padding-left: 0.5em">${escape(item.name)} - ${escape(item.primary_city)}, ${escape(item.region)} - ${mapLocationType(escape(item.type_map))}</p>`;
+                } else {
+                    return `<p style="font-size: 1.4rem; padding-left: 0.5em">${escape(item.name)}, ${escape(item.region)} - ${mapLocationType(escape(item.type_map))}</p>`;
+                }
+            }
+        },
+        score: function(search) { 
+            var score = this.getScoreFunction(search); 
+            return function (item) {
+                return 1;
+            };
+        }, 
+        load: function(query, callback) {
+            if (!query.length) return callback();
+            
+            this.clearOptions();
+            
+            $.get(`/bff-internal/marketing/ads/campaigns/search/?type=geolocation&q=${query}`, function(data) {
+                callback(data);
+            });
+        },
+        onItemAdd: function(value, $item) {
+            let dataOption = this.options[value];
+            ga('send', 'event', 'marketing', 'marketing_setup__targeting', 'setup_geolocation');
+
+            if (window.google && window.google.maps) getMapLocations(dataOption["key"], dataOption["type"]);
+            
+        }
+    });
+
+    function mapLocationType(type) {
+        if (type == "01 - Cidade") {
+            return "Cidade";
+        } else if (type == "02 - Bairro") {
+            return "Bairro";
+        } else if (type == "03 - Região") {
+            return "Região";
+        } else {
+            return "Local";
+        }
+    }
+
+    function getMapLocations(id, type) {
+        let map;
+        let myLatLng;
+        let zoom = 14;
+        $.ajaxSetup({  async: false });
+        $.getJSON(`/bff-internal/marketing/ads/campaigns/targeing-details?id=${id}&type=${type}`, function(data) {
+            if (type == "city" || type == "neighborhood" || type == "subneighborhood" || type == "subcity") {
+                $.getJSON(`https://maps.googleapis.com/maps/api/geocode/json?address=${data.name}+${data.region}+BR&key={{ google_maps_api_key|urlencode }}`, function(data) {
+                    if (data != null && data.status == "OK") {
+                        myLatLng = { lat: data.results[0].geometry.location.lat, lng: data.results[0].geometry.location.lng };
+                        zoom = 13;
+                    }
+                });
+            } else {
+                myLatLng = { lat: parseFloat(data.latitude), lng: parseFloat(data.longitude)};
+            }
+            
+            if (myLatLng != null) {
+                map = new google.maps.Map(document.getElementById("map"), {
+                    center: myLatLng,
+                    zoom: zoom,
+                });
+                
+                new google.maps.Marker({ position: myLatLng, map, title: data.name });
+
+                if (type != "city") {
+                    new google.maps.Circle({
+                        strokeColor: "#FF0000", strokeOpacity: 0.8, strokeWeight: 2, fillColor: "#FF0000", fillOpacity: 0.35, map, center: myLatLng, radius: 1800,
+                    });
+                }
+            }
+        });
+    }
+
+</script>
+{% if campaign.adsets.data.0.ads.data.0 %}
+    <script>
+        var ad_id = "{{campaign.adsets.data.0.ads.data.0.id}}";
+        $.ajax({
+            url: `/bff-internal/marketing/ads/campaigns/ad/preview/?id=${ad_id}`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                $("#adpreview").html(data.responseJSON.data[0].body);
+            }
+        });
+    </script>
+{% endif %}
+{% endblock %}

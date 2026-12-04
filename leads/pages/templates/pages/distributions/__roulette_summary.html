@@ -1,0 +1,59 @@
+<div class="roulette-summary">
+    <section class="roulette-summary__card roulette-summary__schedule"
+             aria-labelledby="roulette-schedule-title">
+        <div class="roulette-summary__heading">
+            <h2 id="roulette-schedule-title">HORÁRIO DE FUNCIONAMENTO DA ROLETA</h2>
+            <span class="glyphicon glyphicon-time roulette-summary__clock"
+                  aria-hidden="true"></span>
+        </div>
+        {% if roulette_schedule.state == 'invalid' %}
+        <p>Agenda inválida. Procure o administrador.</p>
+        {% elif roulette_schedule.state == 'unrestricted' %}
+        <p>Sem horário programado. A roleta segue o funcionamento atual.</p>
+        {% else %}
+        <div class="roulette-summary__times">
+            <div class="roulette-summary__time-item">
+                <span>Início Programado</span>
+                <strong>{{ roulette_schedule.starts_at|time:'H:i' }}</strong>
+            </div>
+            <div class="roulette-summary__time-item">
+                <span>Fim programado</span>
+                <strong>{{ roulette_schedule.ends_at|time:'H:i' }}</strong>
+            </div>
+        </div>
+        <p class="roulette-summary__days">
+            <span class="glyphicon glyphicon-calendar" aria-hidden="true"></span>
+            <strong>Dias Programados:</strong>
+            <span>{{ roulette_schedule.days }}</span>
+            <span class="roulette-summary__timezone">Horário de Brasília</span>
+        </p>
+        {% endif %}
+    </section>
+
+    <section class="roulette-summary__card roulette-summary__history"
+             aria-labelledby="roulette-history-title">
+        <h2 id="roulette-history-title">HISTÓRICO DE AJUSTE</h2>
+        <div class="roulette-summary__table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">QUEM ALTEROU</th>
+                        <th scope="col">AÇÃO REALIZADA</th>
+                        <th scope="col">DATA E HORA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in history_rows %}
+                    <tr>
+                        <td>{{ row.actor }}</td>
+                        <td>{% for detail in row.details %}<div>{{ detail }}</div>{% endfor %}</td>
+                        <td>{{ row.created_at|date:'d/m/Y H:i' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">Nenhum ajuste registrado hoje.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

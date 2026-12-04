@@ -1,0 +1,78 @@
+{% extends 'pages/layout.html' %} 
+{% load static %} 
+
+{% block content %}
+<section class="blog" style="margin-bottom: 2em;">
+    <div class="container-fluid">
+        <div class="col-md-12 blog-categories">
+            <ul class="list-inline">
+                {% for c in categories %}
+                <li><a href="/blog?category={{c.pk}}">{{c.name}}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        {% for p in posts.object_list %}
+        <div class="col-md-4">
+            <div class="row blog-post">
+                <img src="{% if p.thumb %}{{p.thumb}}{% elif p.youtube %}http://i3.ytimg.com/vi/{{p.youtube}}/maxresdefault.jpg{% endif %}" alt="" class="img-responsive">
+                <h1>
+                    <a onclick="ga('send', 'event', 'blog', 'blog_click__detalhes', 'title');" href="/blog/{{p.pk}}/">{{p.title}}</a>
+                </h1>
+                <div class="blog-details-post">
+                    <hr />
+                    <ul class="list-inline">
+                        <li><i class="far fa-calendar-alt"></i> {{p.created_date|date:"d/m/Y"}}</li>
+                        <li style="text-align: right;">
+                            <a onclick="ga('send', 'event', 'blog', 'blog_click__detalhes', 'ver_mais');" href="/blog/{{p.pk}}/">Ver mais</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="container-fluid">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 text-center">
+    {% if posts.has_other_pages %}
+        <ul class="pagination">
+            {% if posts.has_previous %}
+                <li class="padding-pagination"><a href="?page={{posts.previous_page_number}}&category={{request.GET.category}}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+            {% else %}
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-left"></i></a></li>
+            {% endif %}
+            {% for i in posts.paginator.page_range %}
+                {% if posts.number == i %}
+                    <li class="padding-pagination active"><span>{{ i }} <span class="sr-only">(current)</span></span></li>
+                {% elif i > posts.number|add:'-7' and i < posts.number|add:'7' %}
+                    <li class="padding-pagination page-item"><a class="page-link" href="?page={{i}}&category={{request.GET.category}}">{{ i }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if posts.has_next %}
+                <li class="padding-pagination"><a href="?page={{posts.next_page_number}}&category={{request.GET.category}}"><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+            {% else %}
+                <li class="padding-pagination disabled"><a><i style="font-size: 1.2rem;" class="glyphicon glyphicon-triangle-right"></i></a></li>
+            {% endif %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+
+
+
+{% if not user_terms_accept %}
+<div class="fade in" style="position: fixed; background-color: white; z-index: 1050; width: 100%; bottom: 0; min-height: 120px; border-top-left-radius: 10px; border-top-right-radius: 10px;">
+    <div class="text-center" style="width: 90%; padding-top: 0.7em;">
+        <h4>Para acessar a plataforma é preciso aceitar os termos e condições de uso a seguir: <a href="https://proxia-static.s3.sa-east-1.amazonaws.com/default/common/termos-e-condicoes-gerais.pdf" target="_blank">Clique aqui para visualizar os termos.</a>.</h4>
+        <form method="POST" action="/blog/">
+            {% csrf_token %}
+            <button id="value_modal" type="submit" class="btn center-block btn-save" style="width: 15%; height: 50px;">Eu Aceito</button>
+        </form>
+    </div>
+</div>
+<div class="modal-backdrop fade in"></div>
+{% endif %}
+
+{% endblock %}

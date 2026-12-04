@@ -1,0 +1,1234 @@
+.schedule-report {
+    --report-ink: #18212f;
+    --report-muted: #5d6878;
+    --report-blue: #2b24a8;
+    max-width: 1600px;
+    margin: 24px auto;
+    padding: 0 24px 24px;
+    color: var(--report-ink);
+}
+
+.schedule-report *,
+.schedule-report *::before,
+.schedule-report *::after {
+    box-sizing: border-box;
+}
+
+.schedule-report__control-panel {
+    margin-bottom: 18px;
+    padding: 18px 20px;
+    border: 2px solid var(--report-blue);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(43, 36, 168, .06);
+}
+
+.schedule-report__header,
+.schedule-report__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.schedule-report__header {
+    position: relative;
+    justify-content: center;
+    margin-bottom: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-height: 0;
+    max-height: none;
+    text-align: center;
+}
+
+.schedule-report__eyebrow {
+    margin: 0 0 5px;
+    color: #545274;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+.schedule-report__header h1 {
+    margin: 0;
+    color: #1d1785;
+    font-size: 40px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+.schedule-report__date-field input {
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.schedule-report__date-field input:hover,
+.schedule-report__date-field input:focus-visible {
+    border-color: var(--report-blue);
+    background: #fbfbff;
+    box-shadow: 0 0 0 3px rgba(43, 36, 168, .16);
+    outline: none;
+}
+
+.schedule-report__filters {
+    display: grid;
+    gap: 14px;
+}
+
+.schedule-report__date-row {
+    display: grid;
+    grid-template-columns: minmax(125px, 150px) minmax(125px, 150px) minmax(205px, 260px) minmax(180px, 220px) minmax(0, 1fr);
+    align-items: end;
+    gap: 14px;
+}
+
+.schedule-report__date-field,
+.schedule-report__company-field {
+    display: grid;
+    gap: 6px;
+}
+
+.schedule-report__date-field label,
+.schedule-report__company-field > label {
+    color: #363456;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+
+.schedule-report__date-field input,
+.schedule-report__company-button {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #8f8da8;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--report-ink);
+    font: inherit;
+}
+
+.schedule-report__date-field input {
+    padding: 5px 8px;
+}
+
+.schedule-report__channel-field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+}
+
+.schedule-report__channel-field label {
+    color: #363456;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+
+.schedule-report__channel-control {
+    position: relative;
+    min-width: 0;
+}
+
+.schedule-report__channel-select {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 32px 6px 12px;
+    border: 1px solid #8f8da8;
+    border-radius: 7px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.25L6 7.75L9.5 4.25' stroke='%23536174' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    color: var(--report-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.schedule-report__channel-select:hover,
+.schedule-report__channel-select:focus-visible {
+    border-color: var(--report-blue);
+    background-color: #fbfbff;
+    box-shadow: 0 0 0 3px rgba(43, 36, 168, .16);
+    outline: none;
+}
+
+.schedule-report__channel-select.is-selected,
+.schedule-report__channel-select.is-selected:hover,
+.schedule-report__channel-select.is-selected:focus-visible {
+    border-color: #ea7b2e;
+    background-color: #fff8f1;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, .16);
+}
+
+.schedule-report__channel-button,
+.schedule-report__channel-panel {
+    display: none;
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-select {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border: 1px solid #8f8da8;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--report-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button:hover,
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button:focus-visible,
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button[aria-expanded="true"] {
+    border-color: var(--report-blue);
+    background: #fbfbff;
+    box-shadow: 0 0 0 3px rgba(43, 36, 168, .15);
+    outline: none;
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button.is-selected {
+    border-color: #ea7b2e;
+    background: #fff8f1;
+    color: #9a3412;
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button.is-selected:hover,
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button.is-selected:focus-visible,
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-button.is-selected[aria-expanded="true"] {
+    border-color: #ea7b2e;
+    background: #fff5eb;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, .18);
+}
+
+.schedule-report__channel-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    transition: background-color .16s ease;
+}
+
+.schedule-report__channel-button.is-selected .schedule-report__channel-dot {
+    background: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, .18);
+}
+
+.schedule-report__channel-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: inherit;
+}
+
+.schedule-report__channel-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border-radius: 50%;
+    color: #c2410c;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color .14s ease, color .14s ease;
+}
+
+.schedule-report__channel-clear[hidden] {
+    display: none;
+}
+
+.schedule-report__channel-clear:hover {
+    background: rgba(234, 123, 46, .18);
+    color: #7c2d12;
+}
+
+.schedule-report__channel-button[aria-expanded="true"] .schedule-report__caret {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 35;
+    display: block;
+    width: max(100%, 270px);
+    max-width: min(340px, calc(100vw - 32px));
+    padding: 8px;
+    border: 1px solid #d2d1e8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(17, 15, 51, .14), 0 2px 6px rgba(17, 15, 51, .06);
+}
+
+.schedule-report__channel-control.is-enhanced .schedule-report__channel-panel[hidden] {
+    display: none;
+}
+
+.schedule-report__channel-search-wrap {
+    position: relative;
+    margin-bottom: 6px;
+}
+
+.schedule-report__channel-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    transform: translateY(-50%);
+    color: #7d7ba0;
+    pointer-events: none;
+}
+
+.schedule-report__channel-search {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 10px 6px 30px;
+    border: 1px solid #d6d5e9;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--report-ink);
+    font: inherit;
+    font-size: 13.5px;
+    transition: border-color .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+
+.schedule-report__channel-search:focus {
+    border-color: var(--report-blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(43, 36, 168, .12);
+    outline: none;
+}
+
+.schedule-report__channel-list {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.schedule-report__channel-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.schedule-report__channel-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.schedule-report__channel-group {
+    margin: 8px 4px 4px;
+    padding-top: 8px;
+    border-top: 1px solid #eeedf7;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+.schedule-report__channel-group[hidden] {
+    display: none;
+}
+
+.schedule-report__channel-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #262447;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.schedule-report__channel-option[hidden] {
+    display: none;
+}
+
+.schedule-report__channel-option:hover,
+.schedule-report__channel-option:focus-visible {
+    background: #f2f1fc;
+    color: #1d1785;
+    outline: none;
+}
+
+.schedule-report__channel-option.is-active {
+    background: #eae9fc;
+    color: #1b157a;
+    font-weight: 700;
+}
+
+.schedule-report__channel-option-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 13.5px;
+    font-weight: inherit;
+    color: inherit;
+}
+
+.schedule-report__channel-option-badge {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.schedule-report__channel-option.is-active .schedule-report__channel-option-badge {
+    background: #d9d7fb;
+    color: #1b157a;
+}
+
+.schedule-report__channel-check {
+    flex: 0 0 auto;
+    color: var(--report-blue);
+    opacity: 0;
+}
+
+.schedule-report__channel-option.is-active .schedule-report__channel-check {
+    opacity: 1;
+}
+
+.schedule-report__channel-empty {
+    margin: 0;
+    padding: 14px 10px;
+    text-align: center;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.schedule-report__channel-empty[hidden] {
+    display: none;
+}
+
+.schedule-report__filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.schedule-report__button {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border: 2px solid;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .035em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.schedule-report__button--apply {
+    border-color: #2b24a8;
+    color: #2b24a8;
+}
+
+.schedule-report__button--tv {
+    border-color: #0f766e;
+    color: #0f766e;
+}
+
+.schedule-report__button--apply:hover {
+    background: #f0efff;
+    box-shadow: 0 3px 9px rgba(43, 36, 168, .16);
+}
+
+.schedule-report__button--tv:hover {
+    background: #ecfdf5;
+    box-shadow: 0 3px 9px rgba(15, 118, 110, .16);
+}
+
+.schedule-report__button:hover,
+.schedule-report__button:focus-visible,
+.schedule-report__company-button:hover,
+.schedule-report__company-button:focus-visible {
+    outline: 3px solid rgba(43, 36, 168, .18);
+    outline-offset: 2px;
+    transform: translateY(-1px);
+}
+
+.schedule-report__button:active {
+    transform: translateY(0);
+}
+
+.schedule-report__company-field {
+    width: min(100%, 260px);
+}
+
+.schedule-report__company-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 8px;
+}
+
+.schedule-report__company-select {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+}
+
+.schedule-report__company-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.schedule-report__company-button > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.schedule-report__caret {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 auto;
+    border-right: 2px solid #555374;
+    border-bottom: 2px solid #555374;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.schedule-report__company-button[aria-expanded="true"] .schedule-report__caret {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.schedule-report__info {
+    position: relative;
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid #2b24a8;
+    border-radius: 50%;
+    background: #fff;
+    color: #2b24a8;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: help;
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+.schedule-report__info:hover,
+.schedule-report__info:focus-visible {
+    background: #f0efff;
+    box-shadow: 0 0 0 3px rgba(43, 36, 168, .16);
+    outline: none;
+}
+
+.schedule-report__info-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    width: max-content;
+    max-width: min(260px, calc(100vw - 2rem));
+    padding: 9px 12px;
+    border-radius: 7px;
+    background: #172033;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, .2);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(3px);
+    transition: opacity .14s ease, transform .14s ease, visibility .14s ease;
+}
+
+.schedule-report__info:hover .schedule-report__info-tooltip,
+.schedule-report__info:focus-visible .schedule-report__info-tooltip {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.schedule-report__company-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    width: min(100%, 460px);
+    min-width: 320px;
+    padding: 10px;
+    border: 1px solid #c8c7dc;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(20, 18, 52, .18);
+}
+
+.schedule-report__company-panel[hidden] {
+    display: none;
+}
+
+.schedule-report__company-search {
+    width: 100%;
+    min-height: 38px;
+    margin-bottom: 8px;
+    padding: 7px 9px;
+    border: 1px solid #aab4c1;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.schedule-report__company-search:focus {
+    border-color: var(--report-blue);
+    outline: 3px solid rgba(43, 36, 168, .14);
+}
+
+.schedule-report__company-list {
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.schedule-report__company-option {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: #282649;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.schedule-report__company-option[hidden] {
+    display: none;
+}
+
+.schedule-report__company-option:hover {
+    background: #efeeff;
+}
+
+.schedule-report__company-option input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    margin: 0;
+    accent-color: var(--report-blue);
+}
+
+.schedule-report__company-option span {
+    overflow-wrap: anywhere;
+}
+
+.schedule-report__company-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e6ec;
+}
+
+.schedule-report__help {
+    color: var(--report-muted);
+    font-size: 12px;
+}
+
+.schedule-report__clear-button {
+    padding: 5px 8px;
+    border: 1px solid #aab4c1;
+    border-radius: 6px;
+    background: #fff;
+    color: #363456;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.schedule-report__clear-button:hover,
+.schedule-report__clear-button:focus-visible {
+    border-color: var(--report-blue);
+    background: #f0efff;
+    outline: 2px solid rgba(43, 36, 168, .14);
+}
+
+.schedule-report__summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    color: #363456;
+    font-size: 14px;
+}
+
+.schedule-report__summary p {
+    margin: 0;
+}
+
+.schedule-report__summary-period {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    color: #363456;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.schedule-report__summary-period > span {
+    color: #363456;
+    font-size: 20.8px;
+    font-weight: 700;
+}
+
+.schedule-report__summary-period strong {
+    display: inline-block;
+    padding: 3px 7px;
+    border: 1px solid #938ee6;
+    border-radius: 7px;
+    background: #f0efff;
+    color: #1d1785;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
+.schedule-report__summary span,
+.schedule-report__metric-note {
+    color: var(--report-muted);
+    font-size: 12px;
+}
+
+.schedule-report__cards {
+    display: grid;
+    gap: 12px;
+}
+
+.schedule-report__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(230px, 28%);
+    min-height: 108px;
+    border: 3px solid #9ca3af;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.schedule-report__metrics {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 8px;
+    padding: 10px 34px 10px 16px;
+}
+
+.schedule-report__metric-figure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.schedule-report__rate {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ebeaff;
+    color: #1d1785;
+    font-size: clamp(13px, 1.1vw, 16px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+}
+
+.schedule-report__info--card {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+    font-size: 12px;
+}
+
+.schedule-report__info-tooltip--wide {
+    width: 380px;
+    max-width: min(380px, calc(100vw - 2rem));
+}
+
+.schedule-report__info-tooltip strong {
+    display: block;
+    color: #9993fd;
+    font-size: inherit;
+}
+
+.schedule-report__info-tooltip--below {
+    top: calc(100% + 8px);
+    bottom: auto;
+}
+
+.schedule-report__tooltip-title,
+.schedule-report__tooltip-warning,
+.schedule-report__tooltip-item {
+    display: block;
+}
+
+.schedule-report__tooltip-title {
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.schedule-report__tooltip-warning {
+    margin-bottom: 8px;
+    padding: 6px 8px;
+    border-left: 3px solid #fbbf24;
+    border-radius: 4px;
+    background: rgba(251, 191, 36, .14);
+    color: #fde68a;
+    font-weight: 700;
+}
+
+.schedule-report__tooltip-item + .schedule-report__tooltip-item {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+}
+
+.schedule-report__metric {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.schedule-report__metric--link {
+    --metric-accent: #5c8000;
+    position: relative;
+    color: inherit;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.schedule-report__metric--link:hover,
+.schedule-report__metric--link:focus-visible {
+    color: inherit;
+    text-decoration: none;
+}
+
+.schedule-report__metric--link:focus-visible {
+    outline: 2px solid #64748b;
+    outline-offset: -2px;
+}
+
+.schedule-report__metric--link:hover .schedule-report__metric-label,
+.schedule-report__metric--link:focus-visible .schedule-report__metric-label {
+    text-decoration: underline;
+    text-decoration-color: var(--metric-accent);
+    text-underline-offset: 3px;
+}
+
+.schedule-report__metric--link:hover .schedule-report__metric-value,
+.schedule-report__metric--link:focus-visible .schedule-report__metric-value {
+    color: var(--metric-accent);
+}
+
+.schedule-report__metric-hint {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 4px);
+    left: 50%;
+    width: max-content;
+    max-width: 100%;
+    padding: 4px 8px;
+    transform: translateX(-50%);
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    color: #475569;
+    box-shadow: 0 2px 6px rgba(17, 15, 42, .08);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.25;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.schedule-report__metric--link:focus-visible .schedule-report__metric-hint {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .schedule-report__metric--link:hover .schedule-report__metric-hint {
+        visibility: visible;
+    }
+}
+
+.schedule-report__metric-value {
+    font-size: clamp(28px, 3vw, 42px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+}
+
+.schedule-report__metric-label {
+    margin-top: 5px;
+    color: #3b395a;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.schedule-report__metric-note {
+    margin-top: 2px;
+    line-height: 1.15;
+}
+
+.schedule-report__company {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 12px 18px;
+    border-left: 1px solid #e1e5ea;
+    border-radius: 0 7px 7px 0;
+    background: #f8f9fb;
+    text-align: center;
+}
+
+.schedule-report__company-name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #202c3c;
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.schedule-report__generated {
+    margin: 8px 0 0;
+    color: var(--report-muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+.schedule-report__empty {
+    display: grid;
+    min-height: 180px;
+    align-content: center;
+    justify-items: center;
+    gap: 8px;
+    border: 2px dashed #b6bec8;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--report-muted);
+    text-align: center;
+}
+
+.schedule-report__empty strong {
+    color: var(--report-ink);
+    font-size: 18.2px;
+}
+
+body.schedule-report-tv {
+    overflow: hidden;
+    background: #fff;
+}
+
+body.schedule-report-tv > header {
+    display: none;
+}
+
+.schedule-report--tv {
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    margin: 0;
+    padding: 18px 26px;
+    overflow: auto;
+}
+
+.schedule-report--tv .schedule-report__control-panel {
+    margin-bottom: 10px;
+    padding: 10px 16px;
+}
+
+.schedule-report--tv .schedule-report__header {
+    min-height: 42px;
+    margin: 0;
+}
+
+.schedule-report--tv .schedule-report__toolbar {
+    position: absolute;
+    right: 0;
+}
+
+.schedule-report--tv .schedule-report__header h1 {
+    font-size: 32px;
+}
+
+.schedule-report--tv .schedule-report__eyebrow {
+    font-size: 12px;
+}
+
+.schedule-report--tv .schedule-report__filters {
+    display: none;
+}
+
+.schedule-report--tv .schedule-report__summary {
+    min-height: 28px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.schedule-report--tv .schedule-report__summary-period > span {
+    font-size: 18.2px;
+}
+
+.schedule-report--tv .schedule-report__cards {
+    gap: 10px;
+}
+
+.schedule-report--tv .schedule-report__card {
+    min-height: 104px;
+}
+
+.schedule-report--tv .schedule-report__metrics {
+    padding: 8px 14px;
+}
+
+.schedule-report--tv .schedule-report__metric-value {
+    font-size: clamp(30px, 3vw, 40px);
+}
+
+.schedule-report--tv .schedule-report__metric-label {
+    font-size: 13px;
+}
+
+.schedule-report--tv .schedule-report__company-name {
+    font-size: clamp(21px, 2vw, 27px);
+}
+
+.schedule-report--tv .schedule-report__generated {
+    margin-top: 5px;
+}
+
+@media (min-width: 1600px) {
+    .schedule-report--tv {
+        padding: 28px 42px;
+    }
+
+    .schedule-report--tv .schedule-report__card {
+        min-height: 132px;
+    }
+
+    .schedule-report--tv .schedule-report__cards {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .schedule-report__date-row {
+        grid-template-columns: repeat(2, minmax(145px, 1fr));
+    }
+
+    .schedule-report__company-field,
+    .schedule-report__channel-field {
+        grid-column: 1 / -1;
+    }
+
+    .schedule-report__filter-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+
+    .schedule-report__card {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 27%);
+    }
+
+    .schedule-report__metrics {
+        padding: 10px;
+    }
+
+    .schedule-report__metric-label {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 700px) {
+    .schedule-report {
+        margin: 16px auto;
+        padding: 0 12px 18px;
+    }
+
+    .schedule-report__control-panel {
+        padding: 14px;
+    }
+
+    .schedule-report__date-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .schedule-report__company-field {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .schedule-report__filter-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-column: auto;
+    }
+
+    .schedule-report__button {
+        width: 100%;
+    }
+
+    .schedule-report__company-field {
+        width: 100%;
+    }
+
+    .schedule-report__company-panel,
+    .schedule-report__channel-control.is-enhanced .schedule-report__channel-panel {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .schedule-report__header,
+    .schedule-report__summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .schedule-report__summary-period > span {
+        font-size: 18.2px;
+    }
+
+    .schedule-report__header {
+        align-items: center;
+        width: 100%;
+    }
+
+    .schedule-report__header h1 {
+        font-size: 32px;
+    }
+
+    .schedule-report__eyebrow {
+        font-size: 12px;
+    }
+
+    .schedule-report__toolbar {
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .schedule-report--tv .schedule-report__toolbar {
+        position: static;
+        width: auto;
+    }
+
+    .schedule-report__card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .schedule-report__metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 18px;
+        padding: 16px 8px;
+    }
+
+    .schedule-report__company {
+        min-height: 64px;
+        border-top: 1px solid #e1e5ea;
+        border-left: 0;
+        border-radius: 0 0 7px 7px;
+    }
+
+    .schedule-report--tv {
+        padding: 12px;
+    }
+
+    .schedule-report--tv .schedule-report__card {
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .schedule-report__button {
+        transition: none;
+    }
+}

@@ -1,0 +1,128 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section id="distribution" class="distribution-settings">
+    <div class="container-fluid">
+        <div class="distribution-panel">
+            <div class="distribution-header distribution-operators-header">
+                <div class="distribution-header-content">
+                    <p class="distribution-kicker"><i class="glyphicon glyphicon-comment"></i> Mensagens</p>
+                    <h1>DISTRIBUIÇÃO POR WHATSAPP</h1>
+                    <p class="distribution-subtitle">Configure o recebimento automático de leads provenientes de campanhas de WhatsApp.</p>
+                </div>
+                {% if user_role == "clientes" %}
+                <span class="distribution-status {% if user.company.whatsapp_on_duty %}is-active{% endif %}">
+                    <i class="glyphicon glyphicon-{% if user.company.whatsapp_on_duty %}ok-circle{% else %}pause{% endif %}"></i>
+                    <span class="distribution-status-label">
+                        {% if user.company.whatsapp_on_duty %}ATIVA{% else %}DESATIVADA{% endif %}
+                    </span>
+                </span>
+                {% else %}
+                <span class="distribution-status {% if user.central.whatsapp_on_duty %}is-active{% endif %}">
+                    <i class="glyphicon glyphicon-{% if user.central.whatsapp_on_duty %}ok-circle{% else %}pause{% endif %}"></i>
+                    <span class="distribution-status-label">
+                        {% if user.central.whatsapp_on_duty %}ATIVA{% else %}DESATIVADA{% endif %}
+                    </span>
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="distribution-grid">
+                <div class="distribution-card distribution-toggle-card">
+                    <span class="card-icon"><i class="glyphicon glyphicon-off"></i></span>
+                    <h2>Ativar distribuição</h2>
+                    <p class="status-text">Controle se os leads de campanhas de WhatsApp devem ser distribuídos automaticamente.</p>
+                    {% if user_role == "clientes" %}
+                        {% if user.company.whatsapp_on_duty %}
+                        <a class="distribution-secondary-button is-danger" href="?duty=0"><i class="glyphicon glyphicon-pause"></i> Desativar</a>
+                        {% else %}
+                        <a class="distribution-primary-button" href="?duty=1"><i class="glyphicon glyphicon-play"></i> Ativar</a>
+                        {% endif %}
+                    {% else %}
+                        {% if user.central.whatsapp_on_duty %}
+                        <a class="distribution-secondary-button is-danger" href="?duty=0"><i class="glyphicon glyphicon-pause"></i> Desativar</a>
+                        {% else %}
+                        <a class="distribution-primary-button" href="?duty=1"><i class="glyphicon glyphicon-play"></i> Ativar</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="distribution-card">
+                    <div class="card-heading">
+                        <span class="card-icon"><i class="glyphicon glyphicon-plus-sign"></i></span>
+                        <div>
+                            <h2>Cadastrar campanha</h2>
+                            <p>Defina o nome e quem receberá os leads.</p>
+                        </div>
+                    </div>
+                    <form action="/settings/distributions/whatsapp/" method="POST" class="distribution-form-card" style="margin-top: 18px;">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="wa-name">Nome da campanha de WhatsApp</label>
+                            <input id="wa-name" type="text" class="form-control" name="name" placeholder="Ex.: Campanha Imóveis SP" required>
+                        </div>
+                        <div class="form-group">
+                            {% if user_role == "clientes" %}
+                            <label for="wa-users">Corretores que receberão os leads</label>
+                            <select id="wa-users" name="users" class="form-control" multiple>
+                                {% for u in users_companies %}
+                                <option value="{{u.pk}}">{{u.first_name}}</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <label for="wa-companies">Empresas que receberão os leads</label>
+                            <select id="wa-companies" name="companies" class="form-control" multiple required>
+                                {% for u in users_companies %}
+                                <option value="{{u.pk}}">{{u.name}}</option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                        </div>
+                        {% if user_role == "centrais" %}
+                        <div class="form-group">
+                            <label class="checkbox" for="wa-general">
+                                <input id="wa-general" type="checkbox" name="general">
+                                Ativar distribuição geral para essa campanha
+                            </label>
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="distribution-primary-button"><i class="glyphicon glyphicon-floppy-disk"></i> Salvar campanha</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="distribution-section">
+                <h2 class="section-title"><i class="glyphicon glyphicon-list"></i> Campanhas cadastradas</h2>
+                {% if campaigns %}
+                <table class="distribution-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>{% if user_role == "centrais" %}Equipes{% else %}Corretores{% endif %}</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in campaigns %}
+                        <tr>
+                            <td>{{c.name}}</td>
+                            <td>{% if user_role == "centrais" %}{{c.base_companies.all|join:", "}}{% else %}{{c.base_users.all|join:", "}}{% endif %}</td>
+                            <td class="actions">
+                                <a class="btn-action btn-delete" href="?delete={{c.pk}}" title="Excluir" onclick="return confirm('Excluir campanha?')"><i class="glyphicon glyphicon-trash"></i> Excluir</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="distribution-empty">
+                    <i class="glyphicon glyphicon-inbox"></i>
+                    <p>Nenhuma campanha cadastrada ainda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

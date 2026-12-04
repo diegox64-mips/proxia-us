@@ -1,0 +1,131 @@
+name: proxia-us
+
+services:
+  web:
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile.develop
+    networks:
+      - proxia
+    depends_on:
+      - db
+      - redis
+      - worker
+      - cvcrm-worker
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+      - ../netiv-ajustes:/app/netiv-source  # Para desenvolvimento
+    env_file:
+      .env
+    environment:
+      APPLY_MIGRATIONS: "1"
+
+  db:
+    networks:
+      - proxia
+      - default
+    image: postgres:16-alpine
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: "proxia"
+      POSTGRES_DB: "proxia"
+      POSTGRES_HOST_AUTH_METHOD: "trust"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  redis:
+    networks:
+      - proxia
+      - default
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  worker:
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile.develop
+    networks:
+      - proxia
+    volumes:
+      - .:/app
+    command: bash -c "cd leads && celery -A leads worker -l INFO -E"
+    env_file:
+      .env
+
+  cvcrm-worker:
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile.develop
+    networks:
+      - proxia
+      - default
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+    command: bash -c "cd leads && celery -A leads worker -l INFO -Q cvcrm_export,cvcrm_sync --concurrency=1 --prefetch-multiplier=1 --max-tasks-per-child=100 --hostname=cvcrm@%h"
+    cpus: "0.50"
+    mem_limit: 1g
+    env_file:
+      .env
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          cd /app/leads &&
+          celery -A leads inspect active_queues
+          --destination="cvcrm@$$HOSTNAME" --timeout=5 --json |
+          python -c 'import json, os, sys; queues = json.load(sys.stdin).get("cvcrm@" + os.environ["HOSTNAME"], []); names = {queue["name"] for queue in queues}; sys.exit(0 if {"cvcrm_export", "cvcrm_sync"} <= names else 1)'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  beat:
+    restart: always
+    build:
+      context: .
+      dockerfile: Dockerfile.develop
+    networks:
+      - proxia
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - .:/app
+    command: bash -c "cd leads && celery -A leads beat -l INFO --schedule=/tmp/cvcrm-celerybeat"
+    working_dir: /app
+    env_file:
+      .env
+
+  # Serviço Netiv Frontend (apenas desenvolvimento)
+  netiv-frontend:
+    networks:
+      - proxia
+    build:
+      context: ../netiv-ajustes
+      dockerfile: Dockerfile.dev
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ../netiv-ajustes:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+    command: npm run dev -- --host 0.0.0.0
+
+volumes:
+  db_data:
+
+networks:
+  proxia:
+    driver: bridge

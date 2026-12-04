@@ -1,0 +1,148 @@
+{% load static %}
+{% with current=request.resolver_match.url_name %}
+<aside class="proxia-sidebar" id="proxia-sidebar" data-current-route="{{ current }}">
+    <div class="proxia-sidebar__head">
+        <a class="proxia-brand" href="{% if user_role == 'recepcionistas' %}{% url 'schedule' %}{% else %}{% url 'dashboard' %}{% endif %}">
+            <img src="{% static 'pages/images/logo_header.png' %}" alt="PROXIA">
+        </a>
+        <button id="proxia-drawer-close" class="proxia-shell-button" type="button" hidden autofocus>
+            <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+            <span class="sr-only">Fechar menu</span>
+        </button>
+    </div>
+    <nav class="proxia-sidebar__nav" aria-label="Navegação principal">
+        <ul class="proxia-nav-list">
+            {% if user_role == "recepcionistas" %}
+                {% include "pages/_sidebar_link.html" with current=current route="schedule" label="Agenda" icon="calendar" related="schedule_details" only %}
+            {% else %}
+                {% if user_role != "credito" and user_role != "contrato" %}
+                    {% if user_role != "vendas" %}
+                        {% include "pages/_sidebar_link.html" with current=current route="training" label="Treinamento" icon="education" related="training_details" only %}
+                        {% include "pages/_sidebar_link.html" with current=current route="dashboard" label="Dashboard" icon="dashboard" only %}
+                        <li>
+                            <details class="proxia-nav-group" name="proxia-nav-group">
+                                <summary class="proxia-nav-row">
+                                    <span class="glyphicon glyphicon-comment proxia-nav-icon" aria-hidden="true"></span>
+                                    <span>Leads</span>
+                                    <span class="proxia-nav-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="proxia-nav-list proxia-nav-list--nested">
+                                    {% include "pages/_sidebar_link.html" with current=current route="home" label="Leads" related="chat" only %}
+                                    {% include "pages/_sidebar_link.html" with current=current route="leads_bot" label="Atendimento" only %}
+                                </ul>
+                            </details>
+                        </li>
+                        {% include "pages/_sidebar_link.html" with current=current route="schedule" label="Agenda" icon="calendar" related="schedule_details" only %}
+                        {% include "pages/_sidebar_link.html" with current=current route="realestate_home" label="Real Estate" icon="home" only %}
+                        {% include "pages/_sidebar_link.html" with current=current route="blog" label="Blog" icon="book" related="blog_details" only %}
+                        <li>
+                            <details class="proxia-nav-group" name="proxia-nav-group">
+                                <summary class="proxia-nav-row">
+                                    <span class="glyphicon glyphicon-cog proxia-nav-icon" aria-hidden="true"></span>
+                                    <span>Configurações</span>
+                                    <span class="proxia-nav-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="proxia-nav-list proxia-nav-list--nested">
+                                    {% include "pages/_sidebar_link.html" with current=current route="entrance" label="Canais de Entrada" related="whatsapp_integration" only %}
+                                    {% include "pages/_sidebar_link.html" with current=current route="import_leads" label="Importação" only %}
+                                    {% if user_role != "operadores" %}
+                                        <li>
+                                            <button class="proxia-nav-row" type="button" data-proxia-duty
+                                                    data-proxia-related="distribution_operators distribution_facebook distribution_facebook_edit distribution_landingpage distribution_landingpage_edit distribution_whatsapp">
+                                                <span>Distribuições</span>
+                                            </button>
+                                        </li>
+                                    {% endif %}
+                                    {% if user.role == "centrais" %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_central__status" label="Status" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_central__teams" label="Equipes" only %}
+                                    {% endif %}
+                                    {% if user.role == "clientes" or user.role == "centrais" %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_permissions" label="Permissões" only %}
+                                    {% endif %}
+                                    {% if user.role == "clientes" %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings" label="Equipes" only %}
+                                    {% endif %}
+                                </ul>
+                            </details>
+                        </li>
+                    {% endif %}
+                    {% with modules=user.central.get_modules %}
+                    {% if 'salesmanagement' in modules or 'provisional_products' in modules %}
+                        <li>
+                            <details class="proxia-nav-group" name="proxia-nav-group">
+                                <summary class="proxia-nav-row">
+                                    <span class="glyphicon glyphicon-briefcase proxia-nav-icon" aria-hidden="true"></span>
+                                    <span>Gestão de Vendas</span>
+                                    <span class="proxia-nav-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="proxia-nav-list proxia-nav-list--nested">
+                                    {% include "pages/_sidebar_link.html" with current=current route="settings_central__empreendimentos" label="Empreendimentos/Imóveis" related="settings_central__empreendimentos_details settings_central__empreendimentos_units settings_central__empreendimentos_blocks settings_central__empreendimentos_documents settings_central__empreendimentos_mirror_sales settings_central__empreendimentos_commission_tables settings_central__empreendimentos_viability" only %}
+                                    {% if user_role != "vendas" and 'salesmanagement' in modules %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_central__reservations" label="Reservas" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_central__proposal_simulation" label="Simulações de Propostas" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="settings_central__proposal" label="Propostas" related="settings_central__proposal_details" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="credit_analysis" label="Análises de Crédito" related="credit_analysis_details" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="contract" label="Contratos" related="contract_details" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="salesmanagement_timeline" label="Linha do Tempo" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="sales_list" label="Vendas Faturadas" only %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="sales_distrato_list" label="Vendas com Distrato" only %}
+                                    {% endif %}
+                                </ul>
+                            </details>
+                        </li>
+                    {% endif %}
+                    {% if 'bankmanagement' in modules %}
+                        <li>
+                            <details class="proxia-nav-group" name="proxia-nav-group">
+                                <summary class="proxia-nav-row">
+                                    <span class="glyphicon glyphicon-credit-card proxia-nav-icon" aria-hidden="true"></span>
+                                    <span>Bancos</span>
+                                    <span class="proxia-nav-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="proxia-nav-list proxia-nav-list--nested">
+                                    {% include "pages/_sidebar_link.html" with current=current route="wallet" label="Carteira e Comissões" related="wallet_details" only %}
+                                </ul>
+                            </details>
+                        </li>
+                    {% endif %}
+                    {% endwith %}
+                    {% if user_role != "vendas" %}
+                        {% if user_role != "centrais" %}
+                            {% include "pages/_sidebar_link.html" with current=current route="marketing_ads" label="Anúncios" icon="bullhorn" related="marketing_ads_campaigns_list marketing_ads_campaigns" only %}
+                        {% endif %}
+                        <li>
+                            <details class="proxia-nav-group" name="proxia-nav-group">
+                                <summary class="proxia-nav-row">
+                                    <span class="glyphicon glyphicon-stats proxia-nav-icon" aria-hidden="true"></span>
+                                    <span>Relatório</span>
+                                    <span class="proxia-nav-chevron" aria-hidden="true"></span>
+                                </summary>
+                                <ul class="proxia-nav-list proxia-nav-list--nested">
+                                    {% include "pages/_sidebar_link.html" with current=current route="report" label="Relatório" only %}
+                                    {% if user_role == "centrais" %}
+                                        {% include "pages/_sidebar_link.html" with current=current route="schedule_report" label="Agendamentos" only %}
+                                    {% endif %}
+                                </ul>
+                            </details>
+                        </li>
+                    {% endif %}
+                {% endif %}
+                {% if user_role == "credito" %}
+                    {% include "pages/_sidebar_link.html" with current=current route="credit_analysis" label="Fichas de Crédito" icon="list-alt" related="credit_analysis_details" only %}
+                {% endif %}
+            {% endif %}
+        </ul>
+    </nav>
+    <div class="proxia-sidebar__account">
+        {% if user_role != "recepcionistas" %}
+            <span class="proxia-account-name">{{ user }}</span>
+            {% if user.central %}<span class="proxia-account-org">{{ user.central }}</span>{% endif %}
+        {% endif %}
+        <a class="proxia-nav-row" href="{% url 'logout' %}">
+            <span class="glyphicon glyphicon-log-out proxia-nav-icon" aria-hidden="true"></span>
+            <span>Sair</span>
+        </a>
+    </div>
+</aside>
+{% endwith %}

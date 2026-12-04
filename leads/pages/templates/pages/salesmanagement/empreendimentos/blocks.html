@@ -1,0 +1,125 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie às unidades do empreendimento:</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="heading_BM">
+                                    <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                        <div class="col-md-6" style="padding-left: 0;">
+                                            <h5>Blocos</h5>
+                                        </div>
+                                        <div class="col-md-6 text-right">
+                                            <i style="margin-left: 1em; margin-top: 1em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                    <div class="panel-body">
+                                        {% for b in blocks %}
+                                            <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; height: 50px; padding-top: 0;">
+                                                <div class="col-md-8">
+                                                    <p><strong>Nome: </strong>{{b.name}}</p>
+                                                </div>
+                                                <div class="col-md-4 text-right" style="margin-top: 0.7em;">
+                                                    <ul class="list-inline">
+                                                        <li><button onclick="editUnit(this, '{{b.pk}}')" class="btn btn-settings-default">Alterar</button></li>
+                                                        <li><a href="?delete=true&id={{b.pk}}"><button class="btn btn-settings-default">Excluir</button></a></li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                        <button data-toggle="modal" onclick="$('#submitButton').text('Cadastrar');" data-target="#newUnitModal" class="btn btn-default center-block btn-save">Cadastrar novo Bloco</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newUnitModal" role="dialog">
+    <div class="modal-dialog" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre uma nova Unidade:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="" id="submitForm" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-12">
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Nome:</label>
+                            <input type="text" class="form-control" name="name" id="name" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px;">
+                            <hr />
+                            <button id="submitButton" type="submit" class="btn center-block btn-save" style="padding: 10px 10px 10px 10px; width: 50%; margin-top: 27px; font-size: 1.8rem;">Cadastrar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    $(".total_area").maskMoney ({
+        decimal: ",",
+    });
+
+    function editUnit(button, pk) {
+        $(button).text("Carregando...");
+        $(button).attr("disabled", true);
+        
+        $.ajax({
+            url: `/bff-internal/salesmanagement/block/${pk}/`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                if (data.status == 200) {
+                    data = data.responseJSON;
+
+                    $(button).text("Alterar");
+                    $(button).attr("disabled", false);
+
+                    $("#name").val(data.block.name);
+                    $('<input>').attr({ type: 'hidden', name: 'is_edit', value: 'true' }).appendTo('#submitForm');
+                    $('<input>').attr({ type: 'hidden', name: 'block_id', value: data.block.id }).appendTo('#submitForm');
+
+                    $("#submitButton").text("Alterar");
+                    
+                    $('#newUnitModal').modal('show');
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+#!/bin/bash
+# Pre-commit: garante que nenhum commit entra com model alterado e migration
+# faltando, ou com uma migration que não aplica limpo no banco de dev.
+#
+# Motivo: makemigrations não pode mais rodar em produção (ver
+# docs/decisions/003-migrate-lock-entrypoint.md) — o entrypoint de prod só
+# aplica migrations já commitadas. Então gerar e validar a migration aqui,
+# antes do commit, é o único ponto que garante isso.
+#
+# Instalação (uma vez, por dev):
+#   cp .githooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+set -e
+
+CHANGED_MODELS=$(git diff --cached --name-only --diff-filter=ACM -- '*models.py' 'leads/*/models/*.py')
+
+if [ -z "$CHANGED_MODELS" ]; then
+    exit 0
+fi
+
+COMPOSE="docker compose"
+
+if ! $COMPOSE ps web 2>/dev/null | grep -q "Up"; then
+    echo "❌ models.py alterado, mas o container 'web' não está rodando (necessário para checar migrations)."
+    echo "   Suba o ambiente com: docker compose up -d"
+    exit 1
+fi
+
+echo "🔍 models.py alterado — checando makemigrations..."
+if ! $COMPOSE exec -T web python leads/manage.py makemigrations --check --dry-run; then
+    echo ""
+    echo "❌ Há mudanças de model sem migration correspondente."
+    echo "   Rode: docker compose exec web python leads/manage.py makemigrations"
+    echo "   Revise o arquivo gerado, adicione ao commit (git add) e tente de novo."
+    exit 1
+fi
+
+echo "🔍 Checando se as migrations aplicam limpo no banco de dev..."
+if ! $COMPOSE exec -T web python leads/manage.py migrate --check --noinput >/dev/null 2>&1; then
+    if ! $COMPOSE exec -T web python leads/manage.py migrate --noinput; then
+        echo ""
+        echo "❌ 'migrate' falhou ao aplicar as migrations pendentes. Corrija antes de commitar."
+        exit 1
+    fi
+fi
+
+echo "✅ Migrations em dia."
+exit 0

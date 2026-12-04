@@ -1,0 +1,53 @@
+[MASTER]
+# Add any Python module names here to blacklist them from being
+# analyzed, e.g. mymodule.CRITICAL
+ignore=CVS
+
+# Files or directories to be skipped. They should be base names, not
+# paths.
+ignore-patterns=
+
+# Python code to execute before analysis.
+init-hook=
+
+# Use multiple processes to speed up Pylint.
+jobs=0
+
+# List of plugins (as comma separated values of python modules names) to
+# load, usually to register additional checkers.
+load-plugins=
+
+# Use multiple processes to speed up Pylint.
+jobs=0
+
+# Allow loading C extensions.
+unsafe-load-any-extension=no
+
+[MESSAGES CONTROL]
+# Disable specific warnings that are not relevant for this project
+disable=C0111, # missing-docstring
+        C0103, # invalid-name
+        C0303, # trailing-whitespace
+        C0330, # bad-continuation
+        W0621, # redefined-outer-name
+        W0612, # unused-variable
+        W0611, # unused-import
+        W0603, # global-statement
+        W0622, # redefined-builtin
+        W0703, # broad-except
+        W0702, # bare-except
+        W0511, # fixme
+        W0613, # unused-argument
+        W0621, # redefined-outer-name
+        W0602, # global-variable-not-assigned
+        W0601, # global-variable-undefined
+        W0614, # unused-wildcard-import
+        W0401, # wildcard-import
+        W0402, # deprecated-module
+        W0403, # relative-import
+        W0404, # reimported
+        W0406, # import-self
+        W0410, # wrong-import-order
+        W0411, # wrong-import-position
+        W0412, # wrong-import-order
+        W0413, # wrong-im

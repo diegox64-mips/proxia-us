@@ -1,0 +1,11 @@
+{% if 'salesmanagement' in user.central.get_modules %}
+<ul class="nav nav-tabs nav-justified">
+    <li {% if sub_menu == 1 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/">Empreendimento</a></li>
+    <li {% if sub_menu == 3 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/blocks/">Blocos</a></li>
+    <li {% if sub_menu == 2 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/units/">Unidades</a></li>
+    <li {% if sub_menu == 4 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/mirror/">Espelho de Vendas</a></li>
+    <li {% if sub_menu == 6 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/viability/">Viabilidade da Proposta</a></li>
+    <li {% if sub_menu == 5 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/documents/">Arquivos/Fotos/Documentos</a></li>
+    <li {% if sub_menu == 8 %} class="active" {% endif %}><a href="/settings/central/empreendimentos/{{empreendimento.pk}}/commission-tables/">Tabelas de Comissão</a></li>
+</ul>
+{% endif %}

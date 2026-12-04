@@ -1,0 +1,26 @@
+.git
+yowsup
+lib
+bin
+include
+leads/leads/local_settings.py
+# Elastic Beanstalk Files
+.elasticbeanstalk/*
+.git
+.gitignore
+.env
+.env.*
+
+# Netiv: ignorar backend (já roda no Render) e arquivos desnecessários
+netiv/server/
+netiv/node_modules/
+netiv/storage/
+netiv/docs/
+netiv/scripts/
+netiv/docker-compose.yml
+netiv/start.bat
+netiv/eas.json
+netiv/.env.example
+netiv/.env
+netiv/INTEGRACAO-WHATSAPP.md
+netiv/.git

@@ -1,0 +1,41 @@
+{% extends "pages/layout.html" %}
+{% load currency_filters %}
+{% block content %}
+<main class="container-fluid" style="max-width:1200px;padding:24px">
+  <h1>Real Estate</h1>
+  <p>Imóveis, oportunidades e próximos follow-ups da sua equipe.</p>
+  {% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}{% endif %}
+  <section class="panel panel-default"><div class="panel-heading"><strong>Cadastrar imóvel</strong></div><div class="panel-body">
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" type="submit">Salvar imóvel</button></form>
+  </div></section>
+  <section class="panel panel-default"><div class="panel-heading"><strong>Criar oportunidade a partir de um lead</strong></div><div class="panel-body">
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="deal">{{ deal_form.as_p }}<button class="btn btn-primary" type="submit">Criar oportunidade</button></form>
+  </div></section>
+  <section><h2>Imóveis</h2><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Endereço</th><th>Equipe</th><th>Status</th><th>Preço (USD)</th></tr></thead><tbody>
+  {% for item in properties %}<tr><td>{{ item.street_address }}, {{ item.city }}, {{ item.state }} {{ item.zip_code }}</td><td>{{ item.company.name }}</td><td>{{ item.get_status_display }}</td><td>{{ item.price_usd|usd_currency }}</td></tr>{% empty %}<tr><td colspan="4">Nenhum imóvel cadastrado.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section><h2>Oportunidades</h2><div class="table-responsive"><table class="table table-striped"><thead><tr><th>Lead</th><th>Tipo</th><th>Etapa</th><th>Responsável</th><th>Próxima ação</th></tr></thead><tbody>
+  {% for deal in deals %}<tr><td>{{ deal.lead.name }}</td><td>{{ deal.get_kind_display }}</td><td>{{ deal.get_stage_display }}</td><td>{{ deal.assigned_to|default:"—" }}</td><td><form method="post" action="{% url 'realestate_advance_deal' deal.id %}" class="form-inline">{% csrf_token %}<select name="stage" class="form-control" required><option value="">Atualizar etapa…</option>{% for value,label in stages %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select><input name="note" class="form-control" placeholder="Nota (opcional)"><button class="btn btn-default" type="submit">Registrar etapa</button></form>
+  <details style="margin-top:8px"><summary>Oferta, earnest money, escrow e mortgage</summary><form method="post" action="{% url 'realestate_update_deal_terms' deal.id %}" style="margin-top:8px">{% csrf_token %}
+    <div class="row">
+      <div class="col-md-3"><label>Offer amount (USD)</label><input class="form-control" type="number" min="0" step="0.01" name="offer_amount_usd" value="{{ deal.offer_amount_usd|default_if_none:'' }}"></div>
+      <div class="col-md-3"><label>Earnest money (USD)</label><input class="form-control" type="number" min="0" step="0.01" name="earnest_money_usd" value="{{ deal.earnest_money_usd|default_if_none:'' }}"></div>
+      <div class="col-md-3"><label>Deposit due</label><input class="form-control" type="date" name="earnest_money_due" value="{{ deal.earnest_money_due|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Deposit received</label><input class="form-control" type="date" name="earnest_money_deposited_on" value="{{ deal.earnest_money_deposited_on|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Financing type</label><select class="form-control" name="financing_type"><option value="">Select</option>{% for value,label in financing_types %}<option value="{{ value }}" {% if deal.financing_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-md-3"><label>Loan amount (USD)</label><input class="form-control" type="number" min="0" step="0.01" name="loan_amount_usd" value="{{ deal.loan_amount_usd|default_if_none:'' }}"></div>
+      <div class="col-md-3"><label>Lender</label><input class="form-control" name="lender_name" maxlength="180" value="{{ deal.lender_name }}"></div>
+      <div class="col-md-3"><label>Escrow company</label><input class="form-control" name="escrow_company" maxlength="180" value="{{ deal.escrow_company }}"></div>
+      <div class="col-md-3"><label>Escrow opened</label><input class="form-control" type="date" name="escrow_opened_on" value="{{ deal.escrow_opened_on|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Inspection due</label><input class="form-control" type="date" name="inspection_due" value="{{ deal.inspection_due|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Appraisal due</label><input class="form-control" type="date" name="appraisal_due" value="{{ deal.appraisal_due|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Financing approval due</label><input class="form-control" type="date" name="financing_approval_due" value="{{ deal.financing_approval_due|date:'Y-m-d' }}"></div>
+      <div class="col-md-3"><label>Closing date</label><input class="form-control" type="date" name="closing_date" value="{{ deal.closing_date|date:'Y-m-d' }}"></div>
+    </div><button class="btn btn-primary" type="submit" style="margin-top:8px">Save transaction details</button>
+  </form></details>
+  <form method="post" action="{% url 'realestate_add_followup' deal.id %}" class="form-inline" style="margin-top:6px">{% csrf_token %}<input name="title" class="form-control" placeholder="Tarefa de follow-up" required><input type="datetime-local" name="due_at" class="form-control" required><button class="btn btn-default" type="submit">Agendar</button></form></td></tr>{% empty %}<tr><td colspan="5">Nenhuma oportunidade criada. A criação é feita a partir dos leads na próxima fase.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section><h2>Follow-ups abertos</h2><ul class="list-group">{% for task in tasks %}<li class="list-group-item"><strong>{{ task.title }}</strong> — {{ task.deal.lead.name }} — {{ task.due_at }}
+    <form method="post" action="{% url 'realestate_finish_task' task.id %}" style="display:inline">{% csrf_token %}<button class="btn btn-success btn-xs">Concluir</button></form></li>{% empty %}<li class="list-group-item">Nenhum follow-up aberto.</li>{% endfor %}</ul></section>
+</main>
+{% endblock %}

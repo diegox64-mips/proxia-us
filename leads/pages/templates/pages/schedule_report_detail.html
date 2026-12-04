@@ -1,0 +1,159 @@
+{% extends 'pages/layout.html' %}
+{% load static l10n %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static 'pages/css/schedule-report-detail.css' %}?v=2">
+<script defer src="{% static 'pages/js/schedule-report-detail.js' %}?v=2"></script>
+{% endblock %}
+
+{% block content %}
+<main class="schedule-detail">
+    <div class="schedule-detail__topbar">
+        <a class="schedule-detail__back" href="{{ back_url }}">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Voltar aos agendamentos</span>
+        </a>
+    </div>
+
+    <header class="schedule-detail__header">
+        <div class="schedule-detail__identity">
+            <p class="schedule-detail__eyebrow">AGENDA DA CENTRAL · DETALHAMENTO</p>
+            <h1 class="schedule-detail__title">{{ company.name }}</h1>
+            <div class="schedule-detail__meta">
+                <span class="schedule-detail__chip">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="3.2" width="12" height="10.8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.2 2v2.4M10.8 2v2.4M2 6.8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <span>{{ range_from|date:'d/m/Y' }} a {{ range_to|date:'d/m/Y' }}</span>
+                </span>
+                {% if channel_label %}
+                <span class="schedule-detail__chip schedule-detail__chip--accent">{{ channel_label }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <nav class="schedule-detail__kpis" aria-label="Resumo dos indicadores">
+            {% for panel in panels %}
+            <a class="schedule-detail__kpi{% if metric == panel.key %} schedule-detail__kpi--active{% endif %}"
+               href="#{{ panel.key }}">
+                <span class="schedule-detail__kpi-value">{{ panel.total }}</span>
+                <span class="schedule-detail__kpi-label">{{ panel.label }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+    </header>
+
+    <section class="schedule-detail__panel schedule-detail__panel--charts" aria-labelledby="schedule-detail-chart-title">
+        <div class="schedule-detail__panel-head">
+            <div>
+                <h2 class="schedule-detail__panel-title" id="schedule-detail-chart-title">Agendamentos por responsável</h2>
+                <p class="schedule-detail__panel-sub">Distribuição de visitas totais e efetivas pelo responsável atual do lead</p>
+            </div>
+        </div>
+        <div class="schedule-detail__charts">
+            {% for chart in charts %}
+            <div class="schedule-detail__chart-card" data-chart>
+                <div class="schedule-detail__donut-wrap">
+                    <div class="schedule-detail__pie" data-pie aria-hidden="true">
+                        <div class="schedule-detail__pie-hole">
+                            <span class="schedule-detail__pie-total" data-pie-total>0</span>
+                            <span class="schedule-detail__pie-unit">{% if forloop.first %}visitas{% else %}efetivos{% endif %}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="schedule-detail__chart-body">
+                    <h3 class="schedule-detail__chart-title" id="chart-{{ forloop.counter }}">
+                        {% if forloop.first %}Agendamentos totais{% else %}Agendamentos efetivos{% endif %}
+                    </h3>
+                    <ul class="schedule-detail__legend" tabindex="0" aria-labelledby="chart-{{ forloop.counter }}">
+                        {% for item in chart %}
+                        <li data-total="{{ item.total|unlocalize }}" data-key="{{ item.key|unlocalize }}">
+                            <span class="schedule-detail__legend-name">{{ item.label }}</span>
+                            <span class="schedule-detail__legend-metrics">
+                                <strong class="schedule-detail__legend-count">{{ item.total }}</strong>
+                                <span class="schedule-detail__legend-pct" data-pct></span>
+                            </span>
+                        </li>
+                        {% empty %}
+                        <li class="schedule-detail__legend-empty">Nenhum agendamento no período</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% for panel in panels %}
+    <section id="{{ panel.key }}"
+             class="schedule-detail__panel{% if metric == panel.key %} schedule-detail__panel--active{% endif %}"
+             aria-labelledby="{{ panel.key }}-title">
+        <div class="schedule-detail__panel-head">
+            <div class="schedule-detail__panel-heading">
+                <h2 class="schedule-detail__panel-title" id="{{ panel.key }}-title">{{ panel.label }}</h2>
+                <span class="schedule-detail__count">{{ panel.total }}</span>
+                {% if metric == panel.key %}
+                <span class="schedule-detail__selected-tag">Indicador selecionado</span>
+                {% endif %}
+            </div>
+            {% if panel.page.has_other_pages %}
+            <span class="schedule-detail__page-meta">Página {{ panel.page.number }} de {{ panel.page.paginator.num_pages }}</span>
+            {% endif %}
+        </div>
+        <div class="schedule-detail__scroll" tabindex="0" role="region" aria-labelledby="{{ panel.key }}-title">
+            <table class="schedule-detail__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Lead</th>
+                        <th scope="col">Chegada</th>
+                        <th scope="col">Campanha / origem</th>
+                        <th scope="col">Responsável atual</th>
+                        <th scope="col">Última atualização</th>
+                        <th scope="col">Agendado para</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in panel.page %}
+                    <tr>
+                        <td class="schedule-detail__cell-lead">{{ row.lead.name|default:'Sem nome' }}</td>
+                        <td class="schedule-detail__cell-date">{{ row.lead.created_date|date:'d/m/Y H:i' }}</td>
+                        <td class="schedule-detail__cell-campaign">
+                            <span class="schedule-detail__campaign-pill">{% firstof row.lead.campaign row.lead.get_acquisition_channel_display 'Sem campanha' %}</span>
+                        </td>
+                        <td class="schedule-detail__cell-responsible">
+                            {% if row.lead.responsible.central_id == user.central_id %}
+                                {% firstof row.lead.responsible.get_full_name 'Responsável sem nome' %}
+                            {% else %}
+                                <span class="schedule-detail__muted">Sem responsável</span>
+                            {% endif %}
+                        </td>
+                        <td class="schedule-detail__cell-date">{{ row.lead.modified_date|date:'d/m/Y H:i' }}</td>
+                        <td class="schedule-detail__cell-visit">{{ row.publish_at|date:'d/m/Y H:i' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td class="schedule-detail__empty" colspan="6">Nenhum registro encontrado para estes filtros.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if panel.page.has_other_pages %}
+        <nav class="schedule-detail__pages" aria-label="Páginas: {{ panel.label }}">
+            <span class="schedule-detail__pages-info">Página {{ panel.page.number }} de {{ panel.page.paginator.num_pages }}</span>
+            <div class="schedule-detail__pages-actions">
+                {% if panel.page.has_previous %}
+                <a class="schedule-detail__page-btn" href="{{ panel.url }}&amp;page={{ panel.page.previous_page_number|unlocalize }}#{{ panel.key }}">← Anterior</a>
+                {% endif %}
+                {% if panel.page.has_next %}
+                <a class="schedule-detail__page-btn" href="{{ panel.url }}&amp;page={{ panel.page.next_page_number|unlocalize }}#{{ panel.key }}">Próxima →</a>
+                {% endif %}
+            </div>
+        </nav>
+        {% endif %}
+    </section>
+    {% endfor %}
+</main>
+{% endblock %}

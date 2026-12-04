@@ -1,0 +1,117 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Facebook Marketing</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Crie ou selecione o Gerenciador de Anúncios para iniciar o gerenciamento das campanhas</p>
+                    {% if errors|length > 0 %}
+                        {% for e in errors %}
+                            <p class="text-center" style="color: red; font-size: 1.6rem;">{{e.error.error_user_title}}: {{e.error.error_user_msg}}</p>
+                        {% endfor%}
+                    {% endif %}
+                    {% if 'error' in bm_list and bm_list.error.type == "OAuthException" %}
+                    <p class="text-center" style="color: red; font-size: 1.6rem;">Você não possui as permissões necessárias no facebook, clique no botão para refazer a integração.</p>
+                    <button class="btn center-block btn-facebook">
+                        <a href="/settings/entrance">
+                            Revisar Integração
+                        </a>
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="col-md-12" style="padding: 2em">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Selecione o Gerenciador de Anúncios para iniciar a campanha</h5>
+                                        <p>Gerenciador de Anúncios é uma ferramenta para gerenciar páginas e as contas de anúncios.</p>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <i style="margin-left: 1em; margin-top: 1.7em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    <div id="bm-list"></div>
+                                    <button data-toggle="modal" data-target="#newBusinessManagermodal" class="btn btn-default center-block btn-save">Cadastrar Gerenciador de Negócios</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newBusinessManagermodal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 class="text-center">Criar um Gerenciador de Negócios:</h4>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" name="bm_name" placeholder="Nome" required>
+                    <select name="page_id" class="form-control" required>
+                        <option value="">Selecione a Página</option>
+                        {% for p in pages %}
+                        <option value="{{p.id}}">{{p.name}}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-default center-block btn-save">Cadastrar</button>
+                    <button type="button" data-dismiss="modal" class="btn btn-default center-block btn-ghost">Cancelar</button>
+                    <hr />
+                    <p class="text-center">
+                        <a target="_blank" style="color:#333;" href="https://www.facebook.com/pages/creation/">Não tem uma página? Clique aqui!</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>
+    $.ajax({
+        url: '/bff-internal/marketing/ads/business/', 
+        type: 'GET',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'},
+        dataType: "json",
+        complete: function(data){
+            data = data.responseJSON;
+            if (data && !data.error) {
+                data.forEach(function (bm, index) {
+                    $("#bm-list").append(
+                        `<div class="row users-list">
+                            <div class="col-md-4">
+                                <p>${bm.name}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p>${bm.id}</p>
+                            </div>
+                            <div class="col-md-4 text-right">
+                                <ul class="list-inline">
+                                    <li><a href="/marketing/ads/${bm.id}/"><button class="btn btn-settings-default">Visualizar</button></a></li>
+                                </ul>
+                            </div>
+                        </div>`
+                    );
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

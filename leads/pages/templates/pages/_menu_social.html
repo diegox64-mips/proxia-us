@@ -1,0 +1,9 @@
+<ul class="nav nav-tabs nav-justified">
+    {% if user_role == 'operadores' and user.company.can_use_facebook %}
+    <li{% if sub_menu == 0 %} class="active"{% endif %}><a href="/settings/entrance">Facebook</a></li>
+    {% endif%}
+    {% if user_role != "operadores" %}
+    <li{% if sub_menu == 0 %} class="active"{% endif %}><a href="/settings/entrance">Facebook</a></li>
+    {% endif %}
+    <li{% if sub_menu == 5 %} class="active"{% endif %}><a href="/settings/import/">Importar/Cadastrar</a></li>
+</ul>

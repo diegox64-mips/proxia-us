@@ -1,0 +1,431 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block head_script %}
+<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/fullcalendar/3.8.0/fullcalendar.min.css' />
+<link rel="stylesheet" href="{% static "pages/css/bootstrap-datetimepicker.min.css" %}">
+<link rel="stylesheet" href="{% static 'pages/css/schedule-ticket.css' %}?v=10">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+	<section class="schedule-toolbar" aria-labelledby="schedule-filter-title">
+		<header class="schedule-toolbar__header">
+			<h2 id="schedule-filter-title" class="schedule-toolbar__title">FILTRAGEM DE AGENDAMENTOS</h2>
+		</header>
+		<form class="schedule-toolbar__form" action="" method="get">
+			<div class="schedule-toolbar__dates">
+				<div class="schedule-toolbar__date">
+					<label for="schedule-from">DE</label>
+					<div class="input-group datetimepicker dp-from">
+						<input id="schedule-from" name="from" type="text" required
+							value="{{range_from|date:'d/m/Y'}}" placeholder="dd/mm/aaaa"
+							class="form-control">
+						<span class="input-group-addon schedule-toolbar__calendar" title="Abrir calendário">
+							<i class="glyphicon glyphicon-calendar" aria-hidden="true"></i>
+						</span>
+					</div>
+				</div>
+				<div class="schedule-toolbar__date">
+					<label for="schedule-to">ATÉ</label>
+					<div class="input-group datetimepicker dp-to">
+						<input id="schedule-to" name="to" type="text" required
+							value="{{range_to|date:'d/m/Y'}}" placeholder="dd/mm/aaaa"
+							class="form-control">
+						<span class="input-group-addon schedule-toolbar__calendar" title="Abrir calendário">
+							<i class="glyphicon glyphicon-calendar" aria-hidden="true"></i>
+						</span>
+					</div>
+				</div>
+			</div>
+			{% if user_role != "operadores" %}
+			<div class="schedule-toolbar__operators">
+				<label for="schedule-operators">{% if user_role == "centrais" %}EMPRESA{% else %}OPERADORES{% endif %}</label>
+				<select id="schedule-operators" class="form-control" name="q" multiple
+					aria-describedby="schedule-operators-help">
+					{% for c in filter %}
+					<option value="{{c.pk}}"{% if c.pk in selected_filter_ids %} selected{% endif %}>
+						{% if user_role == "centrais" %}{{c.name}}{% else %}{{c.first_name|default:c.username}}{% endif %}
+					</option>
+					{% endfor %}
+				</select>
+				<p id="schedule-operators-help" class="schedule-toolbar__help">Segure Ctrl ou Cmd para selecionar mais de um.</p>
+			</div>
+			{% endif %}
+			<div class="schedule-toolbar__actions{% if user_role == 'recepcionistas' %} schedule-toolbar__actions--receptionist{% endif %}">
+				<button type="submit" class="schedule-toolbar__button schedule-toolbar__button--filter">FILTRAR</button>
+				{% if can_export_schedule %}
+				<button type="button" class="schedule-toolbar__button" data-toggle="modal" data-target="#export_modal">EXPORTAR</button>
+				{% endif %}
+				{% if user_role == "recepcionistas" %}
+				<a class="schedule-toolbar__button schedule-toolbar__button--create" href="{% url 'import_leads' %}">CADASTRAR NOVO LEAD</a>
+				{% endif %}
+			</div>
+		</form>
+	</section>
+	{% if user_role == "recepcionistas" %}
+	<section class="today-agenda" aria-labelledby="today-agenda-title">
+		<header class="today-agenda__header">
+			<h2 id="today-agenda-title" class="today-agenda__title">
+				Agendamentos de hoje
+				<span class="today-agenda__count">{{ today_schedules|length }}</span>
+			</h2>
+			<span class="today-agenda__subtitle">Hoje · {% now "d/m/Y" %} — toque em um card para ver o lead ou confirmar a visita</span>
+		</header>
+		{% if today_schedules %}
+			<div class="today-agenda__grid">
+				{% for entry in today_schedules %}
+				<article class="today-card today-card--{{ entry.ticket.outcome|default:'pending' }}">
+					<div class="today-card__top">
+						<span class="today-card__time">{{ entry.schedule.publish_at|date:"H:i" }}</span>
+						<span class="today-card__status today-card__status--{{ entry.ticket.outcome|default:'pending' }}">
+							{% if entry.ticket.outcome == 'completed' %}Compareceu
+							{% elif entry.ticket.outcome == 'no_show' %}Não compareceu
+							{% else %}Pendente{% endif %}
+						</span>
+					</div>
+					<h3 class="today-card__name">{{ entry.ticket.lead_name|default:"Nome não informado" }}</h3>
+					<dl class="today-card__meta">
+						<div><dt>Corretor:</dt><dd>{{ entry.ticket.responsible_name|default:"Carteira do gestor" }}</dd></div>
+						<div><dt>Empreendimento:</dt><dd>{{ entry.ticket.enterprise_name|default:"Não informado" }}</dd></div>
+						<div><dt>Telefone:</dt><dd>{{ entry.ticket.phone|default:"Não informado" }}</dd></div>
+						<div><dt>E-mail:</dt><dd>{{ entry.ticket.email|default:"Não informado" }}</dd></div>
+					</dl>
+					<div class="today-card__actions">
+						<a class="today-card__btn today-card__btn--lead" href="/chat/{{ entry.schedule.lead_id }}/">
+							VER DETALHES DO LEAD
+						</a>
+						<a class="today-card__btn" href="/schedules/{{ entry.schedule.pk }}/">
+							TICKET / REAGENDAR
+						</a>
+					</div>
+					{% if entry.can_mark_outcome %}
+					<form class="today-card__outcome-form" action="/schedules/{{ entry.schedule.pk }}/" method="post">
+						{% csrf_token %}
+						<input type="hidden" name="action" value="outcome">
+						<input type="hidden" name="next" value="/schedules/">
+						<input type="hidden" name="booking_revision" value="{{ entry.booking_revision }}">
+						<span class="today-card__outcome-label">A visita ocorreu?</span>
+						<button type="submit" name="finished" value="sim" class="today-card__btn today-card__btn--yes">SIM</button>
+						<button type="submit" name="finished" value="nao" class="today-card__btn today-card__btn--no">NÃO</button>
+					</form>
+					{% endif %}
+				</article>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="today-agenda__empty">
+				<svg class="today-agenda__empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="12" cy="12" r="9"/>
+					<path d="M12 7v5l3 2"/>
+				</svg>
+				<p class="today-agenda__empty-title">Nenhum agendamento para hoje</p>
+				<span class="today-agenda__empty-text">Quando um lead for agendado para o dia, ele aparece aqui com os botões de ação.</span>
+			</div>
+		{% endif %}
+	</section>
+	{% endif %}
+	<div class="col-md-12 col-sm-12 col-xs-12">
+		<div class="col-md-12">
+			<div class="schedule-overview">
+				<div class="schedule-overview__kpis">
+					<section class="schedule-kpis" aria-label="Indicadores de agendamentos do mês"
+						data-month-key="{{ month_summary.month_key }}"
+						data-summary-url="{{ month_summary_url }}">
+						<article class="schedule-kpi schedule-kpi--total">
+							<div class="schedule-kpi__accent" aria-hidden="true"></div>
+							<div class="schedule-kpi__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="3" y="4" width="18" height="18" rx="4"/>
+									<line x1="16" y1="2" x2="16" y2="6"/>
+									<line x1="8" y1="2" x2="8" y2="6"/>
+									<line x1="3" y1="10" x2="21" y2="10"/>
+									<circle cx="8.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>
+									<circle cx="12" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>
+									<circle cx="15.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>
+									<circle cx="8.5" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+									<circle cx="12" cy="18" r="1.1" fill="currentColor" stroke="none"/>
+								</svg>
+							</div>
+							<div class="schedule-kpi__body">
+								<div class="schedule-kpi__top">
+									<span class="schedule-kpi__label">Agendamentos do mês</span>
+									<span class="schedule-kpi__month-chip js-schedule-kpi-month" id="schedule-kpi-month">{{ month_summary.month_label }}</span>
+								</div>
+								<div class="schedule-kpi__metric-row">
+									<strong class="schedule-kpi__value" id="schedule-kpi-total">{{ month_summary.total }}</strong>
+									<span class="schedule-kpi__caption">total agendado no mês filtrado</span>
+								</div>
+							</div>
+						</article>
+
+						<article class="schedule-kpi schedule-kpi--effective">
+							<div class="schedule-kpi__accent" aria-hidden="true"></div>
+							<div class="schedule-kpi__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="9"/>
+									<path d="M8.5 12.5l2.3 2.3 4.8-5.1"/>
+								</svg>
+							</div>
+							<div class="schedule-kpi__body">
+								<div class="schedule-kpi__top">
+									<span class="schedule-kpi__label">Agendamentos efetivos</span>
+									<span class="schedule-kpi__month-chip schedule-kpi__month-chip--effective js-schedule-kpi-month" id="schedule-kpi-effective-month">{{ month_summary.month_label }}</span>
+								</div>
+								<div class="schedule-kpi__metric-row">
+									<strong class="schedule-kpi__value" id="schedule-kpi-effective">{{ month_summary.effective }}</strong>
+									<span class="schedule-kpi__caption">visitas confirmadas (SIM) no mês</span>
+								</div>
+							</div>
+							<div class="schedule-kpi__ring-wrap" title="Taxa de efetivação no mês">
+								<svg class="schedule-kpi__ring" viewBox="0 0 56 56" aria-hidden="true">
+									<circle class="schedule-kpi__ring-track" cx="28" cy="28" r="22"/>
+									<circle class="schedule-kpi__ring-fill" id="schedule-kpi-ring" cx="28" cy="28" r="22"
+										stroke-dasharray="138.23"
+										stroke-dashoffset="{{ month_summary.ring_offset }}"/>
+								</svg>
+								<span class="schedule-kpi__ring-text" id="schedule-kpi-rate">{{ month_summary.rate }}%</span>
+							</div>
+						</article>
+					</section>
+				</div>
+				<div class="schedule-overview__legend">
+					<ul class="schedule-legend" style="list-style: none; font-size: 2rem;">
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #FF6D01; border-radius: 30px; margin-right: 0.3em;"></div> - Retorno de Ligação</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #2CBD67; border-radius: 30px; margin-right: 0.3em;"></div> - Visita Realizada -&gt; Agendamento Efetivo</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #EC4899; border-radius: 30px; margin-right: 0.3em;"></div> - Visita de Retorno Realizada</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #FAD02C; border-radius: 30px; margin-right: 0.3em;"></div> - Marcado para Assinatura</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: rgb(16, 129, 160); border-radius: 30px; margin-right: 0.3em;"></div> - Agendamento Pendente</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #9333EA; border-radius: 30px; margin-right: 0.3em;"></div> - Agendado pela IA</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #06006c; border-radius: 30px; margin-right: 0.3em;"></div> - Datas Importantes</li>
+						<li style="display: flex; align-items:center"><div style="width: 15px; height: 15px; background-color: #9ca3af; border-radius: 30px; margin-right: 0.3em;"></div> - Não compareceu / Histórico</li>
+					</ul>
+				</div>
+			</div>
+			<div class="schedule-calendar" id="schedule-calendar">
+				<div id='calendar'></div>
+				<div class="schedule-calendar__loader" role="status" aria-live="polite">
+					<span class="schedule-calendar__spinner" aria-hidden="true"></span>
+					<span>Carregando agendamentos…</span>
+				</div>
+			</div>
+		</div>
+    </div>
+</div>
+
+<div class="container-fluid"> </div>
+
+{% if can_export_schedule %}
+<div class="modal modal-alert fade settings-modal" id="export_modal" tabindex="-1" role="dialog">
+	<div class="modal-dialog modal-md" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+				<h4 class="modal-title text-center">Exportar Agendamentos</h4>
+			</div>
+			<div class="modal-body">
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+					<p class="text-center">Enviaremos um e-mail com o link assim que estiver concluído.</p>
+				</div>
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+					<label>E-mail:</label>
+					<input type="email" class="form-control" id="email">
+				</div>
+				<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="margin-top: 2em">
+					<div class="form-group">
+						<button class="btn btn-save btn-gestor center-block" id="exportButton" onclick="exportAction();">Exportar</button>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer">
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+<script src="{% static "pages/js/fullcalendar.min.js" %}"></script>
+
+<script>
+{% if can_export_schedule %}
+function exportAction(){
+	const email = $("#email").val();
+	if (!email) {
+		alert('Preencha o e-mail');
+		return false;
+	}
+
+	$.ajax({
+		url: '/settings/export/?from={{range_from.day}}/{{range_from.month}}/{{range_from.year}}&to={{range_to.day}}/{{range_to.month}}/{{range_to.year}}&email=' + email + '&schedule=true&q={{request.GET.q}}',
+		type: 'GET',
+		dataType: "json",
+		success: function(data) {
+			alert('Aguarde que será enviado para seu e-mail');
+			$('#export_modal').modal('toggle');
+		}
+	});
+}
+{% endif %}
+</script>
+<script>
+$(function () {
+	$('.datetimepicker').datetimepicker({ 
+        locale: 'pt-Br',
+        format: 'L'
+    });
+	$('.dp-from').on("dp.change", function (e) {
+		$('.dp-to').data("DateTimePicker").minDate(e.date);
+	});
+	$('.dp-to').on("dp.change", function (e) {
+		$('.dp-from').data("DateTimePicker").maxDate(e.date);
+	});
+});
+</script>
+
+<script type="application/javascript">
+$(function () {
+	const MONTH_NAMES_PT = [
+		'', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+		'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+	];
+	const RING_CIRCUMFERENCE = 138.23;
+	const $kpis = $('.schedule-kpis');
+	const summaryUrl = $kpis.attr('data-summary-url') || '';
+	let isCalendarLoading = false;
+	let hasLoadedEvents = false;
+	let summaryRequestSeq = 0;
+
+	function renderKpiSummary(total, effective, monthLabel, monthKey) {
+		const rate = total > 0 ? Math.round((effective / total) * 100) : 0;
+		const offset = (RING_CIRCUMFERENCE * (1 - rate / 100)).toFixed(2);
+		$('#schedule-kpi-total').text(total);
+		$('#schedule-kpi-effective').text(effective);
+		$('#schedule-kpi-rate').text(rate + '%');
+		$('.js-schedule-kpi-month').text(monthLabel);
+		$('#schedule-kpi-ring').attr('stroke-dashoffset', offset);
+		$kpis.attr('data-month-key', monthKey);
+	}
+
+	function syncCalendarEnhancements(view) {
+		if (!view) return;
+		const $calendar = $('#calendar');
+		const events = $calendar.fullCalendar('clientEvents');
+		const dayCounts = Object.create(null);
+
+		const refMoment = view.intervalStart.clone();
+		const year = refMoment.year();
+		const month = refMoment.month() + 1;
+		const monthKey = year + '-' + (month < 10 ? '0' + month : '' + month);
+		const monthLabel = MONTH_NAMES_PT[month] + ' de ' + year;
+
+		let monthTotal = 0;
+		let monthEffective = 0;
+
+		events.forEach(function (ev) {
+			if (!ev.isSchedule) return;
+			const key = ev.dateKey || (ev.start ? moment(ev.start).format('YYYY-MM-DD') : '');
+			if (!key) return;
+			dayCounts[key] = (dayCounts[key] || 0) + 1;
+			if (key.slice(0, 7) === monthKey) {
+				monthTotal += 1;
+				if (ev.isEffective) {
+					monthEffective += 1;
+				}
+			}
+		});
+
+		$calendar.find('.schedule-day-count').remove();
+		if (view.type === 'month') {
+			$calendar.find('td.fc-day-top[data-date]').each(function () {
+				const $cell = $(this);
+				const dateKey = $cell.attr('data-date');
+				const count = dayCounts[dateKey] || 0;
+				if (count > 0) {
+					const label = count === 1
+						? '1 agendamento neste dia'
+						: count + ' agendamentos neste dia';
+					const $badge = $('<span class="schedule-day-count"></span>')
+						.text(count)
+						.attr('title', label)
+						.attr('aria-label', label);
+					if (count >= 5) {
+						$badge.addClass('schedule-day-count--high');
+					}
+					$cell.prepend($badge);
+				}
+			});
+			renderKpiSummary(monthTotal, monthEffective, monthLabel, monthKey);
+		} else if (summaryUrl && $kpis.attr('data-month-key') !== monthKey) {
+			const seq = ++summaryRequestSeq;
+			$.getJSON(summaryUrl + '&month=' + encodeURIComponent(monthKey), function (data) {
+				if (seq !== summaryRequestSeq) return;
+				renderKpiSummary(data.total, data.effective, data.month_label, data.month_key);
+			});
+		}
+	}
+
+	const date = () => {
+		let getDate = `{{request.GET.from|escapejs}}`;
+		if (!!getDate) {
+			return new Date(moment(getDate, 'DD/MM/YYYY').toDate());
+		}
+		return new Date();
+	};
+	$('.fc-mon').addClass('calendarBg');
+	$('#calendar').fullCalendar({
+		locale: 'pt-br',
+		timezone: 'UTC-3',
+		defaultView: 'month',
+		defaultDate: date(),
+		allDaySlot: false,
+		buttonIcons:{
+			prev: 'left-single-arrow',
+			next: 'right-single-arrow',
+		},
+		header: {
+			left: 'title',
+			center: '',
+			right: 'agendaDay,month prev,next'
+		},
+		buttonText: {
+			month: 'Mês',
+			agendaDay: 'Dia'
+		},
+		schedulerLicenseKey: 'CC-Attribution-NonCommercial-NoDerivatives',
+		color: 'rgb(16, 129, 160)',
+		events: '{{calendar_url|escapejs}}',
+		loading: function(isLoading) {
+			isCalendarLoading = isLoading;
+			if (!isLoading) {
+				hasLoadedEvents = true;
+			}
+			$('#schedule-calendar').toggleClass('is-loading', isLoading);
+			if (!isLoading) {
+				syncCalendarEnhancements($('#calendar').fullCalendar('getView'));
+			}
+		},
+		eventRender: function(event, element) {
+			element.addClass('schedule-pill');
+			element.attr('title', event.fullTitle || event.title);
+		},
+		eventAfterAllRender: function(view) {
+			if (hasLoadedEvents && !isCalendarLoading) {
+				syncCalendarEnhancements(view);
+			}
+		},
+		eventClick:  function(event, jsEvent, view) {
+			ga('send', 'event', 'schedules', 'schedules_click__detalhes', 'detalhes do agendamento');
+			if (event.url && event.url.indexOf('/schedules/') === 0) {
+				jsEvent.preventDefault();
+				window.location.href = event.url;
+			}
+		},
+
+	});
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,510 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+    <head>
+        <title>Plataforma | PROXIA</title>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'pages/css/bootstrap.min.css' %}">
+        <link rel="icon" type="image/svg+xml" href="{% static 'pages/images/favicon_brain.svg' %}">
+        <script async src="https://www.googletagmanager.com/gtag/js?id=UA-169646680-1"></script>
+        <script>
+            (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+            (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+            m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+            })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+            ga('create', 'UA-169646680-1', 'auto');
+            ga('send', 'pageview');
+        </script>
+
+        <style>
+            :root {
+                --login-purple: #7548D8;
+                --login-purple-soft: rgba(117, 72, 216, 0.12);
+                --login-purple-line: rgba(117, 72, 216, 0.22);
+                --login-canvas: #f8f6fc;
+                --login-ink: #30283d;
+            }
+            * {
+                font-family: 'Montserrat', sans-serif;
+            }
+            html, body {
+                background-color: var(--login-canvas);
+                margin: 0;
+                padding: 0;
+                min-height: 100vh;
+            }
+            .login {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 90vh;
+                width: 100%;
+                position: relative;
+                isolation: isolate;
+                overflow: hidden;
+                background:
+                    radial-gradient(ellipse at 50% 45%, #ffffff 0%, #fbfaff 45%, var(--login-canvas) 100%);
+            }
+            .login-geometry {
+                position: absolute;
+                inset: 0;
+                overflow: hidden;
+                z-index: 0;
+                pointer-events: none;
+            }
+            .login-geometry span {
+                position: absolute;
+                display: block;
+            }
+            .geometry-ring {
+                width: clamp(220px, 28vw, 420px);
+                aspect-ratio: 1;
+                left: -120px;
+                top: 6%;
+                border: 22px solid var(--login-purple-soft);
+                border-radius: 50%;
+                animation: geometry-drift 14s ease-in-out infinite alternate;
+            }
+            .geometry-diamond {
+                width: clamp(130px, 16vw, 230px);
+                aspect-ratio: 1;
+                right: 9%;
+                top: 10%;
+                border: 2px solid var(--login-purple-line);
+                border-radius: 30px;
+                transform: rotate(45deg);
+            }
+            .geometry-disc {
+                width: clamp(190px, 24vw, 340px);
+                aspect-ratio: 1;
+                right: -130px;
+                bottom: -145px;
+                background: var(--login-purple-soft);
+                clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+                animation: geometry-drift 18s ease-in-out infinite alternate-reverse;
+            }
+            .geometry-dots {
+                width: 210px;
+                height: 150px;
+                left: 8%;
+                bottom: 9%;
+                opacity: 0.55;
+                background-image: radial-gradient(var(--login-purple) 1.5px, transparent 1.5px);
+                background-size: 18px 18px;
+                mask-image: linear-gradient(135deg, #000 35%, transparent 90%);
+            }
+            @keyframes geometry-drift {
+                from { translate: 0 0; }
+                to { translate: 0 -12px; }
+            }
+            .container {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 36px 16px;
+                height: 100%;
+                position: relative;
+                z-index: 1;
+            }
+            .mauto{
+                margin: 0 auto;
+            }
+            .logo{
+                display: block;
+                margin-bottom: 1.5em;
+            }
+            .content_form {
+                width: 100%;
+                max-width: 460px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .max-widht {
+                width: 100%;
+            }
+
+            .btn-logar{
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.65em;
+                width: 76%;
+                max-width: 260px;
+                margin: 0 auto;
+                border: 3px solid var(--login-purple);
+                border-radius: 16px;
+                min-height: 56px;
+                font-size: 2rem;
+                font-weight: 700;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                background: linear-gradient(135deg, #835DE3 0%, var(--login-purple) 100%);
+                color: #FFFFFF;
+                box-shadow: 0 9px 20px rgba(117, 72, 216, 0.26);
+                transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            }
+            .btn-logar:hover {
+                filter: brightness(0.96);
+                color: #FFFFFF;
+                box-shadow: 0 12px 24px rgba(117, 72, 216, 0.34);
+                transform: translateY(-2px);
+            }
+            .btn-logar:active {
+                filter: brightness(0.92);
+                color: #FFFFFF;
+                box-shadow: 0 5px 12px rgba(117, 72, 216, 0.24);
+                transform: translateY(0) scale(0.98);
+            }
+            .btn-logar:focus-visible {
+                outline: 3px solid #FFFFFF;
+                outline-offset: 2px;
+                box-shadow: 0 0 0 6px rgba(117, 72, 216, 0.42);
+            }
+            .login-field + .login-field {
+                margin-top: 18px;
+            }
+            .login-field-label {
+                display: block;
+                margin: 0 0 7px 4px;
+                color: var(--login-ink);
+                font-size: 12px;
+                font-weight: 600;
+                letter-spacing: 0.04em;
+            }
+            .login .login-input-group {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                width: 100%;
+                min-height: 58px;
+                margin: 0;
+                padding: 0 14px;
+                border: 1px solid #e7e0f2;
+                border-radius: 14px;
+                background: #fbfaff;
+                transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+            }
+            .login .login-input-group:focus-within {
+                border-color: var(--login-purple);
+                background: #FFFFFF;
+                box-shadow: 0 0 0 4px rgba(117, 72, 216, 0.13);
+            }
+            .login .input-group-addon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 22px;
+                width: 22px;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: var(--login-purple);
+                font-size: 15px;
+            }
+            .login .login-input-group svg,
+            .login .login-password-toggle svg,
+            .login .btn-logar svg {
+                display: block;
+                flex: 0 0 auto;
+                width: 18px;
+                height: 18px;
+                fill: none;
+                stroke: currentColor;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+                stroke-width: 1.8;
+            }
+            .login .password-icon[hidden] {
+                display: none;
+            }
+            .login input.form-control {
+                display: block;
+                flex: 1 1 auto;
+                width: 100%;
+                min-width: 0;
+                height: 56px;
+                min-height: 0;
+                padding: 0;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                color: var(--login-ink);
+                box-shadow: none;
+                font-size: 15px;
+                outline: 0;
+            }
+            .login input.form-control::placeholder {
+                color: #958ba7;
+                opacity: 1;
+            }
+            .login .login-password-toggle {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 36px;
+                width: 36px;
+                height: 36px;
+                padding: 0;
+                border: 0;
+                border-radius: 10px;
+                background: transparent;
+                color: var(--login-purple);
+                cursor: pointer;
+                transition: background-color 0.18s ease;
+            }
+            .login .login-password-toggle:hover {
+                background: rgba(117, 72, 216, 0.1);
+            }
+            .login .login-password-toggle:focus-visible {
+                outline: 2px solid var(--login-purple);
+                outline-offset: 2px;
+            }
+            .login .form {
+                background-color: #FFFFFF;
+                border: 2px solid var(--login-purple);
+                padding: 2em 2em 1.25em;
+                border-radius: 28px;
+                width: 100%;
+                box-shadow: 0 20px 55px rgba(48, 32, 82, 0.08);
+            }
+            .form .title {
+                font-weight: 600;
+                font-size: 32px;
+                color: var(--login-purple);
+                padding-bottom: 0.5em;
+            }
+            .sub_title a{
+                color: var(--login-purple) !important;
+                font-weight: 600;
+            }
+            .sub_title {
+                margin-top: 14px;
+                margin-bottom: 18px;
+            }
+            .sub_title a:hover {
+                text-decoration: underline;
+                text-underline-offset: 3px;
+            }
+            .sub_title a:focus-visible {
+                outline: 2px solid var(--login-purple);
+                outline-offset: 3px;
+                border-radius: 2px;
+            }
+            .login .form > p {
+                color: var(--login-ink);
+            }
+            .login .form-group.text-center {
+                margin-top: 20px;
+                margin-bottom: 0;
+            }
+            .logo_mobile {
+                display: none;
+            }
+            .login .form > p.error {
+                color: #C62828;
+                font-size: 1.4rem;
+                font-weight: 400;
+            }
+            footer {
+                background-color: var(--login-canvas);
+                height: 10vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: row;
+            }
+            @media screen and (max-width: 978px) {
+                .login {
+                    min-height: 100vh;
+                }
+                .container {
+                    padding: 28px 18px;
+                }
+                .geometry-ring {
+                    left: -150px;
+                    top: 2%;
+                }
+                .geometry-diamond {
+                    right: -56px;
+                    top: 8%;
+                    width: 140px;
+                    border-radius: 20px;
+                }
+                .geometry-disc {
+                    right: -85px;
+                    bottom: -115px;
+                    width: 220px;
+                }
+                .geometry-dots {
+                    left: 4%;
+                    bottom: 4%;
+                    transform: scale(0.8);
+                    transform-origin: bottom left;
+                }
+                .logo {
+                    display: none;
+                }
+                .content_form {
+                    height: auto !important;
+                    margin-top: 0;
+                }
+                .title {
+                    font-size: 25px !important;
+                }
+                .title br{
+                    display: none;
+                }
+                .copy {
+                    display: none;
+                }
+                .social {
+                    display: none !important;
+                }
+                .logo_mobile {
+                    margin-top: 30px;
+                    width: 200px;
+                    margin-bottom: 20px;
+                    display: flex;
+                }
+                footer {
+                    display: none;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .geometry-ring,
+                .geometry-disc {
+                    animation: none;
+                }
+                .login .login-input-group,
+                .login .login-password-toggle {
+                    transition-duration: 0s;
+                }
+                .btn-logar {
+                    transition: none;
+                }
+            }
+        </style>
+    </head>
+
+
+    <body>
+        <section class="login">
+            <div class="login-geometry" aria-hidden="true">
+                <span class="geometry-ring"></span>
+                <span class="geometry-diamond"></span>
+                <span class="geometry-disc"></span>
+                <span class="geometry-dots"></span>
+            </div>
+            <div class="container">
+                <div class="mauto content_form">
+                    <div class="max-widht" style="margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                        <form method="POST" action="/auth/login/" style="width: 100%;">
+                            {% csrf_token %}
+                            <img class="img-responsive mauto logo" width="300px" src="{% static "pages/images/logo_login.png" %}" />
+
+                            <div class="form">
+                                <div class="form-group">
+                                    <p class="text-center title">Faça o login</p>
+                                </div>
+                                <div class="login-field">
+                                    <label class="login-field-label" for="username">E-mail</label>
+                                    <div class="input-group login-input-group">
+                                        <span class="input-group-addon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m4 7 8 6 8-6"></path></svg></span>
+                                        <input type="text" class="form-control" id="username" name="username" placeholder="nome@empresa.com" autocomplete="username" required>
+                                    </div>
+                                </div>
+
+                                <div class="login-field">
+                                    <label class="login-field-label" for="password">Senha</label>
+                                    <div class="input-group login-input-group">
+                                        <span class="input-group-addon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path><path d="M12 14v3"></path></svg></span>
+                                        <input type="password" class="form-control" name="password" placeholder="Digite sua senha" id="password" autocomplete="current-password" required>
+                                        <button type="button" onclick="togglePasswordVisibility();" id="togglePassword" class="login-password-toggle" aria-label="Mostrar senha" aria-pressed="false">
+                                            <svg id="showPasswordIcon" class="password-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+                                            <svg id="hidePasswordIcon" class="password-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M3 3l18 18"></path><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6 0 9.5 6 9.5 6a15 15 0 0 1-3.2 3.8"></path><path d="M6.2 6.2C3.9 7.7 2.5 12 2.5 12s3.5 6 9.5 6c1.1 0 2.1-.2 3-.5"></path></svg>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group text-center">
+                                    <button type="submit" class="btn btn-logar" onclick="ga('send', 'event', 'login', 'login_click__submit', 'entrar');"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path><path d="m10 17 5-5-5-5m5 5H3"></path></svg> ENTRAR</button>
+                                </div>
+                                <p class="text-center sub_title">
+                                    <a onclick="ga('send', 'event', 'login', 'login_click__recover', 'esqueci_minha_senha');" href="/login/recover/">Esqueci minha senha</a>
+                                </p>
+                                {% if messages %}
+                                    {% for message in messages %}
+                                        <p class="text-center error">Usuário/Senha inválidos. Verifique novamente.</p>
+                                    {% endfor %}
+                                {% endif %}
+                                <p class="text-center">Não sou cadastrado.<br /> <strong>Quero ser parceiro PROXIA.</strong></p>
+                            </div>
+
+                            <img class="img-responsive mauto logo_mobile" width="300px" src="{% static "pages/images/logo_login.png" %}" />
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <footer>
+            <div class="container" >
+                <div class="col-lg-12 col-md-12 col-sm-12" style="display: flex;align-items: center; justify-content: center;">
+                    <div class="col-md-4 copy">
+                        <h6>Copyright © <span id="year" style="background: none; color: #333333;"></span> | PROXIA | Todos os direitos reservados</h6>
+                    </div>
+                    <div class="col-md-4">
+                        <img class="img-responsive mauto logo" width="200px" src="{% static "pages/images/logo_login.png" %}" style="margin-bottom: 0px;"/>
+                    </div>
+                    <div class="col-md-4" style="flex-direction: row; display: flex;">
+                        <a href="https://proxia.local/" target="_blank">
+                            <img class="img-responsive" width="130px" src="{% static "pages/images/play_store.png" %}" />
+                        </a>
+                        <a href="https://proxia.local/" target="_blank">
+                            <img class="img-responsive" width="130px" src="{% static "pages/images/app_store.png" %}" />
+                        </a>
+                        <a  href="https://proxia.local/" target="_blank">
+                            <img class="img-responsive" width="40px" src="{% static "pages/images/icons/insta_icon.png" %}"  style="margin-left: 15px;"/>
+                        </a>
+                        <a href="https://proxia.local/" target="_blank">
+                            <img class="img-responsive" width="40px" src="{% static "pages/images/icons/fb_icon.png" %}" />
+                        </a>
+                        <a href="https://proxia.local/" target="_blank">
+                            <img class="img-responsive" width="40px" src="{% static "pages/images/icons/yt_icon.png" %}" />
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </body>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('year').textContent = currentYear;
+        });
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById("password");
+            const toggle = document.getElementById("togglePassword");
+            const showIcon = document.getElementById("showPasswordIcon");
+            const hideIcon = document.getElementById("hidePasswordIcon");
+            const showPassword = passwordInput.type === "password";
+
+            passwordInput.type = showPassword ? "text" : "password";
+            toggle.setAttribute("aria-pressed", showPassword);
+            toggle.setAttribute("aria-label", showPassword ? "Ocultar senha" : "Mostrar senha");
+            showPassword ? showIcon.setAttribute("hidden", "") : showIcon.removeAttribute("hidden");
+            showPassword ? hideIcon.removeAttribute("hidden") : hideIcon.setAttribute("hidden", "");
+        }
+    </script>
+</html>

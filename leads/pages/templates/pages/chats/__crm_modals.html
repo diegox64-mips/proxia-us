@@ -1,0 +1,499 @@
+<div class="modal fade modal-alert" id="changeOrRemoveUnit" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header modal-lead-history" style="overflow-y:unset !important;">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Alterar ou excluir a pré-reserva.</h4>
+            </div>
+
+            <div class="modal-body">
+                <div id="proposalWarning" class="alert alert-warning" style="display: none;">
+                    <strong>Atenção:</strong> Esta pré-reserva possui <span id="proposalCount">0</span> proposta(s) associada(s). Ao alterar a unidade, todas as propostas serão excluídas.
+                </div>
+
+                <form action="/bff-internal/salesmanagement/unit/change/" method="POST" id="changeUnitForm">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Selecione o Empreendimento:</label>
+                        <select onchange="getUnits(this.value);" name="empreendimento" class="form-control">
+                            <option>Selecione seu empreendimento</option>
+                            {% for e in crm.empreendimentos %}
+                            <option value="{{e.pk}}">{{e.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Selecione a Unidade:</label>
+                        <select id="empUnits" name="unit_pk" class="form-control empUnits"></select>
+                    </div>
+                    <div class="form-group text-center alert">
+                        <span><strong>Importante</strong><br />A unidade da pré-reserva não está mais disponível, você pode solicitar uma nova ou remover o interesse.</span>
+                    </div>
+                    <div class="form-group">
+                        <input type="hidden" name="reservation_pk" value="">
+                        <button type="submit" class="btn btn-save center-block">Alterar</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer text-center" style="text-align: center !important;">
+                <a href="#" id="deleteReservationLink"><button class="link-delete">Excluir</button></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade modal-alert" id="newProposalModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" style="width: 90%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Criar simulação da Proposta</h4>
+            </div>
+            <div class="modal-body" style="min-height: 500px;">
+                <p class="text-center">Confira a viabilidade mínima para a proposta: <a target="_blank" href="/settings/central/empreendimentos/{{crm.reservation.unit.empreendimento.pk}}/viability/">clique aqui.</a></p>
+                {% if crm.reservations|length > 1 %}
+                <div class="alert alert-info">
+                    <h5><strong>Múltiplas Unidades</strong></h5>
+                    <p>Esta proposta incluirá <strong>{{crm.reservations|length}} unidades</strong>:</p>
+                    <ul>
+                        {% for res in crm.reservations %}
+                        <li><strong>{{res.unit.empreendimento.name}}</strong> - {{res.unit.name}} ({{res.unit.block.name}}) - R$ {{res.unit.price}}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                <hr />
+                <div class="row">
+                <form action="/bff-internal/salesmanagement/proposal/" id="saveProposalSimulation" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-4">
+                        <h4><strong>Informações Básicas</strong></h4>
+                        <hr />
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Nomes dos Compradores:</label>
+                            <input type="text" name="buyers_name" class="form-control" value="{{crm.analysis.credit.client_name}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Renda dos Compradores:</label>
+                            <input type="text" class="form-control saleprice" name="buyers_income" value="{{crm.analysis.credit.renda_total}}" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Empreendimento/Imóveis:</label>
+                            {% if crm.reservations|length > 1 %}
+                                <div style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px;">
+                                    {% for res in crm.reservations %}
+                                    <div style="margin-bottom: 10px; padding: 8px; border-left: 3px solid #0e00ff; background-color: #f8f9fa;">
+                                        <p style="margin: 0;"><strong>{{res.unit.empreendimento.name}}</strong></p>
+                                        <p style="margin: 0; font-size: 0.9em;">Unidade: {{res.unit.name}} | Bloco: {{res.unit.block}} | Andar: {{res.unit.floor}}</p>
+                                        <p style="margin: 0; font-size: 0.9em;">Preço: R$ {{res.unit.price}}</p>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <input type="text" class="form-control" value="{{crm.reservation.unit.empreendimento.name}}" disabled>
+                            {% endif %}
+                        </div>
+                        {% if crm.reservations|length == 1 %}
+                        <div class="form-group col-md-4" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Unidade:</label>
+                            <input type="text" class="form-control" value="{{crm.reservation.unit.name}}" disabled>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Bloco:</label>
+                            <input type="text" class="form-control" value="{{crm.reservation.unit.block}}" disabled>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-right: 0;">
+                            <label>Andar:</label>
+                            <input type="text" class="form-control" value="{{crm.reservation.unit.floor}}" disabled>
+                        </div>
+                        {% endif %}
+                        <h4><strong>Dados da Análise de Crédito</strong></h4>
+                        <hr />
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Forma de Pagamento:</label>
+                            <input type="text" class="form-control" value="{{crm.analysis.credit.get_payment_type_display}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Status da solicitação:</label>
+                            <input type="text" class="form-control" value="{{crm.analysis.credit.status_solicitacao|default_if_none:''}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>FGTS:</label>
+                            <input type="text" class="form-control saleprice" name="" value="R$ {{crm.analysis.credit.valor_fgts}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Casa Paulista:</label>
+                            <input type="text" class="form-control saleprice" name="casa_paulista" value="R$ {{crm.analysis.credit.casa_paulista|default_if_none:''}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Eligibilidade:</label>
+                            <input type="text" class="form-control" value="{{crm.analysis.credit.eligibilidade|default_if_none:''}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Classificação:</label>
+                            <input type="text" class="form-control" value="{{crm.analysis.credit.classificacao|default_if_none:''}}" disabled>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; padding-right: 0;">
+                            <label>Observação:</label>
+                            <textarea class="form-control" rows="3" disabled>{{crm.analysis.credit.observacoes}}</textarea>
+                        </div>
+
+                        {% if crm.analysis.credit.payment_type == 'financing' %}
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Financiamento liberado PRICE:</label>
+                            <input type="text" class="form-control saleprice" name="parcela_financiamento" value="R$ {{crm.analysis.credit.valor_financiamento_price}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Financiamento liberado SAC:</label>
+                            <input type="text" class="form-control saleprice" name="" value="R$ {{crm.analysis.credit.valor_financiamento_sac}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Subsídio:</label>
+                            <input type="text" class="form-control saleprice" name="" value="R$ {{crm.analysis.credit.valor_subsidio}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Parcela do financiamento:</label>
+                            <input type="text" class="form-control saleprice" name="" value="R$ {{crm.analysis.credit.prestacao_max}}" disabled>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0; margin-bottom: 0;">
+                            <label>Tempo de financiamento:</label>
+                            <input type="text" class="form-control" name="" value="{{crm.analysis.credit.prazo_financiamento|default_if_none:'0'}}" disabled>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <h4><strong>Dados da Proposta</strong></h4>
+                        <hr />
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>ITBI:</label>
+                            <input type="text" class="form-control" name="itbi" value="{{crm.proposal.itbi}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Registro:</label>
+                            <input type="text" class="form-control" name="registro" value="{{crm.proposal.registro}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <label>Custos de Banco:</label>
+                            <textarea name="custos_banco" class="form-control" rows="3" value="" required>{{crm.proposal.custos_banco}}</textarea>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Pró-soluto:</label>
+                            <input type="text" class="form-control saleprice" name="pro_soluto" value="{{crm.proposal.pro_soluto}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Outros:</label>
+                            <input type="text" class="form-control saleprice" name="outros" value="{{crm.proposal.outros}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Valor total da venda:</label>
+                            <input type="text" class="form-control saleprice" name="valor_total_venda" value="{{crm.proposal.valor_total_venda}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Valor total da comisão:</label>
+                            <input type="text" class="form-control saleprice" name="valor_total_comissao" value="{{crm.proposal.valor_total_comissao}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Valor do Ato:</label>
+                            <input type="text" class="form-control saleprice" name="valor_ato" value="{{crm.proposal.valor_ato}}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Data de pagamento do Ato:</label>
+                            <input type="text" class="form-control datemask" name="data_pagamento_ato" value="{{crm.proposal.data_pagamento_ato|date:"d/m/Y" }}" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                            <label>Valor de Avaliação</label>
+                            <input type="text" class="form-control saleprice" name="valor_avaliacao" value="{{crm.proposal.valor_avaliacao}}" required>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <h4><strong>Valores da Proposta</strong></h4>
+                        <hr />
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <label>Mensais:</label>
+                            <button style="background: none; border: none; width: auto; margin-bottom: 0;" type="button" onclick="$('#mensais').show(); addNewInstalment('mensais-div');">+ Adicionar nova mensal</button>
+                            <hr style="margin-top: 0; margin-bottom: 0;" />
+                        </div>
+                        <div id="mensais" {% if not crm.proposal_values %} style="display: none;" {% endif %}>
+                            <div class="mensais-div"></div>
+                        </div>
+                        <hr />
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <label>Semetrais:</label>
+                            <button style="background: none; border: none; width: auto; margin-bottom: 0;" type="button" onclick="$('#semestrais').show(); addNewInstalment('semestrais-div');">+ Adicionar nova semestral</button>
+                            <hr style="margin-top: 0; margin-bottom: 0;" />
+                        </div>
+                        <div id="semestrais" {% if not crm.proposal_values %} style="display: none;" {% endif %}>
+                            <div class="semestrais-div"></div>
+                        </div>
+                        <hr />
+                        <div class="form-group col-md-12" style="padding-left: 0;">
+                            <label>Anuais:</label>
+                            <button style="background: none; border: none; width: auto; margin-bottom: 0;" type="button" onclick="$('#anuais').show(); addNewInstalment('anuais-div');">+ Adicionar nova anual</button>
+                            <hr style="margin-top: 0; margin-bottom: 0;" />
+                        </div>
+                        <div id="anuais" {% if not crm.proposal_values %} style="display: none;" {% endif %}>
+                            <div class="anuais-div"></div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            {% if crm.reservations|length > 1 %}
+                                {% for res in crm.reservations %}
+                                <input type="hidden" value="{{res.id}}" name="reservation_pk">
+                                {% endfor %}
+                            {% else %}
+                                <input type="hidden" value="{{crm.reservation.id}}" name="reservation_pk">
+                            {% endif %}
+                            <button type="submit" id="btnSaveProposalSimulation" class="btn btn-default center-block btn-save" style="width: 30%;">Gerar simulação da Proposta</button>
+                        </div>   
+                    </div>
+                </form>
+            </div>
+            </div>        
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="creditPaymentType" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Análise Documentacional</h4>
+            </div>
+            <div class="modal-body">
+                <form action="/bff-internal/salesmanagement/analysis/" method="POST">
+                    {% csrf_token %}
+                        <div class="form-group">
+                            <label>Tipo de Pagamento</label>
+                            <select name="payment_type" class="form-control" required>
+                                <option value="">Selecionar</option>
+                                <option value="financing">Com financimento</option>
+                                <option value="in_cash">À vista</option>
+                                <option value="direct_incorp">Pagamento direto para Incorporadora</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Analista de Crédito</label>
+                            <select name="user_analysis" class="form-control">
+                                <option value="">Selecionar</option>
+                                {% for u in crm.analysis.users %}
+                                <option value="{{u.pk}}">{{u.first_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <input type="hidden" name="lead_id" value="{{context.id}}">
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-default center-block btn-save">Criar Documentação</button>
+                        </div>   
+                </form>
+            </div>        
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="appendDocumentation" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Compradores e seus documentos</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                {% for b in crm.analysis.bidders %}
+                <div class="col-md-12" style="padding: 10px; border: 1px dotted #D9D9D9; border-radius: 8px; margin-bottom: 1.5em; border: 1px dashed #c4c4c4;">
+                    
+                    <div style="display: flex; justify-content: space-between;">
+                        <label style="padding-left: 5px;">Proponente: {{b.bidder.name}}</label>
+                        {% if b.bidder.classification != "principal" %}
+                        <form action="/bff-internal/salesmanagement/analysis/bidder/{{b.bidder.pk}}" method="POST" id="bidderDelete-{{b.bidder.pk}}">
+                            {% csrf_token %}
+                            <button class="btn btn-delete" type="submit" style="width: 30px; margin: 0 auto; margin-top: -3px; float: right; color: white;">X</button>
+                        </form>
+                    {% endif %}
+                    </div>
+                    <hr style="margin-top: 0.3em;"/>
+                    <div class="col-md-12">
+                        {% for d in b.documents %}
+                            <p style="background-color: {% if d.status == 'document_rejected' %} #E74A4A; border-radius: 5px; padding-left: 0.5em; padding-right: 0.5em; color: white; {% elif d.status == 'document_accepted' %} #5FDA5F; {% else %} transparent; {% endif %} padding: 0.3em; border-radius:5px"><strong>{{d.doc_type}}</strong> - <a target="_blank" href="{{d.source}}">clique aqui para visualizar</a></p>
+                        {% endfor %}
+
+                        <button class="btn center-block" onclick="$('#bidderValue').val('{{b.bidder.pk}}');" data-target="#createPropNewDocument" data-toggle="modal" style="color: white; font-weight: 800; background-color: #fd7f18; width: auto !important; margin-top: 2em;">Adicionar documentos para {{b.bidder.name}}</button>
+                    </div>
+                </div>
+                {% endfor %}
+                <div id="conteudo"></div>
+                <div class="col-md-12">
+                    <hr />
+                    <button type="button" class="btn btn-save center-block" style="margin-top: 10px;" onclick="AppendDiv()">Adicionar novo comprador</button>
+                </div>
+            </div>        
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="createPropNewDocument" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Adicione o documento</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                <form action="/bff-internal/salesmanagement/analysis/{{crm.analysis.credit.id}}" enctype="multipart/form-data" method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Selecione o tipo do documento:</label>
+                        <select name="doc_type" class="form-control" required>
+                            <option value="">Selecione</option>
+                            {% for t in crm.documentations.doc_types %}
+                            <option value="{{t.pk}}">{{t.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="file" multiple style="display: block" class="form-control" name="file" accept=".png,.jpg,.jpge,.pdf">
+                    </div>
+                    <div class="form-group">
+                        <input type="hidden" name="bidder" id="bidderValue">
+                        <button type="submit" class="btn btn-save center-block">Salvar</button>
+                    </div>
+                </form>
+            </div>        
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="newUnitModal" role="dialog">
+    <div class="modal-dialog" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre uma nova Unidade:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="" id="addNewUnit" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-12">
+                        <div class="form-group" style="margin-top: 10px;">
+                            <label>Nome:</label>
+                            <input type="text" class="form-control" name="name" id="name" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-left: 0px;">
+                            <label>Número:</label>
+                            <input type="number" class="form-control" name="number" id="number" required>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Andar:</label>
+                            <input type="number" class="form-control" name="floor" id="floor" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-right: 0px;">
+                            <label>Área total (m2):</label>
+                            <input type="text" class="form-control" name="total_area" id="total_area" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Preço Total:</label>
+                            <input type="text" class="form-control saleprice" name="price" id="price" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <label>Preço médio:</label>
+                            <input type="text" class="form-control saleprice" name="average_price" id="average_price">
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <div class="col-md-6 col-xs-6" style="padding-left: 0px;">
+                                <label>Bloco:</label>
+                            </div>
+                            <div class="col-md-6 col-xs-6" style="padding-right: 0px;">
+                                <a href="/settings/central/empreendimentos/{{empreendimento.pk}}/blocks/" id="addNewBlock" style="text-decoration: none; color: black;">
+                                    <label style="float: right; cursor: pointer;"><i class="fas fa-plus-circle"></i></label>
+                                </a>
+                            </div>
+                            <select id="empBlocks" name="block" itemid="block" required class="form-control empBlocks"></select>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                            <label>Características:</label>
+                            <textarea type="text" class="form-control" name="characteristics" id="characteristics" style="width: 100%;"></textarea>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px;">
+                            <hr />
+                            <input type="hidden" id="unitEmpPk">
+                            <input type="hidden" name="redirect" value="true">
+                            <input type="hidden" name="lead" value="{{context.pk}}">
+                            <input type="hidden" name="status" value="ativa">
+                            <button type="submit" class="btn center-block btn-save" style="padding: 10px 10px 10px 10px; width: 50%; margin-top: 27px; font-size: 1.8rem;">Cadastrar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="newContractModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Contrato</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                <div class="form-group">
+                    <form action="/bff-internal/salesmanagement/contract/{{crm.proposal.id}}/" enctype="multipart/form-data" method="POST">
+                        {% csrf_token %}
+                        <label>Suba os arquivos</label>
+                        <input type="file" multiple style="display: block" class="form-control" name="file" accept=".png,.jpg,.jpge,.pdf">
+                        <button type="submit" style="margin-top: 2px;" class="btn btn-save center-block">Salvar</button>
+                    </form>
+                </div>
+                <hr />
+                <div class="form-group">
+                    <p id="selectSubTitle" style="font-size: 1.8rem; text-align: center; margin-left: 5px;">Ou escolha o contrato modelo abaixo para download</p>
+                </div>
+                <hr />
+                <div class="form-group">
+                    <label>Modelos:</label>
+                    <select name="contractModel" class="form-control" id="contractModelSelect" onchange="downloadContract()">
+                        <option value="">Selecionar</option>
+                        {% for c in crm.contract.models %}
+                        <option value="{{c.source}}">{{c.name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>        
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadContract() {
+    const selectedValue = document.getElementById('contractModelSelect').value;
+    
+    if (!selectedValue) {
+        return; // Não faz nada se nenhuma opção estiver selecionada
+    }
+    
+    // Criar um link temporário para download
+    const link = document.createElement('a');
+    link.href = selectedValue;
+    link.download = '';
+    link.target = '_blank';
+    
+    // Adicionar o link ao DOM, clicar nele e removê-lo
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Resetar o select para a opção padrão após o download
+    document.getElementById('contractModelSelect').value = '';
+}
+</script>

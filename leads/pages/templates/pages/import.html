@@ -1,0 +1,284 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block head_script %}
+{% if user_role == "recepcionistas" %}
+<link rel="stylesheet" href="{% static 'pages/css/bootstrap-datetimepicker.min.css' %}">
+<link rel="stylesheet" href="{% static 'pages/css/receptionist-lead.css' %}?v=3">
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="box{% if user_role == 'recepcionistas' %} receptionist-lead-page{% endif %}">
+    <div class="container-fluid">
+        <div class="box_container{% if user_role == 'recepcionistas' %} receptionist-lead-page__content{% endif %}">
+            {% if user_role != "recepcionistas" %}
+                {% include 'pages/_menu_social.html' %}
+            {% endif %}
+            <div class="tab-content row">
+                {% if user_role != "recepcionistas" %}
+                <div class="col-md-12">
+                    <h2 class="text-center">Importar/Cadastrar Lead</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Importe ou cadastre seu lead off</p>
+                </div>
+                {% endif %}
+                {% if user_role != "recepcionistas" %}
+                <div class="col-md-6">
+                    <div class="status_box">
+                        <h4>Importar leads do Facebook</h4>
+                        <form action="/settings/import/" method="POST" enctype="multipart/form-data" style="margin-bottom: 2.5em;">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Arquivo CSV:</label>
+                                <input type="hidden" name="type" value="fbcsv">
+                                <input type="file" style="display: block" class="form-control" name="myfile" accept=".csv">
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-default center-block btn-save">Salvar</button>
+                            </div>
+                        </form>
+                        <hr style="background-color: #e3e3e3 !important; height: 1px;" />
+                        <h4>Importar leads de planilha padrão</h4>
+                        <form action="/settings/import/" method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>Arquivo CSV:</label>
+                                <input type="hidden" name="type" value="basecsv">
+                                <input type="file" style="display: block" class="form-control" name="myfile" accept=".csv">
+                            </div>
+                            <div class="form-group">
+                                <label>Selecione o canal de entrada:</label>
+                                <select name="provider" class="form-control">
+                                    <option value="">Selecione</option>
+                                    <option value="carteira-corretor">Carteira Corretor</option>
+                                    <option value="instagram">Instagram</option>
+                                    <option value="ia-luna">NETIV (ANA) IA</option>
+                                    <option value="roleta-banca">Roleta/Vez</option>
+                                    <option value="fb_mkt">Facebook ADS</option>
+                                    <option value="site">Site</option>
+                                    <option value="email">E-mail</option>
+                                                                                                            <option value="whatsapp-bot">WhatsApp Bot</option>
+                                    <option value="off">Off</option>
+                                </select>
+                            </div>
+                            <div class="form-group text-center">
+                                <button class="btn btn-default center-block btn-save">Salvar</button>
+                            </div>
+                            <div class="form-group text-center">
+                                <a style="color: #0c0857" href="https://proxia-static.s3.sa-east-1.amazonaws.com/default/common/base_import_template.csv">Baixar planilha base</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="{% if user_role == 'recepcionistas' %}col-md-8 col-md-offset-2{% else %}col-md-6{% endif %}">
+                    <div class="status_box{% if user_role == 'recepcionistas' %} receptionist-lead-card{% endif %}">
+                        <h4>{% if user_role == "recepcionistas" %}CADASTRO MANUAL DE LEAD{% else %}Cadastrar Lead Off{% endif %}</h4>
+                        {% if form_errors %}
+                        <div class="alert alert-danger" role="alert">
+                            {% for error in form_errors %}<p>{{ error }}</p>{% endfor %}
+                        </div>
+                        {% endif %}
+                        <form action="/settings/import/" method="POST">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label>{% if user_role == "recepcionistas" %}NOME{% else %}Nome:{% endif %}</label>
+                                <input type="text" class="form-control" name="name" value="{{ lead_form_data.name }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>{% if user_role == "recepcionistas" %}TELEFONE{% else %}Telefone:{% endif %}</label>
+                                <input type="text" class="form-control phonenumber" name="phone" value="{{ lead_form_data.phone }}">
+                            </div>
+                            <div class="form-group">
+                                <label>{% if user_role == "recepcionistas" %}E-MAIL{% else %}E-mail:{% endif %}</label>
+                                <input type="email" class="form-control" name="email" value="{{ lead_form_data.email }}">
+                            </div>
+                            <div class="form-group">
+                                <label>{% if user_role == "recepcionistas" %}ORIGEM{% else %}Origem:{% endif %}</label>
+                                <input type="text" class="form-control" name="campaign" value="{{ lead_form_data.campaign }}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>{% if user_role == "recepcionistas" %}CANAL DE ENTRADA{% else %}Selecione o canal de entrada:{% endif %}</label>
+                                <select name="provider" class="form-control">
+                                    <option value="">Selecione</option>
+                                    <option value="carteira-corretor">Carteira Corretor</option>
+                                    <option value="instagram">Instagram</option>
+                                    <option value="ia-luna">NETIV (ANA) IA</option>
+                                    <option value="roleta-banca">Roleta/Vez</option>
+                                    <option value="fb_mkt">Facebook ADS</option>
+                                    <option value="site">Site</option>
+                                    <option value="email">E-mail</option>
+                                                                                                            <option value="whatsapp-bot">WhatsApp Bot</option>
+                                    <option value="off">Off</option>
+                                </select>
+                            </div>
+                            {% if user_role == "recepcionistas" %}
+                                <div class="form-group">
+                                    <label for="receptionist-responsible">CORRETOR RESPONSÁVEL</label>
+                                    <select id="receptionist-responsible" name="responsible" class="form-control">
+                                        <option value="">Carteira do gestor (opcional)</option>
+                                        {% for o in users.operators %}
+                                        <option value="{{o.pk}}"{% if lead_form_data.responsible == o.pk|stringformat:"s" %} selected{% endif %}>
+                                            {{o.first_name|default:o.username}}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="receptionist-enterprise">EMPREENDIMENTO</label>
+                                    <select id="receptionist-enterprise" name="enterprise" class="form-control">
+                                        <option value="">Selecione (opcional)</option>
+                                        {% for emp in enterprises %}
+                                        <option value="{{ emp.pk }}"{% if lead_form_data.enterprise == emp.pk|stringformat:"s" %} selected{% endif %}>
+                                            {{ emp.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="receptionist-schedule-box">
+                                    <div class="receptionist-schedule-box__title">AGENDAMENTO DE VISITA (OPCIONAL)</div>
+                                    <div class="form-group">
+                                        <label for="receptionist-schedule-date">DATA E HORÁRIO DA VISITA</label>
+                                        <div class="input-group receptionist-date-picker">
+                                            <input id="receptionist-schedule-date" type="text" name="schedule_date"
+                                                   class="form-control" value="{{ lead_form_data.schedule_date }}"
+                                                   placeholder="dd/mm/aaaa hh:mm" autocomplete="off">
+                                            <span class="input-group-addon" title="Abrir calendário" style="cursor: pointer;">
+                                                <i class="glyphicon glyphicon-calendar" aria-hidden="true"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group" id="receptionist-outcome-group" style="display: none;">
+                                        <label>A VISITA OCORREU?</label>
+                                        <div class="receptionist-outcome-options">
+                                            <label class="receptionist-outcome-choice">
+                                                <input type="radio" name="visit_outcome" value="pending"
+                                                       {% if not lead_form_data.visit_outcome or lead_form_data.visit_outcome == "pending" %}checked{% endif %}>
+                                                <span>Pendente</span>
+                                            </label>
+                                            <label class="receptionist-outcome-choice">
+                                                <input type="radio" name="visit_outcome" value="sim"
+                                                       {% if lead_form_data.visit_outcome == "sim" %}checked{% endif %}>
+                                                <span>Sim (Compareceu)</span>
+                                            </label>
+                                            <label class="receptionist-outcome-choice">
+                                                <input type="radio" name="visit_outcome" value="nao"
+                                                       {% if lead_form_data.visit_outcome == "nao" %}checked{% endif %}>
+                                                <span>Não (Faltou)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <p id="receptionist-outcome-future-hint" class="text-muted" style="display: none; margin: 0;">
+                                        Data futura: o agendamento será salvo como <strong>Pendente</strong> e a confirmação será liberada após o horário da visita.
+                                    </p>
+                                </div>
+                            {% elif user_role != "operadores" %}
+                                {% if user_role == "clientes" %}
+                                <div class="form-group">
+                                    <label>Responsável</label>
+                                    <select name="responsible" class="form-control">
+                                        <option value="">Selecione</option>
+                                        {% for o in users.operators %}
+                                        <option value="{{o.pk}}">{{o.first_name}}</option>
+                                        {% endfor %}   
+                                        {% for o in users.companies %}
+                                        <option value="{{o.pk}}">{{o.name}}</option>
+                                        {% endfor %}   
+                                    </select>
+                                </div>
+                                {% else %}
+                                <div class="form-group">
+                                    <label>Selecione a empresa</label>
+                                    <select name="responsible" id="selectCompany" class="form-control">
+                                        <option value="">Selecione</option>
+                                        {% for o in users.companies %}
+                                        <option value="{{o.pk}}">{{o.name}}</option>
+                                        {% endfor %}   
+                                    </select>
+                                </div>
+                                <div class="form-group" style="display: none;" id="responsibleData">
+                                    <label>Selecione o responsável</label>
+                                    <select name="userResponsible" id="userResponsible" class="form-control">
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+                                {% endif %}
+                        {% endif %}
+                            <div class="form-group">
+                                <button class="btn btn-default center-block btn-save">Salvar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script>
+    $('#selectCompany').change(function(){
+        $('#responsibleData').show();
+        $("#userResponsible").html();
+        const company = $(this).val();
+        $.getJSON(`?company=${company}`, function(data) {
+            data.forEach(e => {
+                $("#userResponsible").append(`<option value="${e.pk}">${e.name}</option>`);
+            });
+        });
+    });
+</script>
+{% if user_role == "recepcionistas" %}
+<script src="{% static 'pages/js/moment-with-locales.js' %}"></script>
+<script src="{% static 'pages/js/bootstrap-datetimepicker.min.js' %}"></script>
+<script>
+$(function () {
+    $('.receptionist-date-picker').datetimepicker({
+        locale: 'pt-br',
+        format: 'DD/MM/YYYY HH:mm'
+    });
+
+    function toggleOutcomeByDate() {
+        var raw = ($('#receptionist-schedule-date').val() || '').trim();
+        var $group = $('#receptionist-outcome-group');
+        var $hint = $('#receptionist-outcome-future-hint');
+        if (!raw) {
+            $group.hide();
+            $hint.hide();
+            return;
+        }
+        var parsed = moment(raw, 'DD/MM/YYYY HH:mm', true);
+        if (!parsed.isValid()) {
+            $group.hide();
+            $hint.hide();
+            return;
+        }
+        if (parsed.isSameOrBefore(moment())) {
+            $group.show();
+            $hint.hide();
+        } else {
+            $group.hide();
+            $('input[name="visit_outcome"][value="pending"]').prop('checked', true);
+            $hint.show();
+        }
+    }
+
+    $('.receptionist-date-picker').on('dp.change', toggleOutcomeByDate);
+    $('#receptionist-schedule-date').on('input change', toggleOutcomeByDate);
+    toggleOutcomeByDate();
+});
+</script>
+{% endif %}
+{% if messages %}
+    {% for message in messages %}
+        <script>
+            alert("Cadastrado com succeso!");
+        </script>
+    {% endfor %}
+{% endif %}
+
+{% endblock %}

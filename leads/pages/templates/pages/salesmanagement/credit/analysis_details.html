@@ -1,0 +1,278 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block head_script%}
+<style>
+    p {
+        font-size: 1.6rem !important;
+    }
+    .delete {
+        margin-top: -24px;
+        margin-left: -32px;
+        border-radius: 50%;
+        background-color: #F13939;
+        border: none;
+        font-weight: bold;
+        padding: 3px 8px;
+    }
+    .delete:hover {
+        background-color: red;
+    }
+    .status_analysis {
+        background-color: #FFF;
+        width: 90%;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        margin-top: -5px !important;
+        margin-bottom: 5px;
+        font-size: 1.4rem !important;
+        color: #000 !important;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="box" id="allBox">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Análise de Crédito: {% if reservation %}{{ reservation.lead.name }}{% elif analysis.lead %}{{ analysis.lead.name }}{% else %}—{% endif %} — {{ analysis.get_status_display }}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerenciamento de análises de crédito:</p>
+
+                    {% if reservations.count == 0 %}
+                    <div class="row" style="margin: 16px 0;">
+                        <div class="col-md-12">
+                            <div class="alert alert-warning">
+                                <strong>Sem reserva vinculada.</strong>
+                                {% if analysis.lead %}
+                                Esta análise está associada ao lead <strong>{{ analysis.lead.name }}</strong> (modelo novo ou dados antigos só com vínculo pelo lead). Inclua as reservas no cadastro da análise quando possível.
+                                {% else %}
+                                Não há lead nem reserva associados a esta análise.
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% elif reservations.count == 1 %}
+                    {% with res=reservations.first %}
+                    <div class="row" style="margin: 16px 0;">
+                        <div class="col-md-12">
+                            <div class="alert alert-info" style="margin-bottom: 0;">
+                                <strong>Unidade vinculada</strong>
+                                <p style="margin: 8px 0 0;">
+                                    <strong>{{ res.unit.empreendimento.name }}</strong> — {{ res.unit.name }}
+                                    {% if res.unit.block %}({{ res.unit.block.name }}){% endif %}
+                                    · Nº {{ res.unit.number }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% else %}
+                    <div class="row" style="margin: 20px;">
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <h4><strong>Múltiplas unidades</strong></h4>
+                                <p>Esta análise inclui <strong>{{ reservations.count }} unidades</strong> do cliente:</p>
+                                <ul class="list-unstyled" style="margin-bottom: 0;">
+                                    {% for res in reservations %}
+                                    <li><strong>{{ res.unit.empreendimento.name }}</strong> — {{ res.unit.name }}{% if res.unit.block %} ({{ res.unit.block.name }}){% endif %} · nº {{ res.unit.number }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-12" style="padding: 2em;">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-12" style="padding-left: 0;">
+                                        <h5>Detalhes</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    <form action="" method="POST" id="saveAnalysis">
+                                        {% csrf_token %}
+
+                                    </form>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <label>Cliente solicitante:</label>
+                                                <input form="saveAnalysis" type="text" class="form-control" name="client_name" value="{{analysis.client_name|default_if_none:''}}">
+                                            </div>
+<div class="col-md-4">
+                                                <label>Renda total:</label>
+                                                <input form="saveAnalysis" type="text" class="form-control saleprice" name="renda_total" value="{{analysis.renda_total|default_if_none:''}}">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label>Status da solicitação:</label>
+                                                <input form="saveAnalysis" type="text" class="form-control" name="status_solicitacao" value="{{analysis.status_solicitacao|default_if_none:''}}">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label>Eligibilidade:</label>
+                                                <input form="saveAnalysis" type="text" class="form-control" name="eligibilidade" value="{{analysis.eligibilidade|default_if_none:''}}">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label>Classificação:</label>
+                                                <input form="saveAnalysis" type="text" class="form-control" name="classificacao" value="{{analysis.classificacao|default_if_none:''}}">
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="form-group col-md-12" style="padding: 20px;">
+                                                <label>Observações:</label>
+                                                <textarea form="saveAnalysis" name="observacoes" class="form-control" rows="10" style="resize: none;">{{analysis.observacoes|default_if_none:''}}</textarea>
+                                            </div> 
+                                        </div>
+                                        <div class="box_header">
+                                            <h4>Compradores e documentos para análise - <button onclick="window.location = (`/salesmanagement/credit/analysis/{{analysis.id}}/?download_files=true`)" class="btn btn-users" style="font-weight: 300; font-size: 1.6rem;">Baixar Todos Documentos</button></h4>
+                                        </div>
+                                        <hr style="height: 1px; background-color: #E3E3E3" />
+                                        <div class="row">
+                                            {% for bidder in bidders_documents %}
+                                                <div class="col-md-12">
+                                                    <p>Proponente: {{ bidder.bidder.name }} —
+                                                        <button type="button" onclick="$('#bidderValue').val('{{ bidder.bidder.pk }}');" data-target="#createPropNewDocument" data-toggle="modal" class="btn btn-users">Adicionar documento</button>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-12">
+                                                {% if bidder.documents|length > 0 %}
+                                                    {% for d in bidder.documents %}
+                                                        <div style="display: flex; align-items: center;">
+                                                            <div style="background-color: #E3E3E3; border-radius: 5px;padding-bottom: 0.2em; margin-right: 0.5em;">
+                                                                <span style="font-size: 1.2rem; font-weight: 800; padding-left: 1em; padding-right: 1em; padding-bottom: 1em;">{% if d.status == 'document_rejected' %}Documento Rejeitado{% elif d.status == 'document_accepted' %}Documento Aceito{% else %} Aguardando Análise{% endif %}</span>
+                                                            </div>
+                                                            <div>
+                                                                <p><strong>{{d.doc_type}}</strong> - <a target="_blank" href="{{d.source}}">clique aqui para visualizar</a> {% if d.status == "waiting_analysis" and analysis.status == "in_progress" %}
+                                                                    - 
+                                                                    <a href="/bff-internal/salesmanagement/analysis/document/{{d.pk}}/?status=document_rejected">
+                                                                        <button class="btn" style="background-color: #E74A4A; color: white;" type="button">Reprovar Documento</button>
+                                                                    </a>
+                                                                    {% endif %}
+                                                                    -
+                                                                    <a href="/bff-internal/salesmanagement/analysis/document/{{d.pk}}/?status=delete">
+                                                                        <button class="btn" style="background-color: #E74A4A; color: white;" type="button">Excluir</button>
+                                                                    </a>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    {% endfor %}
+                                                {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                           </div> 
+                                           <div class="row">
+                                            <div class="col-md-12">
+                                                <hr style="height: 1px; background-color: #E3E3E3" />
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="approved" {% if analysis.status == "approved" %}checked{% endif %}> Aprovado</label>
+                                                </div>
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="rejected" {% if analysis.status == "rejected" %}checked{% endif %}> Reprovado</label>
+                                                </div>
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="conditioned" {% if analysis.status == "conditioned" %}checked{% endif %}> Condicionado</label>
+                                                </div>
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="approved_wexception" {% if analysis.status == "approved_wexception" %}checked{% endif %}> Aprovada com exceções</label>
+                                                </div>
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="in_progress" {% if analysis.status == "in_progress" %}checked{% endif %}> Análise em andamento</label>
+                                                </div>
+                                                <div class="radio">
+                                                    <label><input form="saveAnalysis" type="radio" name="status" value="waiting_documents" {% if analysis.status == "waiting_documents" %}checked{% endif %}> Solicitar mais documentos</label>
+                                                </div>
+                                                <div id="documentsClient" style="display: none">
+                                                    <label>Informar as pendências documentais</label>
+                                                    <textarea form="saveAnalysis" class="form-control" name="pending_documents" style="resize: none; width: 30%; margin-bottom: 20px;"></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="status_analysis" role="status"><strong>Status atual: {{ analysis.get_status_display }}</strong></div>
+                                            <div class="col-md-12 text-center">
+                                                <hr style="height: 1px; background-color: #E3E3E3" />
+                                                <button class="btn btn-default center-block btn-save" form="saveAnalysis">Salvar Análise</button>
+                                            </div>
+                                        </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="createPropNewDocument" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-xs">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Adicione o documento</h4>
+            </div>
+            <div class="modal-body" style="overflow-y: scroll; max-height: 700px; padding-top: 2em;">
+                <form action="/bff-internal/salesmanagement/analysis/{{analysis.id}}" enctype="multipart/form-data" method="POST">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Selecione o tipo do documento:</label>
+                        <select name="doc_type" class="form-control" required>
+                            <option value="">Selecione</option>
+                            {% for t in crm.documentations.doc_types %}
+                            <option value="{{t.pk}}">{{t.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="file" multiple style="display: block" class="form-control" name="file" accept=".png,.jpg,.jpge,.pdf">
+                    </div>
+                    <div class="form-group">
+                        <input type="hidden" name="bidder" id="bidderValue">
+                        <button type="submit" class="btn btn-save center-block">Salvar</button>
+                    </div>
+                </form>
+            </div>        
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{% if user_role == "operadores" %}
+<script>
+    $("#allBox :input").prop("disabled", true);
+</script>
+{% endif %}
+<script>
+    function showRejectionBox() {
+        $("#rejectionButton").hide();
+
+        $("#rejectBox").toggle();
+        $("#rejectionButtonComplete").show();
+    }
+
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    $(".cpf").mask("999.999.999-99");
+
+    function togglePendingDocumentsBox() {
+        var v = $('input[name="status"]:checked').val();
+        if (v === "waiting_documents") {
+            $("#documentsClient").show();
+        } else {
+            $("#documentsClient").hide();
+        }
+    }
+    $(document).on("change", 'input[name="status"]', togglePendingDocumentsBox);
+    togglePendingDocumentsBox();
+</script>
+
+{% endblock %}

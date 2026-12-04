@@ -1,0 +1,228 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Empreendimentos</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie seus empreendimentos disponíveis:</p>
+                </div>
+                <div class="col-md-12" style="padding: 2em">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Empreendimentos</h5>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <i style="margin-left: 1em; margin-top: 1.7em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                <div class="panel-body">
+                                    {% for e in empreendimentos %}
+                                        <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; height: 150px; padding-top: 0;">
+                                            <div class="col-md-3">
+                                                <div style="max-width: 196px; width: 100%; height: 100%; border-radius: 5px; overflow: hidden;">
+                                                    <img src="{{e.image_url}}" class="img-responsive" alt="">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <p><strong>Nome: </strong>{{e.name}}</p>
+                                                <p><strong>Status Obra: </strong>{{e.work_status}}</p>
+                                                <p><strong>Status Comercial: </strong>{{e.comercial_status}}</p>
+                                            </div>
+                                            <div class="col-md-4 text-right">
+                                                <ul class="list-inline">
+                                                    <li><a href="/settings/central/empreendimentos/{{e.id}}/"><button class="btn btn-settings-default">Visualizar</button></a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                    {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                    <button data-toggle="modal" data-target="#newEmpreendimentoModal" class="btn btn-default center-block btn-save">Cadastrar um novo</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% include 'pages/settings/__distribution_modals.html' %}
+
+<div class="modal fade modal-alert" id="newEmpreendimentoModal" role="dialog">
+    <div class="modal-dialog" style="overflow-y: initial;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="col-md-11">
+                    <h4 class="text-center">Cadastre um novo Empreendimento:</h4>
+                </div>
+                <div class="col-md-1">
+                    <button type="button" style="margin-top: 2px;" class="close" data-dismiss="modal">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <form action="" enctype="multipart/form-data" method="POST">
+                    {% csrf_token %}
+                    <div class="col-md-12">
+                        <div class="form-group" style="margin-top: 30px;">
+                            <label>Nome do empreendimento:</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Nome no Registro:</label>
+                            <input type="text" class="form-control" name="social_reason" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <label>Número do Registro:</label>
+                            <input type="text" class="form-control" name="registration_id" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Situação Comercial:</label>
+                            <select name="comercial_status" class="form-control" required>
+                                <option {% if empreendimento.comercial_status == 'lancamento' %} selected {% endif %} value="lancamento">Lançamento</option>
+                                <option {% if empreendimento.comercial_status == 'em_obra' %} selected {% endif %} value="em_obra">Em Obra</option>
+                                <option {% if empreendimento.comercial_status == 'pronto' %} selected {% endif %} value="pronto">Pronto</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <label>Status da Obra:</label>
+                            <select name="work_status" class="form-control" required>
+                                <option {% if empreendimento.work_status == 'construcao' %} selected {% endif %} value="construcao">Construção</option>
+                                <option {% if empreendimento.work_status == 'pronto' %} selected {% endif %} value="pronto">Pronto</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-left: 0px; padding-right: 0;">
+                            <label>Captador:</label>
+                            <input type="text" class="form-control" name="pickup" value="{{empreendimento.pickup}}" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-left: 0px;">
+                            <label>Segmentos:</label>
+                            <input type="text" class="form-control" name="segment" required>
+                        </div>
+                        <div class="form-group col-md-6" style="padding-right: 0px;">
+                            <label>Tipos de Construção:</label>
+                            <select name="construction_type" class="form-control" required>
+                                <option {% if empreendimentos.contruction_type == 'horizontal' %} selected {% endif %} value="horizontal">Condomínio Horizontal</option>
+                                <option {% if empreendimentos.contruction_type == 'vertical' %} selected {% endif %} value="vertical">Condomínio Vertical</option>
+                                <option {% if empreendimentos.contruction_type == 'lotes' %} selected {% endif %} value="lotes">Lotes</option>
+                                <option {% if empreendimentos.contruction_type == 'lotes' %} selected {% endif %} value="casa_unico">Casa Avulsa</option>
+                                <option {% if empreendimentos.contruction_type == 'lotes' %} selected {% endif %} value="apartamento_unico">Apartamento Avulso</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-9" style="padding-left: 0px;">
+                            <label>CEP:</label>
+                            <input type="text" class="form-control" id="cep" name="cep" style="width: 100%;" required>
+                            <span id="erro_cep" style="color: red;"></span>
+                        </div>
+                        <div class="form-group col-md-3" style="padding-right: 0px;">
+                            <button type="button" class="btn center-block btn-save" style="padding: 5px 15px 5px 15px; width: 100%; margin-top: 27px;" id="buscar_cep">Buscar</button>
+                        </div>
+                        <div class="form-group col-md-9" style="padding-left: 0px;">
+                            <label>Endereço:</label>
+                            <input type="text" class="form-control" name="address" id="address" required>
+                        </div>
+                        <div class="form-group col-md-3" style="padding-right: 0px">
+                            <label>Número:</label>
+                            <input type="text" class="form-control" name="address_number" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-left: 0px;">
+                            <label>Bairro:</label>
+                            <input type="text" class="form-control" name="neighborhood" id="neighborhood" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-left: 0px;">
+                            <label>Estado:</label>
+                            <input type="text" class="state form-control" name="state_disabled" disabled required>
+                            <input type="hidden" class="state form-control" name="state" required>
+                        </div>
+                        <div class="form-group col-md-4" style="padding-right: 0px;">
+                            <label>Cidade:</label>
+                            <input type="text" class="city form-control" name="city-disabled" disabled required>
+                            <input type="hidden" class="city form-control" name="city" required>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                            <label>Característica:</label>
+                            <textarea type="text" class="form-control" name="characteristics" id="characteristics" style="width: 100%;"></textarea>
+                        </div>
+                        <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                            <label>Benefícios:</label>
+                            <textarea type="text" class="form-control" name="benefits" id="benefits" style="width: 100%;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Logo:</label>
+                            <input type="file" class="form-control" name="logo">
+                        </div>
+                        <div class="form-group">
+                            <label>Logo Construtora:</label>
+                            <input type="file" class="form-control" name="logo_construtora">
+                        </div>
+                        <div class="form-group">
+                            <label>Imagem do Empreendimento:</label>
+                            <input type="file" class="form-control" name="image_url">
+                        </div>
+                        {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                        <div class="col-md-12">
+                            <hr style="height: 1px; background-color: #E3E3E3" />
+                            <button type="submit" class="btn center-block btn-save" onclick="">Criar Empreendimento</button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+
+<script>
+    $(document).ready(function(){
+        $("#cep").mask("99999-999");
+    });
+
+    $(function(){
+        $("#buscar_cep").click(function(){
+        
+            $("#buscar_cep").attr("disabled", true);
+            $("#buscar_cep").text('Carregando...')
+            $("#erro_cep").empty();
+
+            var cep = $("#cep").val().replace(/\D/g, '');
+
+            if (cep != "") {
+                var validacep = /^[0-9]{8}$/;
+                
+                if(validacep.test(cep)) {
+                    $.getJSON("https://viacep.com.br/ws/"+ cep +"/json/?callback=?", function(dados) {
+                        if (!("erro" in dados)) {
+                            $(".city").val(dados.localidade);
+                            $(".state").val(dados.uf);
+                            $("#address").val(dados.logradouro);   
+                            $("#neighborhood").val(dados.bairro);
+                        }
+                        else {
+                            $("#erro_cep").html('CEP não encontrado');
+                        }
+                    });
+                }
+            }
+
+            $("#buscar_cep").attr("disabled", false);
+            $("#buscar_cep").text('Buscar');
+        });
+    });
+</script>
+
+{% endblock %}

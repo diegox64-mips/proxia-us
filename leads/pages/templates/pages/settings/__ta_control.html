@@ -1,0 +1,52 @@
+{% load static %}
+<section class="ta-control{% if compact %} ta-control--compact{% endif %}" data-company="{{ company.pk }}"
+         data-version="{{ company.redistribution_version }}"
+         data-enabled="{% if company.redistribution != None %}true{% else %}false{% endif %}"
+         data-can-adjust="{% if ta_can_adjust == False %}false{% else %}true{% endif %}"
+         data-minutes="{{ company.redistribution|default_if_none:'' }}">
+    {% csrf_token %}
+    {% if not compact %}
+    <div class="ta-control__heading">
+        <span class="ta-control__status {% if company.redistribution != None %}is-active{% else %}is-inactive{% endif %}"
+              data-ta-status role="img"
+              aria-label="{% if company.redistribution != None %}TA ativado{% else %}TA desativado{% endif %}"
+              title="{% if company.redistribution != None %}TA ativado{% else %}TA desativado{% endif %}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="11"></circle>
+                <path class="ta-control__status-check" d="M7 12.5l3.2 3.2L17.5 8.5"></path>
+                <path class="ta-control__status-pause" d="M9.5 8v8M14.5 8v8"></path>
+            </svg>
+        </span>
+        <h2>Tempo de atendimento (TA)</h2>
+    </div>
+    {% endif %}
+    <div class="ta-control__row">
+        <div class="checkbox ta-control__checkbox">
+            <label>
+                <input type="checkbox" data-ta-enabled {% if company.redistribution != None %}checked{% endif %} {% if ta_can_adjust == False %}disabled{% endif %}>
+                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                {% if compact %}Redistribuição por Tempo{% else %}Ativar Redistribuição por Tempo de Atendimento{% endif %}
+            </label>
+        </div>
+        <input id="ta-minutes-{{ company.pk }}" class="form-control ta-control__minutes" type="number"
+               min="5" step="1" value="{{ company.redistribution|default_if_none:'5' }}" data-ta-minutes
+               aria-label="Minutos por entrega (mínimo 5)" aria-describedby="ta-feedback-{{ company.pk }}"
+               {% if ta_can_adjust == False %}disabled{% endif %}
+               title="Minutos por entrega (mínimo 5)">
+    </div>
+    {% if not compact %}
+    <details class="ta-control__help">
+        <summary>Entenda como funciona</summary>
+        <div class="ta-control__explanation">
+            <p>Se o corretor que receber o lead não interagir dentro do tempo estimado, o lead é transferido para outro corretor e a mesma regra se aplica.</p>
+            <p>Caso os corretores anteriores não atendam no tempo estimado, o próximo corretor recebe esse lead.</p>
+            <div class="ta-control__outcome">
+                <p class="ta-control__question">E se o próximo corretor não entrar em contato no tempo estimado?</p>
+                <p>O lead volta para a base do gestor para distribuição manual.</p>
+            </div>
+        </div>
+    </details>
+    {% endif %}
+    <p id="ta-feedback-{{ company.pk }}" class="ta-control__feedback" data-ta-feedback aria-live="polite"></p>
+</section>
+<script src="{% static 'pages/js/lead-ta-settings.js' %}?v=4" defer></script>

@@ -1,0 +1,57 @@
+{% extends 'pages/layout.html' %}
+
+{% block content %}
+{% if netiv_iframe_url %}
+<div style="width:100%; height:calc(100vh - 60px); overflow:hidden;">
+    <iframe 
+        id="netiv-iframe"
+        src="{{ netiv_iframe_url }}"
+        style="width:100%; height:100%; border:none;"
+        allow="clipboard-write"
+    ></iframe>
+</div>
+{% else %}
+<div class="container-fluid" style="padding: 2em;">
+    <div class="alert alert-warning text-center">
+        <strong>Atenção:</strong> Não foi possível conectar ao sistema de atendimento. 
+        Tente novamente em alguns instantes.
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block js %}
+{% if netiv_iframe_url and netiv_session_token %}
+<script>
+// ── SEGURANÇA: Enviar o token via postMessage (NÃO pela URL!) ──
+//
+// Por que postMessage e não URL?
+// Se colocássemos o token na URL do iframe (?sso_token=abc123), ele ficaria
+// visível no HTML, nos logs de proxy, e seria interceptável com Burp Suite.
+//
+// O postMessage é um canal INTERNO do browser. É como sussurrar no ouvido
+// do iframe, em vez de gritar o token em público. Não passa pela rede,
+// não aparece no DevTools → Network, não é interceptável.
+
+(function() {
+    var iframe = document.getElementById('netiv-iframe');
+    var token = '{{ netiv_session_token }}';
+    var targetOrigin = '{{ netiv_frontend_origin }}';
+    
+    if (!iframe || !token || !targetOrigin) return;
+    
+    // Esperar o iframe carregar completamente antes de enviar
+    iframe.addEventListener('load', function() {
+        // postMessage envia dados para o iframe de forma segura
+        // O segundo argumento (targetOrigin) garante que SÓ o domínio 
+        // do Netiv recebe a mensagem. Se o iframe for hackeado para 
+        // apontar para outro domínio, o postMessage falha silenciosamente.
+        iframe.contentWindow.postMessage(
+            { type: 'sso_token', token: token },
+            targetOrigin
+        );
+    });
+})();
+</script>
+{% endif %}
+{% endblock %}

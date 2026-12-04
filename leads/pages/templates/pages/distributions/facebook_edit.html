@@ -1,0 +1,74 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section id="distribution" class="distribution-settings">
+    <div class="container-fluid">
+        <div class="distribution-panel">
+            <div class="distribution-header">
+                <div>
+                    <p class="distribution-kicker"><i class="glyphicon glyphicon-pencil"></i> Edição</p>
+                    <h1>EDITAR CAMPANHA</h1>
+                    <p class="distribution-subtitle">Atualize os dados da campanha do Facebook.</p>
+                </div>
+            </div>
+
+            <a class="distribution-back" href="/settings/distributions/facebook/" title="Voltar para lista">
+                <i class="glyphicon glyphicon-chevron-left"></i> Voltar para campanhas
+            </a>
+
+            <div class="distribution-card">
+                <div class="card-heading" style="margin-bottom: 14px;">
+                    <span class="card-icon"><i class="glyphicon glyphicon-bullhorn"></i></span>
+                    <div>
+                        <h2>{{facebook.name}}</h2>
+                        <p>Ajuste nome, ID e participantes da campanha.</p>
+                    </div>
+                </div>
+                <form action="/settings/distributions/facebook/{{facebook.pk}}/" method="POST" class="distribution-form-card" style="max-width: 620px;">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="fb-edit-name">Nome do formulário da campanha</label>
+                        <input id="fb-edit-name" type="text" class="form-control" name="name" value="{{facebook.name}}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fb-edit-id">ID do formulário da campanha</label>
+                        <input id="fb-edit-id" type="text" class="form-control" name="fb_id" value="{{facebook.fbid}}" placeholder="ID do formulário de campanha">
+                    </div>
+                    <div class="form-group">
+                        {% if user_role == "clientes" %}
+                        <label for="fb-edit-users">Corretores que receberão os leads</label>
+                        <p class="status-text" style="margin: 0 0 10px;"><strong>Atuais:</strong> {% for f in facebook.users.all %}{{f.first_name}}{% if not forloop.last %}, {% endif %}{% empty %}Nenhum selecionado{% endfor %}</p>
+                        <select id="fb-edit-users" name="users" class="form-control" multiple>
+                            {% for u in users_companies %}
+                            <option value="{{u.pk}}">{{u.first_name}}</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <label for="fb-edit-companies">Empresas que receberão os leads</label>
+                        <p class="status-text" style="margin: 0 0 10px;"><strong>Atuais:</strong> {% for f in facebook.companies.all %}{{f.name}}{% if not forloop.last %}, {% endif %}{% empty %}Nenhuma selecionada{% endfor %}</p>
+                        <select id="fb-edit-companies" name="companies" class="form-control" multiple>
+                            {% for u in users_companies %}
+                            <option value="{{u.pk}}">{{u.name}}</option>
+                            {% endfor %}
+                        </select>
+                        {% endif %}
+                    </div>
+                    <div class="form-group" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" class="distribution-primary-button"><i class="glyphicon glyphicon-floppy-disk"></i> Salvar alterações</button>
+                        <a class="distribution-secondary-button is-danger" href="?delete={{facebook.pk}}" onclick="return confirm('Excluir campanha permanentemente?')"><i class="glyphicon glyphicon-trash"></i> Excluir</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+<script>
+    {% if messages %}
+       alert('Atualizado com sucesso');
+    {% endif %}
+</script>
+{% endblock %}

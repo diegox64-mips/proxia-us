@@ -1,0 +1,138 @@
+{% csrf_token %}
+
+<div class="col-md-3 chat__register" style="padding-right: 15px; padding-left: 15px;">
+    <div class="contact-profile hidden-sm hidden-xs">
+        <p class="text-center"><strong>REGISTRE SEU ATENDIMENTO</strong></p>
+    </div>
+
+    <form class="form-horizontal" action="/chat/{{id}}/" id="contextForm" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="assignment_revision" value="{{ context.assignment_revision }}">
+        <div class="chat-form">
+            <div class="form-group">
+                <input type="text" class="form-control" name="name" placeholder="Nome Completo" value="{{context.name|default_if_none:""}}" required>
+            </div>
+            <div class="form-group">
+                <input id="phone" name="phone" value="{{context.phone|default_if_none:""}}" placeholder="Telefone" class="form-control phonenumber" type="text" required>
+            </div>
+            <div class="form-group">
+                <input name="email" value="{{context.email|default_if_none:""}}" placeholder="E-mail" id="email" class="form-control" type="text" required>
+            </div>
+            {% if user_role == "centrais" %}
+            <div class="form-group">
+                <select name="responsible" id="responsible" class="form-control">
+                    <option value="">Selecionar Empresa Responsável</option>
+                    {% for c in responsible %}
+                    <option value="{{c.pk}}" {% if context.company.pk == c.pk %}selected{% endif %}>(Responsável) {{c.name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <select name="userResponsible" id="userResponsible" class="form-control">
+                    <option value="">Selecionar Operador Responsável</option>
+                </select>
+            </div>
+            {% else %}
+            {% if user_role == "clientes" or context.company.can_transfer_leads %}
+            <div class="form-group">
+                <select name="responsible" id="responsible" class="selectpicker">
+                    <option value="">Selecionar Operador Responsável</option>
+                    {% for u in responsible %}
+                    <option value="{{u.pk}}" {% if context.responsible.pk == u.pk %}selected{% endif %}>(Responsável) {{u.first_name}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <select name="category" onchange="ShowAlert(this.selectedIndex);" id="selectCategory" class="selectpicker" required>
+                    <option value="">Selecionar Status</option>
+                    <optgroup label="Entrada">
+                        {% for c in status.top %}
+                            {% if c.name in user.central.conditions %}
+                            <option value="{{c.pk}}" {% if context.condition.pk == c.pk %}selected{% endif %}>{{c.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                    <optgroup label="Relacionamento">
+                        {% for c in status.mid %}
+                            {% if c.name in user.central.conditions %}
+                            <option value="{{c.pk}}" {% if context.condition.pk == c.pk %}selected{% endif %}>{{c.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>  
+                    <optgroup label="Oportunidades">
+                        {% for c in status.end %}
+                            {% if c.name in user.central.conditions %}
+                            <option value="{{c.pk}}" {% if context.condition.pk == c.pk %}selected{% endif %}>{{c.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                </select>
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <select name="interesting_area" class="selectpicker">
+                    <option value="">Área de interesse</option>
+                    <optgroup label="Apartamento">
+                        {% for i in interesting_area %}
+                            {% if i.area == "apartamento" %}
+                            <option value="{{i.pk}}" {% if context.interest_area.pk == i.pk %}selected{% endif %}>{{i.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                    <optgroup label="Casa">
+                        {% for i in interesting_area %}
+                            {% if i.area == "casa" %}
+                            <option value="{{i.pk}}" {% if context.interest_area.pk == i.pk %}selected{% endif %}>{{i.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>  
+                    <optgroup label="Lote">
+                        {% for i in interesting_area %}
+                            {% if i.area == "lote" %}
+                            <option value="{{i.pk}}" {% if context.interest_area.pk == i.pk %}selected{% endif %}>{{i.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                    <optgroup label="Aluguel">
+                        {% for i in interesting_area %}
+                            {% if i.area == "aluguel" %}
+                            <option value="{{i.pk}}" {% if context.interest_area.pk == i.pk %}selected{% endif %}>{{i.name}}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                </select>
+            </div>
+            {% if user_role != "centrais" %}
+                {% if schedule %}
+                    <p class="text-center">Já possuí um agendamento para a data:<br />{{schedule.publish_at}}</p>
+                {% endif %}
+                <div class="form-group">
+                    <input type="hidden" name="booking_operation_id" value="{{ booking_operation_id }}">
+                    <input type="hidden" name="booking_revision" value="{{ booking_revision }}">
+                    <input placeholder="Agenda" type='text' class="form-control datetimepickerinput" id='datetimepicker4' name="date" />
+                </div>
+            {% endif %}
+            <div class="form-group">
+                <textarea name="comments" placeholder="Observações" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+                <button class="link-info center-block" type="button" data-target="#modalInfo" data-toggle="modal">Mais Informações</button>
+            </div>
+            <div class="form-group">
+                <button onclick="ga('send', 'event', 'lead', 'lead_click__atualizar', 'atualizar_lead');" class="btn btn-lg btn-users btn-block">Atualizar</button>
+            </div>
+            {% if user.central.can_delete_lead and user_role == "clientes" %}
+            <div class="form-group text-center">
+                <button onclick="ga('send', 'event', 'lead', 'lead_click__excluir', 'excluir_lead'); $(this).attr('disabled', true); deleteLead('{{context.pk}}')" class="link-delete">Excluir Lead</button>
+            </div>
+            {% endif %}
+            {% if user_role == "operadores" and user.central.can_delete_lead and user.company.can_delete_lead %}
+            <div class="form-group text-center">
+                <button onclick="ga('send', 'event', 'lead', 'lead_click__excluir', 'excluir_lead'); $(this).attr('disabled', true); deleteLead('{{context.pk}}')" class="link-delete">Excluir Lead</button>
+            </div>
+            {% endif %}
+        </div>
+    </form>
+</div>
+<input type="hidden" value="{{context.id}}" name="pk" id="readFunction">

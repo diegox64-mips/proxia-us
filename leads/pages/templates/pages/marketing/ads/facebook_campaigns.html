@@ -1,0 +1,291 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div id="overlay" style="display: flex; justify-content: center; align-items: center; height: 100vh;">
+        <img src="{% static 'pages/images/loading.gif' %}" width="50" id="img-load" alt="">
+      </div>
+    <div class="container-fluid" id="data-container">
+        <div class="box_container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Detalhes do Negócio: {{bm.name}} </h2>
+                    <hr width="45px" />
+                    <p class="text-center">Abaixo você tem detalhes do seu Gerenciador de Anúncios e suas contas de anúncios e depois de selecionado sua conta de anúncios, você já poderá criar e editar suas campanhas</p>
+                    {% if errors|length > 0 %}
+                        {% for e in errors %}
+                            <p class="text-center" style="color: red; font-size: 1.6rem;">{{e.error.error_user_title}}: {{e.error.error_user_msg}}</p>
+                        {% endfor%}
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; border-color: #ddd; background-color: #f5f5f5;">
+                            <div>
+                                <h4 style="margin-bottom: 1.2em;">Páginas Cadastradas</h4>                           
+                            </div>
+                            <div>
+                                <button style="padding-left: 1em; padding-right: 1em; margin-top: -0.7em;" data-toggle="modal" data-target="#newPageModal" class="btn btn-default center-block btn-save">+</button>
+                            </div>
+                        </div>
+                        <div class="box_content row" style="min-height: 220px; max-height: 220px; overflow-y: scroll; padding: 1em; background-color: white;">
+                            {% if bm.owned_pages != None %}
+                                {% for p in bm.owned_pages.data %}
+                                <div class="row users-list" style="background-color: #F4F4F4; margin: 0.5em 0.5em; border-radius: 5px; padding-bottom: 0em;">
+                                    <div class="row" style="padding: 1em; 0.5em; display: flex; flex-direction: row; align-items: center;">
+                                        <div class="col-md-6">
+                                            <p style="font-size: 1.5rem; margin-bottom: 0;">{{p.name}}</p>
+                                        </div>
+                                        {% if not p.leadgen_tos_accepted %}
+                                        <div class="col-md-6 text-right">
+                                            <ul class="list-inline">
+                                                <li style="margin-top: 0.5em;">
+                                                    <a href="#" onClick="MyWindow=window.open('https://www.facebook.com/ads/leadgen/tos','MyWindow','width=1000,height=500'); return false;"><button class="btn btn-users">Aceitar os Termos</button></a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% endif %}                            
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; border-color: #ddd; background-color: #f5f5f5;">
+                            <div>
+                                <h4 style="margin-bottom: 1.2em;">Contas de Anúncios</h4>                               
+                            </div>
+                            <div>
+                                <a target="_blank" href="https://business.facebook.com/settings/ad-accounts/?business_id={{bm.id}}">
+                                    <button style="padding-left: 1em; padding-right: 1em; margin-top: -0.7em;" class="btn btn-default center-block btn-save">+</button>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="box_content row" style="min-height: 220px; max-height: 220px; overflow-y: scroll; padding: 1em; background-color: white;">
+                            {% if bm.owned_ad_accounts != None %}
+                                {% for p in bm.owned_ad_accounts.data %}
+                                <div class="row users-list" style="background-color: #F4F4F4; margin: 0.5em 0.5em; border-radius: 5px; padding-top: 0.5em; padding-bottom: 0.3em;">
+                                    <div class="col-md-6">
+                                        <p style="font-size: 1.5rem; margin-top: 1em;">{{p.name}}</p>
+                                    </div>
+                                    <div class="col-md-6 text-right" style="margin-top: 0.5em;">
+                                        <ul id="list-inline" class="list-inline">
+                                            <li><a href="?act={{p.id}}"><button {% if request.GET.act == p.id %} {% endif %} class="btn btn-settings-default {% if request.GET.act == p.id %} btn-settings-default-selected {% endif %}">{% if request.GET.act == p.id %} Selecionado {% else %} Selecionar {% endif %}</button></a></li>
+                                        </ul>
+                                    </div>
+                                    {% if p.account_status != 1 %}
+                                        <div class="col-md-12">
+                                            <hr style="height: 1px; background-color: #E3E3E3" />
+                                            {% if p.account_status == 2 %}
+                                            <p class="text-center" style="color: rgb(218, 85, 85); font-size: 1.4rem; margin-top: 1em;">Esta conta está desativada ou inativa. Isso pode ocorrer devido a violações de nossas Políticas de Publicidade, falta de atividade na conta ou desativação por um administrador da conta. <a style="color:#9e0c0c; font-size: 1.3rem;" target="_blank" href="https://www.facebook.com/accountquality">Clique aqui para corrigir!</a></p>
+                                            {% elif p.account_status == 3 %}
+                                            <p class="text-center" style="color: rgb(218, 85, 85); font-size: 1.4rem; margin-top: 1em;">
+                                                Sua conta de anúncios foi desativada. Adicione ou edite a forma de pagamento para continuar executando anúncios. <a style="color:#9e0c0c; font-size: 1.3rem;" target="_blank" href="https://business.facebook.com/ads/manager/account_settings/account_billing/?act={{p.account_id}}&pid=p1&business_id={{bm.id}}&page=account_settings&tab=account_billing_settings">Clique aqui para corrigir!</a>
+                                            </p>
+                                            {% elif p.account_status == 7 or p.account_status == 8 or p.account_status == 9 %}
+                                            <p class="text-center" style="color: rgb(218, 85, 85); font-size: 1.4rem; margin-top: 1em;">Em revisão</p>
+                                            {% else %}
+                                            <p class="text-center" style="color: rgb(218, 85, 85); font-size: 1.4rem; margin-top: 1em;">Fechada</p>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="margin: 1em;">
+                        <div class="panel panel-default">
+                            <div class="panel-heading" role="tab" id="heading_BM">
+                                <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                    <div class="col-md-6" style="padding-left: 0;">
+                                        <h5>Lista de Campanhas</h5>
+                                        <p>Selecione uma campanha para ver mais detalhe dos anúncios ou crie uma nova campanha</p>
+                                    </div>
+                                    <div class="col-md-6 text-right">
+                                        <i style="margin-left: 1em; margin-top: 1.7em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                {% if request.GET.act %}
+                                <div class="panel-body">
+                                    <div style="margin-top: 1em;" id="actButtonAdd"></div>
+                                    <div  id="campaigns_list"></div>
+                                </div>
+                                {% else %}
+                                <p class="text-center" style="margin-bottom: 2em; margin-top: 2em;">Selecione uma conta de anúncios para visualizar as campanhas</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade modal-alert" id="newCampaignModel" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 class="text-center">Criar uma campanha:</h4>
+                <form action="/bff-internal/marketing/ads/campaigns/" method="POST">
+                    {% csrf_token %}
+                    <input type="text" class="form-control" name="name" placeholder="Nome" required>
+                    <select name="objective" class="form-control" disabled required>
+                        <option selected value="LEAD_GENERATION">Geração de Cadastros</option>
+                    </select>
+                    <input type="text" class="form-control price" name="daily_budget" placeholder="Limite diário de gasto" required>
+                    <input type="hidden" value="{{request.GET.act}}" name="addaccount_id">
+                    <input type="hidden" value='["HOUSING"]' name="special_ad_categories">
+                    <input type="hidden" value="AUCTION" name="buying_type">
+                    <input type="hidden" value="{{bm.id}}" name="bm_id">
+                    <button type="submit" class="btn btn-default center-block btn-save">Cadastrar</button>
+                    <button type="button" data-dismiss="modal" class="btn btn-default center-block btn-ghost">Cancelar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="newPageModal" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4 class="text-center">Adicionar uma nova página:</h4>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <select name="page_id" class="form-control" required>
+                        <option value="">Selecione a Página</option>
+                        {% for p in pages %}
+                        <option value="{{p.id}}">{{p.name}}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" value="addPageBM" name="addPageBM">
+                    <button type="submit" class="btn btn-default center-block btn-save">Cadastrar</button>
+                    <button type="button" data-dismiss="modal" class="btn btn-default center-block btn-ghost">Cancelar</button>
+                </form>
+                <hr />
+                <p class="text-center">
+                    <a target="_blank" style="color:#333;" href="https://www.facebook.com/pages/creation/">Não tem uma página? Clique aqui!</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static 'pages/js/maskMoney.min.js' %}"></script>
+<script>
+    $(".price").maskMoney({
+        prefix: "R$ ",
+        decimal: ",",
+        thousands: "."
+    });
+</script>
+<script>
+    $(document).ready(function(){
+        $('[data-toggle= "popover"]').popover();
+        $("#overlay").hide();
+
+        if(!document.location.search.length) {
+            $("#overlay").fadeIn("slow");
+            $("#data-container").hide();
+
+            setTimeout(() => {
+                if ($("#list-inline li a:first").attr('href') != undefined) {
+                    window.location.href = $("#list-inline li a:first").attr('href');
+                } else {
+                    $("#overlay").fadeOut("slow");
+                    $("#data-container").show();
+                }
+            }, 1000);
+        }
+    })
+</script>
+<script>
+    function excludeCampaign(id) {
+        if (window.confirm("Você realmente deseja excluir a campanha?")) {
+            $.ajax({
+                url: `/bff-internal/marketing/ads/campaigns/?campaign_id=${id}`,
+                type: 'DELETE',
+                headers: {'X-CSRFToken': '{{ csrf_token }}'},
+                dataType: "json",
+                complete: function(data){
+                    window.location.reload();
+                }
+            });
+        }
+        return false;
+    }
+</script>
+<script>
+     $(".hrefClick").click(function(){
+        $('button').attr('disabled', true);
+    }); 
+</script>
+{% if request.GET.act != None %}
+    <script>
+        var addaccount_id = "{{request.GET.act}}";
+        $.ajax({
+            url: `/bff-internal/marketing/ads/campaigns/?act=${addaccount_id}`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                data = data.responseJSON;
+
+                if (data.error) {
+                    $("#campaigns_list").append(`<p class="text-center" style="color: red; font-size: 1.6rem;">${data.error.error_user_title}: ${data.error.error_user_msg}</p>`);
+                } else {
+                    if (data.campaigns && data.campaigns.data) {
+                        data.campaigns.data.forEach(function (d, index) {
+                            let objective = "Geração de Cadastros"
+                            let status = d.status == "ACTIVE" ? "Rodando"  : "Pausado";
+                            $("#campaigns_list").append(
+                                `<div class="row users-list" style="display: flex; align-items: center; flex-wrap: wrap; padding-bottom: 0.7em;">
+                                    <div class="col-md-5">
+                                        <p><strong>Nome</strong>: ${d.name}</p>
+                                        <p><strong>Objetivo</strong>: ${objective}</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p><strong>ID</strong>: ${d.id}</p>
+                                        <p><strong>Status</strong>: ${status}</p>
+                                    </div>
+                                    <div class="col-md-3 text-right" style="margin-top: 1em;">
+                                        <ul class="list-inline">
+                                            <li><a class="hrefClick" href="/marketing/ads/{{bm.id}}/campaign/${d.id}/"><button class="hrefClick btn btn-settings-default">Visualizar Campanha</button></a></li>
+                                            <li><button onclick="excludeCampaign('${d.id}')" class="btn btn-settings-default">Excluir</button></li>
+                                        </ul>
+                                    </div>
+                                </div>`
+                            );
+                        });
+                    }
+                    if (data.account_status != 1) {
+                        $("#campaigns_list").append(`<p class="text-center" style="color: red; font-size: 1.6rem;">Você só poderá administrar seus anúncios se sua conta de anúncios estiver ativa.</p>`);
+                    } else {
+                        $("#actButtonAdd").append(`<button style="margin-bottom: 1em;" data-toggle="modal" data-target="#newCampaignModel" class="btn btn-default center-block btn-save">Cadastrar Campanha</button>`);
+                    }
+                }
+            }
+        });
+    </script>
+{% endif %}
+{% endblock %}

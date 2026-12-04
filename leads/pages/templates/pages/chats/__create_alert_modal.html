@@ -1,0 +1,366 @@
+<style>
+    .modal .modal-body .button-doc {
+        background-color: #fd7f18;
+        color: white;
+        border:none;
+        font-weight: 800;
+        font-size: 1.5rem;
+        cursor: pointer;
+        border-radius: 8px;
+        min-height: 60px;
+        width: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        margin-top: 2em;
+    }
+
+    .modal .modal-body .delete {
+        background-color: #a19a9a;
+        float: right;
+        padding: 5px 11px;
+        border-radius: 50%;
+        margin-top: -14px;
+        font-size: 1rem;
+        display: flex;
+        justify-content: center;
+        max-width: 10%;
+    }
+
+    .modal .modal-body .img-doc {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: scroll;
+        padding-top: 1em;
+        padding-bottom: 1em;
+    }
+
+    @media screen and (max-width: 1100px) {
+        .modal-dialog {
+            width: 95% !important;
+        }
+    }
+
+    .qm-alert-box {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+        margin: 18px 0 8px;
+        padding: 14px 16px 14px 14px;
+        background: linear-gradient(135deg, #fff8e1 0%, #fff3cd 100%);
+        border: 1px solid #f1c40f;
+        border-left: 5px solid #f39c12;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(243, 156, 18, 0.18);
+    }
+
+    .qm-alert-box .qm-alert-icon {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #f39c12;
+        color: #fff;
+        font-size: 1.1rem;
+        box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.6);
+        animation: qmAlertPulse 1.8s infinite;
+        align-self: center;
+    }
+
+    .qm-alert-box .qm-alert-content {
+        flex: 1;
+        color: #6b4e00;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .qm-alert-box .qm-alert-content strong {
+        font-size: inherit;
+        color: #6b4e00;
+    }
+
+    .qm-alert-box .qm-alert-title {
+        display: block;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #b8860b;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .qm-alert-box .qm-alert-obs {
+        display: block;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(184, 134, 11, 0.35);
+        font-size: 14px;
+        color: #7a5b00;
+    }
+
+    .qm-alert-box .qm-alert-obs strong {
+        color: #b8860b;
+        font-size: inherit;
+        letter-spacing: 0.3px;
+    }
+
+    @keyframes qmAlertPulse {
+        0%   { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.55); }
+        70%  { box-shadow: 0 0 0 10px rgba(243, 156, 18, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); }
+    }
+</style>
+
+{% load static %}
+
+<div class="modal fade modal-alert" id="CreateAlertModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header modal-lead-history" style="overflow-y:unset !important;">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Selecione o dia e a hora para retornar a ligação.</h4>               
+            </div>
+                
+            <div class="modal-body">
+                <div class="insert-alert" style="padding:2em;">
+                    <div class="form-group">
+                        <label>Dia e Hora:</label>
+                        <input type='text' class="form-control datetimepickerinput" id="createAlert" name="date" />
+                    </div>
+                    <div class="form-group">
+                        <button onclick="$(this).attr('disabled', true); CreateAlert('{{context.pk}}', null, null);" class="btn btn-save center-block">Salvar</button>
+                    </div>
+                </div>
+            </div>
+                         
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default center-block btn-gestor" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="SalesAlertModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header modal-lead-history" style="overflow-y:unset !important;">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Parabéns pela sua venda! Coloque o dia e valor da venda</h4>               
+            </div>
+                
+            <div class="modal-body">
+                <div class="insert-alert" style="padding:2em; padding-bottom: 0;">
+                    <div class="form-group">
+                        <label>Dia e Hora:</label>
+                        <input type='text' class="form-control datetimepickerinput" id="saleDate" name="saleDate" />
+                    </div>
+                    <div class="form-group">
+                        <label>Valor da Venda:</label>
+                        <input type='text' class="form-control price" id="salePrice" name="salePrice" />
+                    </div>
+                    <div class="form-group">
+                        <label>Nome do Corretor (Quem fez a Venda):</label>
+                        <input type='text' class="form-control" id="brokerName"
+                               value="{{ user.full_name|default_if_none:'' }}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label>Chave PIX (Quem fez a Venda):</label>
+                        <input type='text' class="form-control" id="brokerPix"
+                               value="{{ user.pix_key|default_if_none:'' }}" readonly />
+                    </div>
+                    <div class="qm-alert-box" role="alert">
+                        <div class="qm-alert-icon" aria-hidden="true">
+                            <i class="fa fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="qm-alert-content">
+                            <span class="qm-alert-title">Atenção</span>
+                            Caso os dados de <strong>Nome Completo</strong> e <strong>PIX</strong> estejam divergentes, informe a equipe administrativa para o ajuste.
+                            <span class="qm-alert-obs"><strong>OBS:</strong> Todos os dados da venda são auditados.</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <button onclick="$(this).attr('disabled', true); CreateSalesDate('{{context.pk}}');" class="btn btn-save center-block">Salvar</button>
+                    </div>
+                </div>
+            </div>
+                         
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default center-block btn-ghost" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="SignatureStatusAlertModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header modal-lead-history" style="overflow-y:unset !important;">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Selecione o dia e a hora para retornar a ligação.</h4>               
+            </div>
+                
+            <div class="modal-body">
+                <div class="insert-alert" style="padding:2em;">
+                    <div class="form-group">
+                        <label>Dia e Hora:</label>
+                        <input type='text' class="form-control datetimepickerinput" id="createSignatureDate" name="date" />
+                    </div>
+                    <div class="form-group">
+                        <button onclick="$(this).attr('disabled', true); CreateAlert('{{context.pk}}', $('#createSignatureDate').val(), 'marked_signature');" class="btn btn-save center-block">Salvar</button>
+                    </div>
+                </div>
+            </div>
+                         
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default center-block btn-gestor" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="unitReservationModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Reserva de Unidade</h4>
+            </div>
+            <div class="modal-body">
+                <!-- Step 1: Reserva -->
+                <div id="step-1-reservation">
+                    <form id="formReservation">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label>Selecione o Empreendimento:</label>
+                            <select onchange="getUnits(this.value);" name="empreendimento" class="form-control">
+                                <option>Selecione seu empreendimento</option>
+                                {% for e in crm.empreendimentos %}
+                                <option value="{{e.pk}}">{{e.name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Selecione a Unidade:</label>
+                            <select id="empUnits" name="unit" class="form-control empUnits" disabled></select>
+                        </div>
+                        <div class="form-group text-center" id="insertUnit" style="display: none;">
+                            <a href="#" data-toggle="modal" data-target="#newUnitModal" class="">Não achou sua unidade? Cadastre aqui!</a><br />
+                            <a id="miurrorlink" href="" class="">Espelho de vendas</a>
+                        </div>
+                        <div class="form-group text-center">
+                            <input type="hidden" name="lead" value="{{context.pk}}">
+                            <button type="button" onclick="submitReservationStep1()" class="btn btn-save center-block">Reservar Unidade</button>
+                        </div>
+                    </form>
+                </div>
+
+            <div class="modal-footer">
+                <a style="text-decoration: none;" data-dismiss="modal">
+                    <h5 style="text-align: center ; color: black; cursor: pointer;">Fechar</h5>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade modal-alert" id="modalInfo" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" style="padding-right: 0.6em; padding-bottom: 0.4em;" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Dados Complementares</h4>
+            </div>
+            <div class="modal-body" style="min-height: 350px;">
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Tipo da renda:</label>
+                                <input type="text" class="form-control" name="type_income" value="{{context.type_income|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Renda total:</label>
+                                <input type="text" class="form-control saleprice" name="total_income" value="{{context.total_income|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Empreendimento interessado:</label>
+                                <input type="text" class="form-control" name="enterprise" value="{{context.enterprise|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Pendência no Documento:</label>
+                                <select name="doc_pend" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option {% if context.doc_pend == "sim" %} selected {% endif %} value="sim">Sim</option>
+                                    <option {% if context.doc_pend == "nao" %} selected {% endif %} value="nao">Não</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Idade:</label>
+                                <input type="text" class="form-control" name="age" value="{{context.age|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Cidade:</label>
+                                <input type="text" class="form-control" name="city" value="{{context.city|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Bairro:</label>
+                                <input type="text" class="form-control" name="neighborhood" value="{{context.neighborhood|default_if_none:''}}">
+                            </div>
+                            <div class="form-group">
+                                <label>Objetivo:</label>
+                                <select name="target" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option {% if context.target == "moradia" %} selected {% endif %} value="moradia">Moradia</option>
+                                    <option {% if context.target == "investimento" %} selected {% endif %} value="investimento">Investimento</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Tipologia:</label>
+                                <select name="tipologia" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option {% if context.tipologia == "1" %} selected {% endif %} value="1">1 Quarto</option>
+                                    <option {% if context.tipologia == "2" %} selected {% endif %} value="2">2 Quartos</option>
+                                    <option {% if context.tipologia == "3" %} selected {% endif %} value="3">3 Quartos</option>
+                                    <option {% if context.tipologia == "+" %} selected {% endif %} value="+">+ 3 Quartos</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Conceito de Lazer:</label>
+                                <select name="lazer" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option {% if context.lazer == "aberto" %} selected {% endif %} value="aberto">Aberto</option>
+                                    <option {% if context.lazer == "fechado" %} selected {% endif %} value="fechado">Fechado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Declara imposto de renda:</label>
+                                <select name="irf" class="form-control">
+                                    <option value="">Selecionar</option>
+                                    <option {% if context.irf == "sim" %} selected {% endif %} value="sim">Sim</option>
+                                    <option {% if context.irf == "nao" %} selected {% endif %} value="nao">Não</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <hr />
+                            <button type="submit" class="btn btn-save center-block" style="margin-bottom: 0;">Salvar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>          
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,25 @@
+{% load static %}
+{% load map_status_flow %}
+{% for lead in leads %}
+<div class="kanban-card kanban-card--{{ lead.condition|status_color_class }}">
+    <a onclick="setLastPage();" href="/chat/{{lead.pk}}/">
+        <div class="kanban-card__header">
+            <span class="kanban-card__name">{{lead.name|default_if_none:"Sem nome"}}</span>
+            {% if user_role != "operadores" %}
+            <span class="kanban-card__responsible">{{lead.responsible|default_if_none:"Gestor"}}</span>
+            {% endif %}
+        </div>
+        <div class="kanban-card__body">
+            <p><strong>Campanha:</strong> {{lead.campaign|truncatechars:25|default_if_none:"N/A"}}</p>
+            <p><strong>Chegada:</strong> {{lead.created_date|date:"d/m/Y H:i"}}</p>
+            <p><strong>Atualização:</strong> {{lead.modified_date|date:"d/m/Y H:i"}}</p>
+            <p><strong>TA:</strong> {{lead.get_TA}}</p>
+            <p><strong>Rating:</strong> {{lead.rating|default:"1"}}</p>
+        </div>
+        <div class="kanban-card__footer">
+            <img src="{% get_static_prefix %}pages/images/icons/{{ lead.provider }}_icon.png" width="24" alt="">
+            <span class="kanban-card__status-badge">{{lead.condition|default_if_none:"N/A"}}</span>
+        </div>
+    </a>
+</div>
+{% endfor %}

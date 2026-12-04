@@ -1,0 +1,205 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">{{empreendimento.name}}</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerencie seus empreendimento e suas unidades:</p>
+                </div>
+                <div class="col-md-12">
+                    {% include './__empreendimentosMenu.html' %}
+                </div>
+                <div class="col-md-12">
+                    <div class="status_box">
+                        <div class="box_header" style="display: flex; flex-direction: row; justify-content: space-between;">
+                            <h4>Detalhes do Empreendimento</h4>
+                        </div>
+                        <hr style="height: 1px; background-color: #E3E3E3" />
+                        <div class="row">
+                            <form action="/settings/central/empreendimentos/{{empreendimento.pk}}/" method="POST" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Nome do Empreendimento:</label>
+                                        <input type="text" class="form-control" name="name" value="{{empreendimento.name}}" required>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Nome no Registro:</label>
+                                        <input type="text" class="form-control" name="social_reason" value="{{empreendimento.social_reason}}" required>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-right: 0;">
+                                        <label>Número do Registro</label>
+                                        <input type="text" class="form-control" name="registration_id" value="{{empreendimento.registration_id}}" required>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Situação Comercial:</label>
+                                        <select name="comercial_status" class="form-control" required>
+                                            <option {% if empreendimento.comercial_status == 'lancamento' %} selected {% endif %} value="lancamento">Lançamento</option>
+                                            <option {% if empreendimento.comercial_status == 'em_obra' %} selected {% endif %} value="em_obra">Em Obra</option>
+                                            <option {% if empreendimento.comercial_status == 'pronto' %} selected {% endif %} value="pronto">Pronto</option>
+                                            <option {% if empreendimento.comercial_status == 'aluguel' %} selected {% endif %} value="aluguel">Aluguel</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-right: 0;">
+                                        <label>Status do Produto:</label>
+                                        <select name="work_status" class="form-control" required>
+                                            <option {% if empreendimento.work_status == 'construcao' %} selected {% endif %} value="construcao">Construção</option>
+                                            <option {% if empreendimento.work_status == 'pronto' %} selected {% endif %} value="pronto">Pronto</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-left: 0px; padding-right: 0;">
+                                        <label>Captador:</label>
+                                        <input type="text" class="form-control" name="pickup" value="{{empreendimento.pickup}}" required>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-left: 0;">
+                                        <label>Segmentos:</label>
+                                        <input type="text" class="form-control" name="segment" value="{{empreendimento.segment}}" required>
+                                    </div>
+                                    <div class="form-group col-md-6" style="padding-right: 0;">
+                                        <label>Tipo de Construção:</label>
+                                        <select name="construction_type" class="form-control" required>
+                                            <option {% if empreendimento.construction_type == 'horizontal' %} selected {% endif %} value="horizontal">Horizontal</option>
+                                            <option {% if empreendimento.construction_type == 'vertical' %} selected {% endif %} value="vertical">Vertical</option>
+                                            <option {% if empreendimento.construction_type == 'lotes' %} selected {% endif %} value="lotes">Lotes</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                                        <label>Característica:</label>
+                                        <textarea type="text" class="form-control" name="characteristics" id="characteristics" style="width: 100%;">{{empreendimento.characteristics}}</textarea>
+                                    </div>
+                                    <div class="form-group col-md-12" style="padding-right: 0px; padding-left: 0px;">
+                                        <label>Benefícios:</label>
+                                        <textarea type="text" class="form-control" name="benefits" id="benefits" style="width: 100%;">{{empreendimento.details}}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group col-md-9" style="padding-left: 0;">
+                                        <label>CEP:</label>
+                                        <input type="text" style="width: 100%;" id="cep" class="form-control" name="cep" value="{{empreendimento.cep}}" required>
+                                        <span id="erro_cep" style="color: red;"></span>
+                                    </div>
+                                    <div class="form-group col-md-3" style="padding-right: 0;">
+                                        <button class="btn btn-save center-block" style="padding: 5px 15px 5px 15px; font-size: 1.5rem; margin-top: 29px; width: 100%;" type="button" id="buscar_cep">Buscar</button>
+                                    </div>
+                                    <div class="form-group col-md-9" style="padding-left: 0;">
+                                        <label>Endereço:</label>
+                                        <input type="text" id="address" class="form-control" name="address" value="{{empreendimento.address}}" required>
+                                    </div>
+                                    <div class="form-group col-md-3" style="padding-right: 0;">
+                                        <label>Número:</label>
+                                        <input type="text" class="form-control" name="address_number" value="{{empreendimento.address_number}}" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Bairro:</label>
+                                        <input type="text" id="neighborhood" class="form-control" name="neighborhood" value="{{empreendimento.neighborhood}}" required>
+                                    </div>
+                                    <div class="form-group col-md-3" style="padding-left: 0;">
+                                        <label>Estado:</label>
+                                        <input type="text" class="state form-control" name="state_disabled" disabled value="{{empreendimento.state}}" required>
+                                        <input type="hidden" class="state form-control" name="state" value="{{empreendimento.state}}" required>
+                                    </div>
+                                    <div class="form-group col-md-9" style="padding-right: 0;">
+                                        <label>Cidade:</label>
+                                        <input type="text" class="city form-control" name="city_disabled" disabled value="{{empreendimento.city}}" required>
+                                        <input type="hidden" class="city form-control" name="city" value="{{empreendimento.city}}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4" style="width: 22%;">
+                                    
+                                    <div class="form-group">
+                                        <label>Logo:</label>
+                                        <img src="{{empreendimento.logo}}" alt="" class="img-responsive mauto" width="100%" style="margin-bottom: 0.5em; border-radius: 5px; height: 80px; object-fit: cover;">
+                                        <input type="file" class="form-control" name="logo">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Imagem do Empreendimento:</label>
+                                        <img src="{{empreendimento.image_url}}" alt="" class="img-responsive mauto" width="100%" style="margin-bottom: 0.5em; border-radius: 5px; height: 100px; object-fit: cover;">
+                                        <input type="file" class="form-control" name="image_url">
+                                    </div>
+                                </div> 
+                                {% if user_role == "centrais" or user_role == "clientes" or user_role == "vendas" %}
+                                <div class="col-md-12">
+                                    <hr style="height: 1px; background-color: #E3E3E3" />
+                                    <button type="submit" class="btn btn-save center-block" onclick="">Atualizar</button>
+                                    <p class="text-center">
+                                        <button onclick="confirmDeletion();" type="button" class="link-delete">Excluir</button>
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block js %}
+{% if user_role != "centrais" and user_role != "vendas" %}
+<script>
+    $(document).ready(function(){
+        $("form :input").prop("disabled", true);
+    });
+</script>
+{% endif %}
+<script>
+    $(document).ready(function(){
+        $("#cep").mask("99999-999");
+    });
+    
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    
+    $("#area").maskMoney ({
+        decimal: ",",
+    });
+
+    $(function(){
+        $("#buscar_cep").click(function(){
+            $("#buscar_cep").attr("disabled", true);
+            $("#buscar_cep").text('Carregando...')
+            $("#erro_cep").empty();
+
+            var cep = $("#cep").val().replace(/\D/g, '');
+
+            if (cep != "") {
+                var validacep = /^[0-9]{8}$/;
+                
+                if(validacep.test(cep)) {
+                    $.getJSON("https://viacep.com.br/ws/"+ cep +"/json/?callback=?", function(dados) {
+                        if (!("erro" in dados)) {
+                            $(".city").val(dados.localidade);
+                            $(".state").val(dados.uf);
+                            $("#address").val(dados.logradouro);   
+                            $("#neighborhood").val(dados.bairro);
+                        }
+                        else {
+                            $("#erro_cep").html('CEP não encontrado');
+                        }
+                    });
+                }
+            }
+
+            $("#buscar_cep").attr("disabled", false);
+            $("#buscar_cep").text('Buscar');
+        });
+    });
+
+    function confirmDeletion() {
+        if (window.confirm(`Tem certeza que deseja excluir o empreenidmento?`)) {
+            window.location = '/settings/central/empreendimentos/{{empreendimento.pk}}/?delete=true';
+
+            return true;
+        }
+        
+        return false;
+    }
+</script>
+
+{% endblock %}

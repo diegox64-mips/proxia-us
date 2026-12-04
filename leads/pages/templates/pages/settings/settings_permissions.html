@@ -1,0 +1,213 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            {% include 'pages/_menu_settings.html' %}
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Configurações</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Selecione as configurações da sua plataforma:</p>
+                </div>
+                <form action="" method="POST">
+                    {% csrf_token %}
+                    {% if user.role == "clientes" %}
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Configurações</h4>
+                            {% include 'pages/settings/__ta_control.html' with company=company compact=True %}
+                            {% if central.can_delete_lead %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a exclusão de leads.">
+                                <input type="checkbox" value="True" name="can_delete_lead" {% if company.can_delete_lead %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir as equipes a excluir leads
+                            </div>
+                            {% endif %}
+                            {% if central.can_export_reports %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a exportar seus de leads através da aba relatórios.">
+                                <input type="checkbox" value="True" name="can_export_reports" {% if company.can_export_reports %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir as equipes a exportar os leads
+                            </div>
+                            {% endif %}
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a visualizar a área de histórico do lead.">
+                                <input type="checkbox" value="True" name="can_see_lead_history" {% if company.can_see_lead_history %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir as equipes a visualizar histórico do lead
+                            </div>                            
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Facebook</h4>
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a poderem adicionar suas páginas do Facebook e criar campanhas através de nosso gerador de anúncios.">
+                                <input type="checkbox" value="True" name="fb_ads_permission" {% if company.can_use_facebook %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir corretores adicionar páginas e criação de campanhas
+                            </div>
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a exportar seus de leads através da aba relatórios.">
+                                <input type="checkbox" value="True" name="can_export_reports" {% if company.can_export_reports %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir as equipes a exportar os leads
+                            </div>
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera aos seus usuários/operadores a transferir leads entre eles.">
+                                <input type="checkbox" value="True" name="can_transfer_leads" {% if company.can_transfer_leads %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir os corretores a transfirem leads
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if user.role == "centrais" %}
+                    <div class="col-md-4">
+                        <div class="status_box">
+                            <h4>Configurações</h4>
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ligação automática para o cliente">
+                                <input onclick="openCallmodal();" type="checkbox" name="phonecall" {% if central.phone_distribuition != None %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Ligação automática para o lead
+                            </div>
+                            <div class="checkbox">
+                                <label data-container="body" data-toggle="popover" data-placement="right" data-content="Ao ativar essa permissão você libera a suas equipes a seleção de exclusão de leads.">
+                                <input type="checkbox" value="{% if central.can_delete_lead %}False{% else %}True{%endif%}" name="can_delete_lead" {% if central.can_delete_lead %}checked{% endif %}>
+                                <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                                Permitir as equipes a excluir leads
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-12">
+                        <button class="btn btn-default center-block btn-save">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade settings-modal modal-alert" id="redistribuitionModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" onclick="disableChecked('redistribution');" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Redistribuição</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <p class="text-center">Defina o tempo para redistribuir os leads.</p>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <label>Tempo em minutos:</label>
+                    <input type="number" name="redistributionTime" min="5" class="form-control">
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="margin-top: 2em">
+                    <div class="form-group">
+                        <button class="btn btn-save btn-gestor center-block" onclick="saveRedistribution();">Fechar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade settings-modal modal-alert" id="callModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" onclick="disableChecked('phonecall');" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Ligação automática</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <label>Selecionar operadores para ligar automático</label>
+                    <select class="form-control" name="selectUser" id="selectUser" multiple>
+                        {% for u in users %}
+                        <option {% if u.can_receive_phonecall %} selected {% endif %} value="{{u.pk}}">{{u.first_name}} - {{u.company.name}}</option>
+                        {% endfor %}                       
+                    </select>
+                    <span id="selectSubTitle" style="font-size: 1.4rem; margin-left: 5px;">Segure ctrl ou cmd para selecionar mais de um</span>
+                </div>
+                <div class="col-md-12" style="margin-top: 2em">
+                    <div class="form-group">
+                        <button class="btn btn-save btn-gestor center-block" onclick="saveCallDistribution();">Fechar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+<script>$('label').popover({ trigger: "hover" });</script>
+{% if messages %}
+    {% for m in messages %}
+    <script>
+        swal("Atualizado!", "Os Status foram atualizados com sucesso!", "success");
+    </script>
+    {% endfor %}
+{% endif %}
+<script>
+    $('#redistribuitionModal').modal({backdrop: 'static', keyboard: false, show: false})
+    
+    function openRedistributionModal() {
+        console.log($("input[name='redistribution']").is(":checked"));
+        if ($("input[name='redistribution']").is(":checked")) {
+            $('#redistribuitionModal').modal('show');
+        }
+    }
+
+    function openCallmodal() {
+        if ($("input[name='phonecall']").is(":checked")) {
+            $('#callModal').modal('show');
+        }
+    }
+
+    function saveRedistribution() {
+        var redistribuitionTime = $("input[name='redistributionTime']").val();
+        if (redistribuitionTime < 5) {
+            alert("Mínimo de 5 minutos...");
+            return false;
+        }
+
+        $("input[name='redistribution']").val(redistribuitionTime);
+        $('#redistribuitionModal').modal('hide');
+    }
+
+    function saveCallDistribution() {
+        let users = "";
+        let selectUser = $('#selectUser').val();
+        selectUser.map(s => {
+            if (users.length == 0) {
+                users += `${s}`;
+
+            } else {
+                users += `,${s}`;
+            }
+        });
+
+        $("input[name='phonecall']").val(users);
+        $('#callModal').modal('hide');
+    }
+
+    function disableChecked(name) {
+        $(`input[name='${name}']`).attr("checked", false);
+    }
+</script>
+{% endblock %}

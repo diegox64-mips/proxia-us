@@ -1,0 +1,317 @@
+.proxia-shell,
+.proxia-drawer {
+    --proxia-surface: #f8f8ff;
+    --proxia-ink: #26233a;
+    --proxia-muted: #585670;
+    --proxia-line: #e2e1ed;
+    --proxia-accent: #4f46e5;
+    --proxia-selected: #e6e4ff;
+    --proxia-selected-ink: #352b91;
+    --proxia-sidebar-width: 260px;
+}
+
+.proxia-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+
+.proxia-workspace {
+    min-width: 0;
+}
+
+.proxia-workspace > #content {
+    max-height: none;
+}
+
+.proxia-shell .proxia-sidebar[hidden],
+.proxia-shell .proxia-shell-button[hidden],
+.proxia-drawer .proxia-shell-button[hidden] {
+    display: none;
+}
+
+.proxia-skip:focus {
+    position: fixed !important;
+    top: 8px;
+    left: 8px;
+    z-index: 1030;
+    padding: 10px 16px;
+    background: #fff;
+    color: var(--proxia-selected-ink);
+    outline: 2px solid var(--proxia-accent);
+}
+
+.proxia-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    color: var(--proxia-ink);
+    background: linear-gradient(180deg, #eeedff 0, var(--proxia-surface) 145px);
+    border-right: 1px solid var(--proxia-line);
+    border-bottom: 1px solid var(--proxia-line);
+}
+
+.proxia-sidebar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 75px;
+    padding: 8px 14px;
+}
+
+.proxia-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: #302976;
+}
+
+.proxia-brand img {
+    display: block;
+    max-width: 125px;
+    max-height: 28px;
+    width: auto;
+    height: auto;
+    filter: brightness(0) invert(1);
+}
+
+.proxia-sidebar__nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 10px 12px;
+}
+
+.proxia-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.proxia-nav-list > li + li {
+    margin-top: 3px;
+}
+
+.proxia-nav-list--nested {
+    margin: 3px 0 6px 20px;
+    padding-left: 8px;
+    border-left: 1px solid var(--proxia-line);
+}
+
+.proxia-nav-row,
+.proxia-shell-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    border: 0;
+    color: var(--proxia-ink);
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+}
+
+.proxia-nav-row {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 22px;
+    overflow-wrap: anywhere;
+}
+
+.proxia-nav-row > span,
+.proxia-shell-button > span {
+    font-size: 14px;
+}
+
+.proxia-nav-list--nested .proxia-nav-row {
+    border-radius: 12px;
+}
+
+.proxia-nav-row:hover,
+.proxia-shell-button:hover {
+    color: var(--proxia-ink);
+    background: #eeedf6;
+    text-decoration: none;
+}
+
+.proxia-nav-row[aria-current],
+.proxia-nav-row[data-proxia-section-current],
+.proxia-nav-group[data-proxia-current-group] > summary {
+    color: var(--proxia-selected-ink);
+    background: var(--proxia-selected);
+}
+
+.proxia-nav-row[aria-current],
+.proxia-nav-row[data-proxia-section-current] {
+    box-shadow: inset 3px 0 var(--proxia-accent);
+}
+
+.proxia-nav-row[aria-current] > span,
+.proxia-nav-row[data-proxia-section-current] > span,
+.proxia-nav-group[data-proxia-current-group] > summary > span {
+    font-weight: 700;
+}
+
+.proxia-nav-icon {
+    flex: 0 0 18px;
+    text-align: center;
+}
+
+.proxia-nav-group > summary {
+    list-style: none;
+}
+
+.proxia-nav-group > summary::-webkit-details-marker {
+    display: none;
+}
+
+.proxia-nav-chevron {
+    width: 7px;
+    height: 7px;
+    margin: 0 3px 0 auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    flex-shrink: 0;
+}
+
+.proxia-nav-group[open] > summary .proxia-nav-chevron {
+    transform: rotate(45deg);
+}
+
+.proxia-sidebar__account {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--proxia-line);
+    padding: 10px;
+}
+
+.proxia-account-name,
+.proxia-account-org {
+    display: block;
+    margin: 2px 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.proxia-account-name {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.proxia-account-org {
+    font-size: 13px;
+    color: var(--proxia-muted);
+}
+
+.proxia-topbar {
+    position: relative;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 75px;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--proxia-line);
+}
+
+.proxia-shell-button {
+    justify-content: center;
+    min-width: 44px;
+    padding: 8px 12px;
+    border-radius: 22px;
+}
+
+.proxia-notifications {
+    position: relative;
+    margin-left: auto;
+}
+
+.proxia-notifications > .dropdown-menu {
+    left: auto;
+    right: 0;
+    width: min(300px, calc(100vw - 32px));
+    max-height: 65vh;
+    overflow: auto;
+}
+
+.proxia-notifications .dropdown-menu > li > a {
+    white-space: normal;
+}
+
+.proxia-sidebar :focus-visible,
+.proxia-topbar :focus-visible {
+    outline: 2px solid var(--proxia-accent);
+    outline-offset: 2px;
+}
+
+@media (min-width: 1101px) {
+    .proxia-shell--expanded {
+        grid-template-columns: var(--proxia-sidebar-width) minmax(0, 1fr);
+    }
+
+    .proxia-shell > .proxia-sidebar {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .proxia-shell > .proxia-sidebar .proxia-sidebar__nav {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+@media (max-width: 1100px) {
+    body.proxia-drawer-open {
+        overflow: hidden;
+    }
+
+    .proxia-drawer[open] {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(320px, calc(100vw - 24px));
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: var(--proxia-surface);
+        box-shadow: 8px 0 28px rgba(38, 35, 58, 0.24);
+        animation: proxia-drawer-in 160ms ease-out;
+    }
+
+    .proxia-drawer::backdrop {
+        background: rgba(38, 35, 58, 0.48);
+    }
+
+    .proxia-drawer > .proxia-sidebar {
+        height: 100%;
+    }
+
+    .proxia-drawer .proxia-sidebar__nav {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+}
+
+@keyframes proxia-drawer-in {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .proxia-drawer[open] {
+        animation: none;
+    }
+}

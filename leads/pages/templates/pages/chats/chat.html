@@ -1,0 +1,796 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block head_script%}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.12.4/css/bootstrap-select.min.css">
+<link rel="stylesheet" href="{% static 'pages/css/bootstrap-datetimepicker.min.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="chat container-fluid">
+    {% if not request.user_agent.is_mobile %}
+    {% include 'pages/chats/__register_inputs.html' %}
+    {% endif %}
+
+
+    <div class="col-md-{% if 'salesmanagement' in user.central.get_modules %}5{% else %}9{% endif%}" style="padding-left: 0px; padding-right: 0;">
+        <div class="chat__content">
+            <div class="contact-profile">
+                <div class="row">
+                    <div class="col-md-3">
+                        <button onclick="ga('send', 'event', 'lead', 'lead_click__voltar', 'voltar_home_lead'); window.location.href= `/leads/${localStorage.getItem('last_page')}`">voltar</button>
+                    </div>
+                    <div class="col-md-9">
+                        <p><strong>{{context.name|default_if_none:"Sem nome"}}</strong> {% if request.user_agent.is_mobile %}<br />{%endif%}({{context.created_date}})</p>
+                    </div>
+                </div>
+            </div>
+            <div class="messages">
+                <ul class="sessions" style="list-style: none; padding: 0; padding-left: 1em; max-height: 300px;">
+                    {% if user_role == 'clientes' or user.company.can_see_lead_history %}
+                        {% for h in history %}
+                            <li>
+                                <p><strong>{{h.created_date}}</strong></p>
+                                <p><strong>Responsável:</strong> {{h.responsible}}</p>
+                                <p><strong>Ação: </strong>{{h.change}}</p>
+                            </li>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% for c in chats %}
+                    <li>
+                        <p><strong>{{c.created_date}}</strong></p>
+                        <p class="messages__box{% if c.internal %}_internal {% endif %}">{{c.content|linebreaksbr}}</p>
+                        {% if c.media %}
+                        <p class="messages__box{% if c.internal %}_internal {% endif %}">
+                            {% if c.media|slice:"-4:" == ".ogg" %}
+                            <audio controls><source src="{{ c.media }}" type="audio/ogg"></audio>
+                            {% else %}
+                            <img src="{{c.media}}" class="img-reponsive mauto" style="max-width: 100%;" alt="">
+                            {% endif %}
+                        </p>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if context.provider == "whatsapp-bot"%}
+            <div class="chat-input">
+                <label for="file-upload" class="upload-btn">
+                    <i class="plus-icon">+</i>
+                    <input type="file" id="file-upload" accept="image/*,.pdf" />
+                </label>
+                <input type="text" id="user-input-message" placeholder="Escreva sua mensagem..." />
+                <button id="sendMessageBtn">Enviar</button>
+            
+                
+            </div>
+            {% endif %}
+        </div>
+
+        {% if not request.user_agent.is_mobile %}
+        <div class="select-provider chat__select_provider">
+            <div class="chat__select_provider-title">
+                {% if lead.provider == "fb_mkt" %}
+                <img src="{% static 'pages/images/icons/fb_mkt_icon.png' %}" width="60" alt="">
+                {% elif lead.provider == "site" %}
+                <img src="{% static 'pages/images/icons/site_icon.png' %}" width="60" alt="">
+                {% elif lead.provider == "whatsapp-bot" %}
+                <img src="{% static 'pages/images/icons/whatsapp-bot_icon.png' %}" width="60" alt="">
+                {% else %}
+                <img src="{% static 'pages/images/icons/off_icon.png' %}" width="40" alt="">
+                {% endif %}
+                <h4>Envie mensagem para este contato por outro canal</h4>
+            </div>
+            <div class="chat__select_provider-channels" style="display: flex; align-items: center;">
+                {% if context.provider != 'email'%}
+                <a onclick="ga('send', 'event', 'lead', 'lead_click__email', 'ativo_email_lead');" href="mailto:{{context.email}}" id="emailCreate">
+                    <img src="{% static 'pages/images/icons/email_icon.png' %}" width="40" alt="" style="margin-right: 5px; margin-left: 5px;">
+                </a>
+                {% endif %}
+                <a onclick="ga('send', 'event', 'lead', 'lead_click__whatsapp', 'ativo_whatsapp_lead');" target="_blank" href="https://api.whatsapp.com/send?phone=55{{context.phone}}" id="wppCreate">
+                    <img src="{% static 'pages/images/icons/whatsapp_icon.png' %}"" width="40" alt="" style="margin-right: 5px;">
+                </a>
+                <a onclick="ga('send', 'event', 'lead', 'lead_click__telefone', 'ativo_telefone_lead');" href="tel:+55{{context.phone}}">
+                    <img src="{% static 'pages/images/icons/phone_icon_active.png' %}" width="40" alt="" style="margin-right: 5px;">
+                </a>
+                <a onclick="ga('send', 'event', 'lead', 'lead_click__hangouts', 'ativo_hangouts_lead');" target="_blank" href="https://hangouts.google.com/">
+                    <img src="{% static 'pages/images/icons/hangouts_icon.png' %}" width="40" alt="">
+                </a>
+            </div>
+        </div>
+
+        {% else %}
+        <button class="btn center-block registerButton" data-toggle="modal" data-target="#registerModal">ATENDER</button>
+        {% endif %}
+    </div>
+   
+    {% if 'salesmanagement' in user.central.get_modules %}
+    <div class="col-md-4">
+        <div id="reservation">
+            <div class="chat-title" style="padding-left: 15px; padding-right: 15px;">
+                <p style="margin-bottom: 5px; margin-top: 5px; padding-left: 0px;"><strong>PRÉ-RESERVAS</strong></p>
+                <!-- <a tabindex="0" style="text-decoration: none; color:#fff; padding-right: 0;" class="btn" data-container="body" data-toggle="popover" data-placement="top" data-trigger="focus" data-content="paoksdpokaspodkpaso"><span>?</span></a> -->
+            </div>
+            <div class="chat-content">
+                <div class="row list" style="width: 100%; margin: 1em;">
+                    {% if crm.reservations %}
+                        <div style="max-height: 300px; overflow-y: auto; margin-bottom: 15px;">
+                            
+                            <div class="col-md-12" style="">
+                                {% for reservation in crm.reservations %}
+                                <p><strong>Unidade:</strong> {{reservation.unit.name}} - <strong>Número:</strong> {{reservation.unit.number}} - 
+                                    <a style="cursor: pointer; margin-right: 10px;" onclick='changeReservationUnit("{{reservation.pk}}");'>Alterar unidade</a>
+                                    {% if user_role == "clientes" or user_role == "centrais" %}
+                                    <button style="min-height: 30px; margin-left: 10px;" type="button" onclick="removeReservation('{{reservation.pk}}');" class="link-delete">Excluir</button>
+                                    {% endif %}
+                                </p>
+                                {% endfor %}
+                                <p><strong>Status da Reserva:</strong> {{crm.reservations.first.get_status_display}}</p>
+                                <p><strong>Data da reserva:</strong> {{crm.reservations.first.created_date}}</p>
+                                <hr style="border-top: 1px solid #d3d3d3;" />
+                            </div>
+                            
+                        </div>
+                        <div class="text-center">
+                            <button onclick="$('#unitReservationModal').modal('show');" class="btn btn-save center-block" style="margin-top: 0em; margin-bottom: 1em;">Adicionar Nova Reserva</button>
+                        </div>
+                    {% else %}
+                        {% if user_role != "centrais" %}
+                            <div class="text-center">
+                                <button onclick="$('#unitReservationModal').modal('show');" class="btn btn-save" style="margin: 0.5em;">
+                                    Reservar Unidade
+                                </button>
+                            </div>
+                        {% else %}
+                            <p class="text-center">Sem unidades reservadas</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if user_role == "centrais" or user_role == "clientes" %}
+            {% endif %}
+            </div>
+
+        <div id="documentation">
+            <div class="chat-title" style="padding-left: 15px; padding-right: 15px;">
+                <p style="margin-bottom: 5px; margin-top: 5px; padding-left: 0px;"><strong>DOCUMENTAÇÃO</strong></p>
+                <!-- <a tabindex="0" style="text-decoration: none; color:#fff; padding-right: 0;" class="btn" data-container="body" data-toggle="popover" data-placement="top" data-trigger="focus" data-content="paoksdpokaspodkpaso"><span>?</span></a> -->
+            </div>
+            <div class="chat-content" style="min-height: 150px;">
+                <div class="row list" style="width: 100%; {% if crm.analysis %} width: 97%; margin: 1em !important; {% endif %}">
+                    {% if crm.analysis.credit != None %}
+                        <div class="col-md-12">
+                            <p><strong>Status da Análise:</strong> {{crm.analysis.credit.get_status_display}}</p>
+                            <p><strong>Tipo de Pagamento:</strong> {{crm.analysis.credit.get_payment_type_display}}</p>
+                            <p><strong>Data de Atualização:</strong> {{crm.analysis.credit.modified_date}}</p>
+                        </div>
+                        {% if crm.analysis.credit.status == "waiting_documents" %}
+                        <div class="col-md-12" style="padding-bottom: 1em; margin-top: -1em;">
+                            <hr style="border-top: 1px solid #d3d3d3;" />
+                            <form action="/bff-internal/salesmanagement/analysis/{{crm.analysis.credit.id}}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-save center-block">Enviar para Análise</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-12">
+                            {% if not crm.analysis.credit.status == "waiting_documents" %}
+                            <hr style="border-top: 1px solid #d3d3d3;" />
+                            {% endif %}
+                            <button class="btn btn-ghost center-block" data-target="#appendDocumentation" data-toggle="modal" style="font-size: 1.6rem; margin-top: 1em; margin-bottom: 1em;">Gerenciar Compradores</button>
+                        </div>
+                    {% else %}
+                        {% if user_role != "centrais" and crm.reservations and crm.reservations|length > 0 %}
+                        <button class="btn btn-save center-block" data-toggle="modal" data-target="#creditPaymentType" style="margin-top: 1em; margin-bottom: 1em;">Criar Documentação</button>
+                        {% else %}
+                            <p class="text-center">Aguardando reserva aprovada</p>
+                        {% endif %}
+                        {% if crm.reservations|length > 1 %}
+                        <p class="text-center" style="font-size: 0.8em; color: #666; margin-top: 10px;">
+                            <em>Nota: A documentação incluirá todas as reservas ativas.</em>
+                        </p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div id="proposal">
+            <div class="chat-title" style="padding-left: 15px; padding-right: 15px;">
+                <p style="margin-bottom: 5px; margin-top: 5px;"><strong>PROPOSTA</strong></p>
+                <!-- <a tabindex="0" style="text-decoration: none; color:#fff; padding-right: 0;" class="btn" data-container="body" data-toggle="popover" data-placement="top" data-trigger="focus" data-content="paoksdpokaspodkpaso"><span>?</span></a> -->
+            </div>
+            <div class="chat-content">
+                <div class="row list" style="width: 100%; margin: 1em;">
+                {% if crm.reservations and crm.analysis.credit.is_approved %}
+                    <div class="row">
+                        {% if not crm.proposal %}
+                        <div class="col-md-12 text-center" style="padding-bottom: 0.7em;">
+                            <button class="btn btn-save" data-toggle="modal" data-target="#newProposalModal">Gerar simulação da Proposta</button>
+                            {% if crm.reservations|length > 1 %}
+                            <p style="font-size: 0.8em; color: #666; margin-top: 10px;">
+                                <em>Nota: A proposta incluirá todas as {{crm.reservations|length}} unidades reservadas.</em>
+                            </p>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="col-md-12" style="margin: 0.3em 1em;">
+                            <p><strong>Status da Proposta:</strong> {{crm.proposal.get_status_display}}</p>
+                            {% if crm.proposal.status != "in_revision" %}
+                            <p><strong>Link:</strong> <span style="font-size: 1.2rem;"><a target="_blank" href="/settings/central/proposals/{{crm.proposal.id}}">Clique aqui</a></span></p>
+                            {% endif %}
+                            {% if crm.proposal.pdf %}
+                            <p><strong>PDF:</strong> <span style="font-size: 1.2rem;">
+                                {% if crm.proposal.pdf == 'loading' %}
+                                    <span>Carregando...</span>
+                                {% else %}
+                                    <a target="_blank" href="{{crm.proposal.pdf}}">Clique aqui</a></span></p>
+                                {% endif %}
+                            {% endif %}
+                            {% if crm.proposal.status == "simulation" %}
+                                <hr style="border-top: 1px solid #d3d3d3;" />
+                                <form action="/bff-internal/salesmanagement/proposal/send-approve/{{crm.proposal.id}}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" style="margin-bottom: 0.7em; font-size: 1.8rem; min-width: 45%;" class="btn btn-save center-block">Enviar para aprovação</button>
+                                </form>
+                                <button style="margin-bottom: 0.7em; font-size: 1.8rem; min-width: 45%;" class="btn btn-ghost center-block" data-toggle="modal" data-target="#newProposalModal">Gerar simulação da Proposta</button>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-center">Aguardando reserva e documentação</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div id="contract">
+            <div class="chat-title" style="padding-left: 15px; padding-right: 15px;">
+                <p style="margin-bottom: 5px; margin-top: 5px;"><strong>CONTRATO</strong></p>
+                <!-- <a tabindex="0" style="text-decoration: none; color:#fff; padding-right: 0;" class="btn" data-container="body" data-toggle="popover" data-placement="top" data-trigger="focus" data-content="paoksdpokaspodkpaso"><span>?</span></a> -->
+            </div>
+            <div class="chat-content">
+                <div class="row list" style="width: 100%; margin: 1em; padding: 1em;">
+                {% if crm.reservations and crm.analysis.credit.is_approved and crm.proposal.status == "approved" %}
+                    <div class="row">
+                        {% if not crm.contract.base %}
+                        <button style="margin-bottom: 0.5em;" class="btn btn-save center-block" data-toggle="modal" data-target="#newContractModal">Gerar Contrato</button>
+                        {% else %}
+                        <div class="col-md-12">
+                            <p><strong>Status do Contrato:</strong> {% if crm.contract.base.status == "created" %} Aguardando análise pelo responsável da área {% else %} {{crm.contract.base.get_status_display}} {% endif %}</p>
+                            {% if crm.contract.base.status == 'signed' %}
+                            <p><strong>Link para os arquivos:</strong> <span style="font-size: 1.2rem;"><a target="_blank" href="/salesmanagement/contract/{{crm.contract.base.id}}">Clique aqui</a></span></p>
+                            {% endif %}
+                            {% if crm.contract.base.status != "created" and crm.contract.base.status != "signed" %}
+                            <hr style="border-top: 1px solid #d3d3d3;" />
+                            <form action="/salesmanagement/contract/{{crm.contract.base.id}}/" method="POST" class="text-center">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="complete">
+                                <button type="submit" class="btn btn-save center-block" style="font-size: 1.6rem; margin-top: 1em;">Marcar como Concluído</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-center">Aguardando aprovação da proposta</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% if request.user_agent.is_mobile %}
+    <div id="registerModal" class="modal fade registerModal" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" onclick="$('#registerModal').modal('hide');">&times;</button>
+                    <h4 class="modal-title">ATENDIMENTO</h4>
+                </div>
+                <div class="modal-body">
+                    {% include 'pages/chats/__register_inputs.html' %}
+                    <div class="form-group">
+                        <button type="button" style="width:100%" class="btn btn-lg btn-gestor center-block" data-toggle="modal" data-target="#changeProviderModal">Conversar com o lead</button>
+                    </div>
+                    <input type="hidden" value="{{context.id}}" name="pk" id="readFunction">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="changeProviderModal" class="modal fade registerModal" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" onclick="$('#changeProviderModal').modal('hide');">&times;</button>
+                </div>
+                <div class="modal-body chat">
+                    <div class="select-provider chat__select_provider">
+                        <div class="chat__select_provider-title">
+                            {% if lead.provider == "fb_mkt" %}
+                            <img src="{% static 'pages/images/icons/fb_mkt_icon.png' %}" width="60" alt="">
+                            {% elif lead.provider == "site" %}
+                            <img src="{% static 'pages/images/icons/site_icon.png' %}" width="60" alt="">
+                            {% else %}
+                            <img src="{% static 'pages/images/icons/off_icon.png' %}" width="60" alt="">
+                            {% endif %}
+                            <h4>Envie mensagem para este contato por outro canal</h4>
+                            <hr />
+                        </div>
+                        <div class="chat__select_provider-channels">
+                            {% if context.provider != 'email'%}
+                            <a onclick="ga('send', 'event', 'lead', 'lead_click__email', 'ativo_email_lead');" href="mailto:{{context.email}}" id="emailCreate">
+                                <img src="{% static 'pages/images/icons/email_icon.png' %}" width="60" alt="">
+                            </a>
+                            {% endif %}
+                            <a onclick="ga('send', 'event', 'lead', 'lead_click__whatsapp', 'ativo_whatsapp_lead');" target="_blank" href="https://api.whatsapp.com/send?phone=1{{context.phone}}" id="wppCreate">
+                                <img src="{% static 'pages/images/icons/whatsapp_icon.png' %}" width="60" alt="">
+                            </a>
+                            <a onclick="ga('send', 'event', 'lead', 'lead_click__telefone', 'ativo_telefone_lead');" href="tel:+1{{context.phone}}">
+                                <img src="{% static 'pages/images/icons/phone_icon_active.png' %}" width="60" alt="">
+                            </a>
+                            <a onclick="ga('send', 'event', 'lead', 'lead_click__hangouts', 'ativo_hangouts_lead');" target="_blank" href="https://hangouts.google.com/">
+                                <img src="{% static 'pages/images/icons/hangouts_icon.png' %}" width="60" alt="">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+
+{% include 'pages/chats/__create_alert_modal.html' %}
+<!-- ============================================================================================= -->
+{% include 'pages/chats/__crm_modals.html' %}
+
+{% endblock %}
+
+{% block js %}
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-select.min.js" %}"></script>
+<script src="{% static 'pages/js/maskMoney.min.js' %}"></script>
+<script>
+    $(".price").maskMoney({
+        prefix: "R$ ",
+        decimal: ",",
+        thousands: "."
+    });
+</script>
+
+<script type="text/javascript">
+
+    $(document).ready(function() {
+        
+        $('.messages').scrollTop($('.messages')[0].scrollHeight);
+
+        $('#user-input-message').keydown(function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                $('#sendMessageBtn').click();
+            }
+        });
+
+        $('#file-upload').change(function() {
+            var file = this.files[0];
+            var maxSizeBytes = 8 * 1024 * 1024;  
+
+            if (file.size <= maxSizeBytes) {
+                handleFileUpload(file);
+            } else {
+                alert('Arquivo ultrapassou o limite de 8mb por arquivo');
+            }
+        });
+
+        function handleFileUpload(file) {
+            var formData = new FormData();
+            formData.append('file', file);
+            formData.append('lead', "{{context.id}}")
+
+            $.ajax({
+                url: '/api/internal/chat/send-file-message/',
+                type: 'POST',
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function(response) {
+                    location.reload();
+                },
+                error: function(xhr, status, error) {
+                    console.log('Error during file upload:', error);
+                    alert('An error occurred while uploading the file.');
+                }
+            });
+        }
+
+        $('#sendMessageBtn').click(function() {
+            const message = $('#user-input-message').val();
+
+            if (message.length > 0) {
+
+                $.ajax({
+                    url: '/api/internal/chat/send-message/',
+                    type: 'POST',
+                    data: { lead: '{{context.id}}', message: message },
+                    dataType: 'json',
+                    success: function(data) {
+                        var div = $('.sessions');
+                        div.append(`
+                            <li>
+                                <p class="messages__box_internal">${data.message}</p>
+                            </li>
+                        `);
+
+                        $('.messages').scrollTop($('.messages')[0].scrollHeight);
+                    }
+                });
+
+                $('#user-input-message').val('');
+            }
+        });
+    });
+
+    $('.saleprice').mask("#.##0,00", {reverse: true});
+    $('.datemask').mask("00/00/0000");
+
+    function goBackPage() {
+        window.location.href= "/leads/"
+    }
+
+    $(function () {
+        $('.datetimepickerinput').datetimepicker({ locale: 'pt-Br' });
+        $('[data-toggle="popover"]').popover();
+    });
+
+    $("#wppCreate").click(function() {
+        if ($('#phone').val().length == 0){
+            alert('Digite um telefone válido para prosseguir!!');
+            return false;
+        }
+        return true;
+    });
+
+    $("#emailCreate").click(function() {
+        if ($('#email').val().length == 0){
+            alert('Digite um e-mail válido para prosseguir!!');
+            return false;
+        }
+        return true;
+    });
+    
+    $("#saveProposalSimulation").submit(() => { 
+        let canSave = true;
+        
+        $("#saveProposalSimulation :input").each(function() {
+            let input = $(this);
+            if (input.hasClass('datemask')) {
+                console.log('111');
+                if (input.val().length <= 9) {
+                    canSave = false;
+                    alert('A data não está preenchida corretamente: DD/MM/AAAA');
+                    $("#btnSaveProposalSimulation").prop('disabled', false);
+                }
+            }
+        });
+        
+        if (!canSave) {
+            return false;
+            event.preventDefault();
+        }
+        
+        return true;
+        event.preventDefault();
+    });
+
+    
+    var hasReservation = {{ crm.reservations|yesno:"true,false" }};
+    
+    function ShowAlert() {
+        if($('#selectCategory option:selected').text() === 'Retornar em Outro Horário') {
+            $('#CreateAlertModal').modal('show');
+        };
+
+        if($('#selectCategory option:selected').text() === 'Marcado para Assinar') {
+            $('#SignatureStatusAlertModal').modal('show');
+        };
+
+        if($('#selectCategory option:selected').text() === 'Comprou') {
+            if (hasReservation) {
+                $('#SalesAlertModal').modal('show');
+            } else {
+                alert('Este lead ainda não possui uma reserva. Crie uma reserva antes de registrar a venda.');
+            }
+        };
+    }
+
+    function CreateSalesDate(id) {
+        var date = $('#saleDate').val();
+        var price = $('#salePrice').val();
+        var brokerPix = $('#brokerPix').val();
+        $.ajax({
+            url: '/api/internal/create-sales/',
+            type: 'POST',
+            data:{lead:id, date:date, price:price, broker_pix:brokerPix},
+            dataType: "json",
+            success: function(data) {
+                $('#SalesAlertModal').modal('hide');
+            }
+        });
+    }
+
+    function AppendDiv() {
+        let randomDiv = (Math.random() + 1).toString(36).substring(7);
+
+        $("#conteudo").append(`
+            <div class="col-md-12" id="${randomDiv}" style="border: 1px dotted #D9D9D9; border-radius: 5px; padding: 1em; margin-top: 20px;">
+                <div>
+                <button class="btn btn-delete" onClick='removeBidder("${randomDiv}");' style="width: 26px; margin-top: -30px !important; margin: 0 auto; float: right;">X</button>
+                <form action="/bff-internal/salesmanagement/analysis/bidder/" enctype="multipart/form-data" method="POST" id="documentAnalysisForm-{{b.bidder.pk}}">
+                    {% csrf_token %}
+                    <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0em;">
+                        <label>Nome:</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0em;">
+                        <label>Telefone:</label>
+                        <input type="text" class="form-control phonenumber" name="phone" required>
+                    </div>
+                    <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0em;">
+                        <label>Email:</label>
+                        <input type="text" class="form-control" name="email" required>
+                    </div>
+                    <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0em;">
+                        <input type="hidden" name="analysis" value="{{crm.analysis.credit.id}}" />
+                        <button type="submit" class="btn btn-save center-block" style="margin-top: 10px; margin-bottom:0 !important">Salvar</button>
+                    </div>
+                </form>
+                </div>
+            </div>
+        `);
+    };
+
+    function addNewInstalment(type) {
+        let payment_type = "monthly";
+        let payment_name = "mensal";
+
+        if (type == "semestrais-div") {
+            payment_type = "semiannual";
+            payment_name = "semetral";
+        }
+        if (type == "anuais-div") {
+            payment_type = "annual";
+            payment_name = "anual";
+        }
+
+        $(`.${type}`).append(`
+            <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                <label>Valor total ${payment_name}:</label>
+                <input type="text" class="form-control saleprice" name="total_value" required>
+            </div>
+            <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                <label>Data de pagamento:</label>
+                <input type="text" class="form-control datemask" name="payment_date" required>
+            </div>
+            <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                <label>Valor de cada parcela:</label>
+                <input type="text" class="form-control saleprice" name="individual_value" required>
+            </div>
+            <div class="form-group col-md-6" style="padding-left: 0; margin-bottom: 0;">
+                <label>Qtd. de Parcelas:</label>
+                <input type="text" class="form-control" name="instalment_quantity" required>
+                <input type="hidden" name="payment_type" value="${payment_type}" required>
+            </div>
+            <div class="form-group col-md-12" style="padding-left: 0; margin-bottom: 0;">
+                <hr />
+            </div>
+        `);
+
+    }
+
+    function removeBidder(id) {
+        $(`#${id}`).remove();
+    }
+
+    function getEmpBlocks(emp) {
+        $.ajax({
+            url: `/bff-internal/salesmanagement/empreendimento/${emp}/blocks/`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                $(".empBlocks").empty();
+
+                if (data.status == 200) {
+                    data = data.responseJSON;
+                    
+                    if (data.length === 0) {
+                        $(".empBlocks").append(`<option value="">Sem blocos disponíveis</option>`);
+                        return true;
+                    }
+
+                    data.forEach(function (u, index) {
+                        $(".empBlocks").append(`<option value="${u.id}">${u.name}</option>`);
+                    });
+
+                    $('.empBlocks').attr("disabled", false);
+                }
+            }
+        });
+    }
+
+    function getUnits(emp) {
+        $.ajax({
+            url: `/bff-internal/salesmanagement/empreendimento/${emp}/units/`,
+            type: 'GET',
+            headers: {'X-CSRFToken': '{{ csrf_token }}'},
+            dataType: "json",
+            complete: function(data){
+                $(".empUnits").empty();
+                $("#insertUnit").show();
+
+                $("#unitEmpPk").val(emp);
+                $("#addNewBlock").attr("href", `/settings/central/empreendimentos/${emp}/blocks/`);
+                $("#addNewUnit").attr("action", `/settings/central/empreendimentos/${emp}/units/`);
+                $("#miurrorlink").attr("href", `/settings/central/empreendimentos/${emp}/mirror/`);
+                
+                if (data.status == 200) {
+                    data = data.responseJSON;
+
+                    getEmpBlocks(emp);
+
+                    if (data.length === 0) {
+                        $(".empUnits").append(`<option value="">Sem unidades disponíveis</option>`);
+                        return true;
+                    }
+
+                    data.forEach(function (u, index) {
+                        $(".empUnits").append(`<option value="${u.id}">${u.name}</option>`);
+                    });
+
+                    $(empUnits).attr("disabled", false);
+                }
+            }
+        });
+    }
+
+    function deleteLead(id) {
+        if(window.confirm('Deseja realmente excluir o lead?')) {
+            $.ajax({
+                url: `/chat/${id}/?delete=true`,
+                type: 'POST',
+                async: false,
+                dataType: "json",
+                complete: function(data){
+                   console.log("excluido");
+                }
+            });
+
+            window.location.href = "/leads/";
+            return true;
+        }
+
+        return false;
+    }
+
+    function removeReservation(id) {
+        if(window.confirm('Deseja realmente excluir a reserva?')) {
+            $.ajax({
+                url: `/bff-internal/salesmanagement/reservation/${id}/delete/`,
+                type: 'DELETE',
+                async: false,
+                data: { "reservation": id },
+                dataType: "json",
+                success: function(response) {
+                    window.location.href = `/chat/${response.context}/`;
+                },
+                error: function(err) {
+                    alert('Ocorreu um erro ao excluir a pré-reserva, entre em contato com o suporte.');
+                }
+            });
+
+            
+            return true;
+        }
+
+        return false;
+    }
+    
+    function changeReservationUnit(reservationId) {
+        // Store the reservation ID in a hidden field for the modal
+        $('#changeOrRemoveUnit input[name="reservation_pk"]').val(reservationId);
+        // Update the delete link
+        $('#deleteReservationLink').attr('href', `/bff-internal/salesmanagement/unit/change/?delete=True&reservation_pk=${reservationId}`);
+
+        // Preview: check for existing proposals
+        $.get(`/bff-internal/salesmanagement/unit/change/?preview=1&reservation_pk=${reservationId}`, function(data) {
+            if (data.proposal_count > 0) {
+                $('#proposalCount').text(data.proposal_count);
+                $('#proposalWarning').show();
+            } else {
+                $('#proposalWarning').hide();
+            }
+        });
+
+        $('#changeOrRemoveUnit').modal('show');
+    }
+    
+</script>
+<script>
+    $('#responsible').change(function(){
+        $('#responsibleData').show();
+        $("#userResponsible").html();
+        const company = $(this).val();
+        $.getJSON(`/settings/import/?company=${company}`, function(data) {
+            data.forEach(e => {
+                $("#userResponsible").append(`<option value="${e.pk}">${e.name}</option>`);
+            });
+        });
+    });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+<script>
+$(document).ready(function(){
+    $('.cep').mask('00000-000');
+    $('.telefone').mask('(00) 00000-0000');
+    
+    // Máscara para Renda Mensal (formato monetário)
+    $('.renda-mensal').maskMoney({
+        prefix: 'R$ ',
+        decimal: ',',
+        thousands: '.'
+    });
+
+    // ========== WIZARD: RESERVA + PRÉ-CADASTRO ==========
+    // Expostas em window porque são chamadas via onclick inline (escopo global)
+    window.submitReservationStep1 = function() {
+        var form = $('#formReservation');
+        var unit = $('#empUnits').val();
+
+        if (!unit) {
+            alert('Selecione uma unidade para continuar.');
+            return;
+        }
+
+        $.ajax({
+            url: '/bff-internal/salesmanagement/reservation/',
+            type: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            data: form.serialize(),
+            success: function(res) {
+                if (res.sucesso) {
+                    alert('Unidade reservada com sucesso!');
+                    $('#unitReservationModal').modal('hide');
+                    location.reload();
+                } else {
+                    alert('Erro: ' + (res.mensagem || 'Não foi possível reservar a unidade.'));
+                }
+            },
+            error: function(xhr) {
+                var msg = 'Erro de conexão.';
+                if (xhr.responseJSON && xhr.responseJSON.mensagem) {
+                    msg = xhr.responseJSON.mensagem;
+                }
+                alert(msg);
+            }
+        });
+    };
+
+    // Limpa avisos de erro ao reabrir o modal de reserva/pré-cadastro
+    $('#unitReservationModal').on('show.bs.modal', function () {
+        $('#alerta-cadastro').hide().removeClass('alert alert-danger').html('');
+        $('#formPrecadastroCompleto .form-group').removeClass('has-error');
+    });
+});
+</script>
+
+{% endblock %}

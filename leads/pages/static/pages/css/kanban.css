@@ -1,0 +1,164 @@
+/* ===== KANBAN MODERNO ===== */
+.kanban-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.kanban-switch { display: inline-flex; background: #ececec; border-radius: 30px; padding: 4px; }
+.kanban-switch button { border: none; background: transparent; color: #909090; font-weight: 700; font-size: 1.3rem; padding: 6px 20px; border-radius: 30px; transition: all .2s ease; cursor: pointer; }
+.kanban-switch button .glyphicon { margin-right: 6px; font-size: 1.2rem; }
+.kanban-switch button.active { background: #2013f5; color: #fff; box-shadow: 0 2px 6px rgba(32, 19, 245, .35); }
+
+.kanban-board { display: flex; overflow-x: auto; gap: 16px; padding: 8px 4px 16px; align-items: flex-start; }
+.kanban-board::-webkit-scrollbar { height: 8px; }
+.kanban-board::-webkit-scrollbar-thumb { background: #c7c7c7; border-radius: 8px; }
+
+.kanban-column { min-width: 300px; max-width: 300px; background: #fff; border: 1px solid #e6e6e6; border-radius: 12px; display: flex; flex-direction: column; max-height: calc(100vh - 240px); box-shadow: 0 4px 14px rgba(0,0,0,.05); overflow: hidden; }
+.kanban-column__header { padding: 14px 16px 12px; display: flex; justify-content: space-between; align-items: center; border-top: 4px solid #909090; background: #fafafa; }
+.kanban-column--sem-status .kanban-column__header { border-top-color: #c7c7c7; }
+.kanban-column--primeiro-contato .kanban-column__header { border-top-color: #3cbee2; }
+.kanban-column--sem-contato .kanban-column__header { border-top-color: #9aa3ab; }
+.kanban-column--agendado-visita .kanban-column__header { border-top-color: #655cff; }
+.kanban-column--visitou .kanban-column__header { border-top-color: #14b8a6; }
+.kanban-column--interessado .kanban-column__header { border-top-color: #463bf6; }
+.kanban-column--negociando .kanban-column__header { border-top-color: #fd7f18; }
+.kanban-column--proposta-enviada .kanban-column__header { border-top-color: #f59e0b; }
+.kanban-column--colhendo-documentacao .kanban-column__header { border-top-color: #f5c518; }
+.kanban-column--analise-credito .kanban-column__header { border-top-color: #9acd32; }
+.kanban-column--credito-aprovado .kanban-column__header { border-top-color: #1aa179; }
+.kanban-column--comprou .kanban-column__header { border-top-color: #2CBD67; }
+.kanban-column--nao-tem-interesse .kanban-column__header { border-top-color: #E83848; }
+.kanban-column__title { font-weight: 800; font-size: 1.35rem; color: #4a4a4a; line-height: 1.2; }
+.kanban-column__count { background: #ececec; color: #6b6b6b; font-weight: 800; font-size: 1.1rem; border-radius: 30px; padding: 2px 12px; min-width: 28px; text-align: center; }
+.kanban-column--primeiro-contato .kanban-column__count { background: #e2f4fa; color: #1f8db1; }
+.kanban-column--sem-contato .kanban-column__count { background: #f1f3f5; color: #6b7178; }
+.kanban-column--agendado-visita .kanban-column__count { background: #ebeaff; color: #483fd6; }
+.kanban-column--visitou .kanban-column__count { background: #e3f8f5; color: #0f8a7e; }
+.kanban-column--interessado .kanban-column__count { background: #e9e8fe; color: #3025eb; }
+.kanban-column--negociando .kanban-column__count { background: #fdeede; color: #c4660a; }
+.kanban-column--proposta-enviada .kanban-column__count { background: #fef3e0; color: #b9740a; }
+.kanban-column--colhendo-documentacao .kanban-column__count { background: #fdf7da; color: #a98a06; }
+.kanban-column--analise-credito .kanban-column__count { background: #f3f9e3; color: #6f9618; }
+.kanban-column--credito-aprovado .kanban-column__count { background: #e6f7f1; color: #157a5c; }
+.kanban-column--comprou .kanban-column__count { background: #e2f6ea; color: #1f9651; }
+.kanban-column--nao-tem-interesse .kanban-column__count { background: #fdeaec; color: #c52030; }
+
+.kanban-column__body { flex: 1; overflow-y: auto; padding: 12px; background: #f7f8fa; }
+.kanban-column__body::-webkit-scrollbar { width: 6px; }
+.kanban-column__body::-webkit-scrollbar-thumb { background: #d2d2d2; border-radius: 8px; }
+.kanban-column__body::-webkit-scrollbar-thumb:hover { background: #b5b5b5; }
+
+.kanban-card { position: relative; background: #fff; border: 1px solid #ececec; border-left: 4px solid #c7c7c7; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); transition: transform .15s ease, box-shadow .15s ease; }
+.kanban-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+.kanban-card--sem-status { background: #f7f8fa; border-left-color: #c7c7c7; }
+.kanban-card--primeiro-contato { background: #e2f4fa; border-left-color: #3cbee2; }
+.kanban-card--sem-contato { background: #f1f3f5; border-left-color: #9aa3ab; }
+.kanban-card--agendado-visita { background: #ebeaff; border-left-color: #655cff; }
+.kanban-card--visitou { background: #e3f8f5; border-left-color: #14b8a6; }
+.kanban-card--interessado { background: #e9e8fe; border-left-color: #463bf6; }
+.kanban-card--negociando { background: #fdeede; border-left-color: #fd7f18; }
+.kanban-card--proposta-enviada { background: #fef3e0; border-left-color: #f59e0b; }
+.kanban-card--colhendo-documentacao { background: #fdf7da; border-left-color: #f5c518; }
+.kanban-card--analise-credito { background: #f3f9e3; border-left-color: #9acd32; }
+.kanban-card--credito-aprovado { background: #e6f7f1; border-left-color: #1aa179; }
+.kanban-card--comprou { background: #eafaf0; border-left-color: #2CBD67; }
+.kanban-card--nao-tem-interesse { background: #fdeaec; border-left-color: #E83848; }
+.kanban-card a { color: inherit; text-decoration: none; display: block; }
+.kanban-card__header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.kanban-card__name { font-weight: 800; font-size: 1.4rem; color: #333; }
+.kanban-card__responsible { font-size: 1.05rem; color: #fff; background: #3cbee2; border-radius: 30px; padding: 2px 10px; white-space: nowrap; font-weight: 700; }
+.kanban-card__body p { margin: 3px 0; font-size: 1.15rem; color: #757575; }
+.kanban-card__body p strong { color: #5a5a5a; font-weight: 700; }
+.kanban-card__footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+.kanban-card__footer img { width: 22px; height: 22px; }
+.kanban-card__status-badge { font-size: 1.05rem; color: #909090; font-weight: 700; background: #f2f2f2; border-radius: 30px; padding: 2px 10px; }
+
+.kanban-column__footer { padding: 10px; text-align: center; background: #f7f8fa; border-top: 1px solid #ececec; }
+.btn-load-more { color: #2013f5; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+.btn-load-more:hover, .btn-load-more:focus { color: #1a11ae; text-decoration: none; }
+.kanban-empty { text-align: center; color: #b5b5b5; font-size: 1.2rem; padding: 24px 8px; font-style: italic; }
+
+/* ===== GROUP TABS ===== */
+.kanban-group-tabs { display: inline-flex; border: 1px solid #e6e6e6; border-radius: 12px; background: #fff; margin-bottom: 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+.kanban-group-tab { border: none; border-right: 1px solid #e6e6e6; background: transparent; color: #909090; font-weight: 700; font-size: 1.3rem; padding: 10px 22px; cursor: pointer; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.kanban-group-tab:last-child { border-right: none; }
+.kanban-group-tab:hover { color: #2013f5; background: rgba(32, 19, 245, .06); }
+.kanban-group-tab.active { color: #2013f5; background: rgba(32, 19, 245, .1); box-shadow: inset 0 -3px 0 #2013f5; }
+
+/* ===== NEW COLUMN COLORS — ENTRADA ===== */
+.kanban-column--ligacao-1 .kanban-column__header { border-top-color: #6960fa; }
+.kanban-column--ligacao-2 .kanban-column__header { border-top-color: #534ae2; }
+.kanban-column--ligacao-3 .kanban-column__header { border-top-color: #463bf6; }
+.kanban-column--ligacao-4 .kanban-column__header { border-top-color: #3025eb; }
+.kanban-column--ligacao-5 .kanban-column__header { border-top-color: #281dd8; }
+.kanban-column--nao-atendeu .kanban-column__header { border-top-color: #9aa3ab; }
+.kanban-column--perfil-curioso .kanban-column__header { border-top-color: #3cbee2; }
+.kanban-column--perfil-desqualificado .kanban-column__header { border-top-color: #6b7280; }
+.kanban-column--telefone-incorreto .kanban-column__header { border-top-color: #b0b8c1; }
+
+.kanban-column--ligacao-1 .kanban-column__count { background: #e2e0ff; color: #463bf6; }
+.kanban-column--ligacao-2 .kanban-column__count { background: #dfddfa; color: #3f36d4; }
+.kanban-column--ligacao-3 .kanban-column__count { background: #dad8fe; color: #3025eb; }
+.kanban-column--ligacao-4 .kanban-column__count { background: #d6d4fc; color: #281dd8; }
+.kanban-column--ligacao-5 .kanban-column__count { background: #d2d0fb; color: #261eaf; }
+.kanban-column--nao-atendeu .kanban-column__count { background: #f1f3f5; color: #6b7178; }
+.kanban-column--perfil-curioso .kanban-column__count { background: #e2f4fa; color: #1f8db1; }
+.kanban-column--perfil-desqualificado .kanban-column__count { background: #f0f1f3; color: #4b5563; }
+.kanban-column--telefone-incorreto .kanban-column__count { background: #f2f4f6; color: #6b7785; }
+
+/* ===== NEW COLUMN COLORS — RELACIONAMENTO ===== */
+.kanban-column--retornar-horario .kanban-column__header { border-top-color: #655cf6; }
+.kanban-column--aguardando-resposta .kanban-column__header { border-top-color: #6b63f1; }
+.kanban-column--enviar-proposta .kanban-column__header { border-top-color: #5e55f7; }
+.kanban-column--agendado-telefone .kanban-column__header { border-top-color: #655cff; }
+.kanban-column--reagendar .kanban-column__header { border-top-color: #f59e0b; }
+.kanban-column--avaliando-proposta .kanban-column__header { border-top-color: #fd7f18; }
+
+.kanban-column--retornar-horario .kanban-column__count { background: #eae9fe; color: #3228d9; }
+.kanban-column--aguardando-resposta .kanban-column__count { background: #e8e7fe; color: #4038ca; }
+.kanban-column--enviar-proposta .kanban-column__count { background: #e9e8ff; color: #2c22ce; }
+.kanban-column--agendado-telefone .kanban-column__count { background: #ebeaff; color: #483fd6; }
+.kanban-column--reagendar .kanban-column__count { background: #fef3e0; color: #b9740a; }
+.kanban-column--avaliando-proposta .kanban-column__count { background: #fdeede; color: #c4660a; }
+
+/* ===== NEW COLUMN COLORS — OPORTUNIDADES ===== */
+.kanban-column--marcado-assinar .kanban-column__header { border-top-color: #10b981; }
+.kanban-column--cancelou .kanban-column__header { border-top-color: #9ca3af; }
+.kanban-column--sem-retorno .kanban-column__header { border-top-color: #78716c; }
+.kanban-column--desistencia .kanban-column__header { border-top-color: #E83848; }
+.kanban-column--perdeu-interesse .kanban-column__header { border-top-color: #f43f5e; }
+.kanban-column--sem-condicoes .kanban-column__header { border-top-color: #ef4444; }
+.kanban-column--concorrente .kanban-column__header { border-top-color: #dc2626; }
+.kanban-column--credito-reprovado .kanban-column__header { border-top-color: #b91c1c; }
+
+.kanban-column--marcado-assinar .kanban-column__count { background: #e0fcef; color: #059669; }
+.kanban-column--cancelou .kanban-column__count { background: #f1f2f4; color: #6b7280; }
+.kanban-column--sem-retorno .kanban-column__count { background: #f2f0ef; color: #78716c; }
+.kanban-column--desistencia .kanban-column__count { background: #fdeaec; color: #c52030; }
+.kanban-column--perdeu-interesse .kanban-column__count { background: #fee2e5; color: #e11d48; }
+.kanban-column--sem-condicoes .kanban-column__count { background: #fee2e2; color: #dc2626; }
+.kanban-column--concorrente .kanban-column__count { background: #fde8e8; color: #b91c1c; }
+.kanban-column--credito-reprovado .kanban-column__count { background: #fde0e0; color: #991b1b; }
+
+/* ===== NEW CARD COLORS — ENTRADA ===== */
+.kanban-card--ligacao-1 { background: #e2e0ff; border-left-color: #6960fa; }
+.kanban-card--ligacao-2 { background: #dfddfa; border-left-color: #534ae2; }
+.kanban-card--ligacao-3 { background: #dad8fe; border-left-color: #463bf6; }
+.kanban-card--ligacao-4 { background: #d6d4fc; border-left-color: #3025eb; }
+.kanban-card--ligacao-5 { background: #d2d0fb; border-left-color: #281dd8; }
+.kanban-card--nao-atendeu { background: #f1f3f5; border-left-color: #9aa3ab; }
+.kanban-card--perfil-curioso { background: #e2f4fa; border-left-color: #3cbee2; }
+.kanban-card--perfil-desqualificado { background: #f0f1f3; border-left-color: #6b7280; }
+.kanban-card--telefone-incorreto { background: #f2f4f6; border-left-color: #b0b8c1; }
+
+/* ===== NEW CARD COLORS — RELACIONAMENTO ===== */
+.kanban-card--retornar-horario { background: #eae9fe; border-left-color: #655cf6; }
+.kanban-card--aguardando-resposta { background: #e8e7fe; border-left-color: #6b63f1; }
+.kanban-card--enviar-proposta { background: #e9e8ff; border-left-color: #5e55f7; }
+.kanban-card--agendado-telefone { background: #ebeaff; border-left-color: #655cff; }
+.kanban-card--reagendar { background: #fef3e0; border-left-color: #f59e0b; }
+.kanban-card--avaliando-proposta { background: #fdeede; border-left-color: #fd7f18; }
+
+/* ===== NEW CARD COLORS — OPORTUNIDADES ===== */
+.kanban-card--marcado-assinar { background: #e0fcef; border-left-color: #10b981; }
+.kanban-card--desistencia { background: #fdeaec; border-left-color: #E83848; }
+.kanban-card--perdeu-interesse { background: #fee2e5; border-left-color: #f43f5e; }
+.kanban-card--sem-condicoes { background: #fee2e2; border-left-color: #ef4444; }
+.kanban-card--concorrente { background: #fde8e8; border-left-color: #dc2626; }
+.kanban-card--credito-reprovado { background: #fde0e0; border-left-color: #b91c1c; }

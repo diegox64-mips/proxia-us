@@ -1,0 +1,437 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+{% load get_query_list %}
+
+{% block head_script %}
+<link rel="stylesheet" href="{% static "pages/css/bootstrap-datetimepicker.min.css" %}">
+{% endblock %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="col-md-12 box_container">
+            <div class="row">
+                <form class="form-horizontal" action="" method="GET" style="max-width: 330px; margin: 0 auto;">
+                    <div class="col-lg-6 col-md-6 col-sm-3 col-xs-12">
+                        <div class="form-group" style="margin-right: 0em;">
+                            <label>De</label>
+                            <input value="{{range_from.day}}/{{range_from.month}}/{{range_from.year}}" required name="from" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-from" type="text">
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6 col-sm-3 col-xs-12">
+                        <div class="form-group" style="margin-left: 0em;">
+                            <label>Até</label>
+                            <input value="{{range_to.day}}/{{range_to.month}}/{{range_to.year}}" required name="to" placeholder="dd/mm/yyyy" class="form-control datetimepicker dp-to" mindate="" type="text">
+                        </div>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <div class="form-group">
+                            <label>Tipo do Filtro</label>
+                            <select class="form-control" name="filterType">
+                                <option {% if request.GET.filterType == 'dataAndModification' %} selected {% endif %} value="dataAndModification">Por Data de Entrada e Data de Modificação</option>
+                                <option {% if request.GET.filterType == 'enterDate' %} selected {% endif %} value="enterDate">Por Data de Entrada</option>
+                                <option {% if request.GET.filterType == 'modifitcationDate' %} selected {% endif %} value="modifitcationDate">Por Data de Modificação</option>
+                            </select>
+                        </div>
+                    </div>
+                    {% if user_role != "operadores" %}
+                    <div class="col-lg-12 col-md-12 col-sm-3 col-xs-12">
+                        <div class="form-group">
+                            <label>{% if user_role == "centrais" %}Empresa{% else %}Operadores{% endif %}</label>
+                            <select class="form-control" name="q" multiple>
+                                {% for c in filter %}
+                                <option value="{{c.pk}}">{% if user_role == "centrais" %}{{c.name}}{% else %}{{c.first_name}}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <span style="font-size: 1.4rem; margin-left: 5px;">Segure ctrl ou cmd para selecionar mais de um</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <button style="max-width: 200px" type="submit" class="btn btn-users btn-block center-block">Filtrar</button>
+                        </div>
+                    </div>
+                    {% if user_role == "centrais" or user.company.can_export_reports %}
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <a style="max-width: 200px;" class="btn btn-default btn-block center-block" data-toggle="modal" data-target="#export_modal">Exportar Relatório</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="box reports">
+    <div class="container-fluid">
+        <div class="col-md-12 box_container" style="margin-top: 2em;">
+            <div class="row">
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads (por canal de entrada)</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <div style="width: 60%; margin: 0 auto;">
+                            <canvas id="receivedTotal"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads (por resposta)</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <div style="width: 60%; margin: 0 auto;">
+                            <canvas id="leadsAnswered"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads (por status de Entrada)</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <p class="text-center">Taxa de conversão para Relacionamento: {{conversions.top}}%</p>
+                        <div style="width: 90%; margin: 0 auto;">
+                            <canvas id="statusTop"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads (por status de Relacionamento)</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <p class="text-center">Total de conversão para Oportunidade: {{conversions.mid}}%</p>
+                        <div style="width: 90%; margin: 0 auto;">
+                            <canvas id="statusMid"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads (por status de Oportunidades)</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <p class="text-center">Total de conversão para Vendas: {{conversions.end}}%</p>
+                        <div style="width: 90%; margin: 0 auto;">
+                            <canvas id="statusEnd"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Agendamentos</strong></h5>
+                    <div class="graphic" style="width: 100%;">
+                        <div style="width: 49%; margin: 0 auto;">
+                            <canvas id="schedules"></canvas>
+                        </div>
+                    </div>
+                </div>
+                {% if user_role != "operadores" %}
+                    <div class="col-md-12 text-center">
+                        <h5><strong>Leads (recebidos) por {% if user_role == "clientes" %}operador{% else %}empresas{% endif %}</strong></h5>
+                        <div class="graphic" style="width: 100%;">
+                            <div style="width: 80%; margin: 0 auto;">
+                                <canvas id="operadorsTotal"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+                <div class="col-md-6 text-center">
+                    <h5><strong>Leads por Campanha</strong></h5>
+                    <div class="graphic">
+                        <canvas id="campanhasTotalLeads" width="50%"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Vendas por Campanha</strong></h5>
+                    <div class="graphic">
+                        <canvas id="campanhasTotalSales" width="50%"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Agendamentos por Campanha</strong></h5>
+                    <div class="graphic">
+                        <canvas id="campanhasTotalSchedules" width="50%"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Local de Trabalho</strong></h5>
+                    <div class="graphic">
+                        <canvas id="workspace_by_day" width="50%"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Total de Leads Trabalhados: {{total_leads}}</strong></h5>
+                </div>
+                <div class="col-md-6 text-center">
+                    <h5><strong>Total de leads por data de entrada: {{total_leads_per_date}}</strong></h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade settings-modal modal-alert" id="export_modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title text-center">Exportar relatório</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <p class="text-center">Enviaremos um e-mail com o link assim que estiver concluído.</p>
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                    <label>E-mail:</label>
+                    <input type="email" class="form-control" id="email">
+                </div>
+                <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" style="margin-top: 2em">
+                    <div class="form-group">
+                        <button class="btn btn-save btn-gestor center-block" id="exportButton" onclick="exportAction();">Exportar</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %} 
+
+{% block js %}
+<!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script> -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static "pages/js/moment-with-locales.js" %}"></script>
+<script src="{% static "pages/js/bootstrap-datetimepicker.min.js" %}"></script>
+<script>
+function exportAction(){
+    const email = $("#email").val();
+    if (!email) {
+        alert('Preencha o e-mail');
+        return false;
+    }
+
+    var range_from = "{{range_from.day}}";
+    var range_to = "{{range_to.day}}";
+    
+    if (!range_from && !range_to) {
+        alert("Faça o filtro para exportar");
+        return false;
+    }
+
+
+    $.ajax({
+        url: '/settings/export/?from={{range_from.day}}/{{range_from.month}}/{{range_from.year}}&to={{range_to.day}}/{{range_to.month}}/{{range_to.year}}{% if user_role == "centrais" %}&companies={{request.GET.q}}{%else%}&companies={{request.GET.q}}{% endif %}&email=' + email + '&filterType={{request.GET.filterType}}',
+        type: 'GET',
+        dataType: "json",
+        success: function(data) {
+            alert('Aguarde que será enviado para seu e-mail');
+            $('#export_modal').modal('toggle');
+        }
+    });
+}
+</script>
+<script>
+$(function () {
+    $('.datetimepicker').datetimepicker({ 
+        locale: 'pt-Br',
+        format: 'L'
+    });
+});
+function color() {
+    return 'rgba(' + (Math.floor(Math.random() * 256)) + ',' + (Math.floor(Math.random() * 256)) + ',' + (Math.floor(Math.random() * 256)) + ', 0.5)';
+}
+new Chart(document.getElementById("receivedTotal"), {
+    type: 'polarArea',
+    data: {
+        labels: ['E-mail', 'Site', 'Facebook ADS', 'Portais', 'OFF', 'Carteira Corretor', 'Instagram', 'IA Luna', 'Roleta Banca', 'WhatsApp Bot'],
+        datasets: [{
+            data: [{% for p in total_providers %} {{ p.count }}, {% endfor %}],
+            backgroundColor: [{% for p in total_providers %} color(), {% endfor %}],
+            borderWidth: 1
+        }]
+    }
+});
+</script>
+<script>
+new Chart(document.getElementById("statusTop"), {
+    type: 'bar',
+    data: {
+        labels: [{% for s in total_status_top %}"{{s.name}}",{% endfor %}],
+        datasets: [{
+            label: 'Status',
+            data: [{% for p in total_status_top %}{{p.total}},{% endfor %}],
+            backgroundColor: [{% for p in total_status_top %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    }
+});
+
+new Chart(document.getElementById("statusMid"), {
+    type: 'bar',
+    data: {
+        labels: [{% for s in total_status_mid %}"{{s.name}}",{% endfor %}],
+        datasets: [{
+            label: 'Status',
+            data: [{% for p in total_status_mid %}{{p.total}},{% endfor %}],
+            backgroundColor: [{% for p in total_status_mid %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        onClick: (e) => {
+            const canvasPosition = Chart.helpers.getRelativePosition(e, chart);
+
+            // Substitute the appropriate scale IDs
+            const dataX = chart.scales.x.getValueForPixel(canvasPosition.x);
+            const dataY = chart.scales.y.getValueForPixel(canvasPosition.y);
+            
+            console.log(dataX);
+        }
+    }
+});
+
+new Chart(document.getElementById("statusEnd"), {
+    type: 'bar',
+    data: {
+        labels: [{% for s in total_status_end %}"{{s.name}}",{% endfor %}],
+        datasets: [{
+            label: 'Status',
+            data: [{% for p in total_status_end %}{{p.total}},{% endfor %}],
+            backgroundColor: [{% for p in total_status_end %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    }
+});
+</script>
+<script>
+new Chart(document.getElementById("operadorsTotal"), {
+    type: 'bar',
+    data: {
+        labels: [{% for u in total_operador %}"{{u.name}}",{% endfor %}],
+        datasets: [{
+            label: 'Recebidos',
+            data: [{% for u in total_operador %}{{u.total_opened}},{% endfor %}],
+            backgroundColor: [{% for u in total_operador %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    }
+});
+</script>
+<script>
+new Chart(document.getElementById("leadsAnswered"), {
+    type: 'polarArea',
+    data: {
+        labels: ["Pendentes", "Visualizados", "Respondidos"],
+        datasets: [{
+            data: [{% for p in total_answered %} {{p.result}}, {% endfor %}],
+            backgroundColor: ['#e52619', '#d9c42a', '#1ab12c'],
+            borderWidth: 1
+        }]
+    }
+});
+</script>
+
+<script>
+new Chart(document.getElementById("campanhasTotalLeads"), {
+    type: 'bar',
+    data: {
+        labels: [{% for c in campaings_report.geral %}"{{c.name}}",{% endfor %}],
+        datasets: [{
+            data: [{% for c in campaings_report.geral %}{{c.total}},{% endfor %}],
+            backgroundColor: [{% for c in campaings_report.geral %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    },
+    options: {        
+        legend: {
+            display: false
+        }
+    }
+});
+
+new Chart(document.getElementById("campanhasTotalSales"), {
+    type: 'bar',
+    data: {
+        labels: [{% for c in campaings_report.sales %}"{{c.name}}",{% endfor %}],
+        datasets: [{
+            data: [{% for c in campaings_report.sales %}{{c.total}},{% endfor %}],
+            backgroundColor: [{% for c in campaings_report.sales %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    },
+    options: {        
+        legend: {
+            display: false
+        }
+    }
+});
+
+new Chart(document.getElementById("campanhasTotalSchedules"), {
+    type: 'bar',
+    data: {
+        labels: [{% for c in campaings_report.schedules %}"{{c.name}}",{% endfor %}],
+        datasets: [{
+            data: [{% for c in campaings_report.schedules %}{{c.total}},{% endfor %}],
+            backgroundColor: [{% for c in campaings_report.schedules %}color(),{% endfor %}],
+            borderWidth: 1
+        }]
+    },
+    options: {        
+        legend: {
+            display: false
+        }
+    }
+});
+new Chart(document.getElementById("schedules"), {
+    type: 'polarArea',
+    data: {
+        labels:["Total", "Efetivos"],
+        datasets: [{
+            data: [{{schedules.total}}, {{schedules.effective}}],
+            backgroundColor: ['#e52619', '#d9c42a'],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        legend: {
+            position: 'bottom',
+        }
+    }
+});
+
+new Chart(document.getElementById("workspace_by_day"), {
+    type: 'bar',
+    data: {
+      datasets: [
+        {
+            label: 'Home Office',
+            data: [
+                {% for w in workspace_history %}
+                {x: '{{w.created_date|date:"d/m/Y"}}', y: {{w.homeoffice}}},
+                {% endfor %}
+            ],
+        }, 
+        {
+            label: 'Plantão Manhã',
+            data: [
+                {% for w in workspace_history %}
+                {x: '{{w.created_date|date:"d/m/Y"}}', y: {{w.plantao_manha}}},
+                {% endfor %}
+            ],
+        }, 
+        {
+            label: 'Plantão Tarde',
+            data: [
+                {% for w in workspace_history %}
+                {x: '{{w.created_date|date:"d/m/Y"}}', y: {{w.plantao_tarde}}},
+                {% endfor %}
+            ]
+        },
+      ],
+    },
+    options: {
+        responsive: true
+    }
+});
+
+</script>
+{% endblock %}

@@ -1,0 +1,401 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section id="distribution" class="distribution-settings">
+    <div class="container-fluid">
+        <div class="distribution-panel">
+            <div class="distribution-header distribution-operators-header">
+                <div class="distribution-header-content">
+                    <p class="distribution-kicker"><i class="glyphicon glyphicon-random"></i> Configuração de leads</p>
+                    <h1>DISTRIBUIÇÃO AUTOMÁTICA</h1>
+                    <p class="distribution-subtitle">Configure como os novos leads serão encaminhados para sua equipe.</p>
+                </div>
+                <span
+                    id="distribution-status-badge"
+                    class="distribution-status {% if distribution_is_active %}is-active{% endif %}"
+                    data-label-active="{% if mode == 'roleta' %}ROLETA ATIVA{% else %}ATIVADA{% endif %}"
+                    data-label-inactive="{% if mode == 'roleta' %}ROLETA PARADA{% else %}DESATIVADA{% endif %}"
+                >
+                    <i class="glyphicon glyphicon-{% if distribution_is_active %}ok-circle{% else %}pause{% endif %}"></i>
+                    <span class="distribution-status-label">
+                        {% if distribution_is_active %}
+                            {% if mode == 'roleta' %}ROLETA ATIVA{% else %}ATIVADA{% endif %}
+                        {% else %}
+                            {% if mode == 'roleta' %}ROLETA PARADA{% else %}DESATIVADA{% endif %}
+                        {% endif %}
+                    </span>
+                </span>
+            </div>
+
+            {% if messages %}
+            <div class="distribution-messages" aria-live="polite">
+                {% for message in messages %}<div class="distribution-message {{ message.tags }}"><i class="glyphicon glyphicon-{% if message.tags == 'error' %}warning-sign{% else %}ok-circle{% endif %}"></i> {{ message }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            {% if roulette_enabled %}
+            <div class="distribution-mode-info">
+                <p class="info-title"><i class="glyphicon glyphicon-info-sign"></i> Entenda os modos de distribuição</p>
+                <div class="distribution-mode-grid">
+                    <div class="distribution-mode-item">
+                        <strong><i class="glyphicon glyphicon-transfer"></i> Distribuição Sequencial</strong>
+                        <p>O sistema distribui os leads entre os corretores escolhidos, porém a distribuição só ocorre em tempo real se esses corretores estiverem ativos (logados) no sistema.</p>
+                    </div>
+                    <div class="distribution-mode-item">
+                        <strong><i class="glyphicon glyphicon-screenshot"></i> Roleta Manual de Leads</strong>
+                        <p>Distribui leads elegíveis da carteira do gestor, seguindo as posições configuradas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="distribution-tabs" aria-label="Modo de distribuição">
+                <a href="?mode=sequencial" class="distribution-tab {% if mode != 'roleta' %}is-selected{% endif %}">
+                    <i class="glyphicon glyphicon-transfer"></i> Distribuição Sequencial
+                </a>
+                <a href="?mode=roleta" class="distribution-tab {% if mode == 'roleta' %}is-selected{% endif %}">
+                    <i class="glyphicon glyphicon-screenshot"></i> Roleta Manual de Leads
+                </a>
+            </nav>
+            {% endif %}
+
+            {% if mode == 'roleta' and roulette_enabled %}
+                {% if selected_company %}
+                <div class="distribution-card ta-distribution-card">
+                    {% include 'pages/settings/__ta_control.html' with company=selected_company %}
+                </div>
+                {% endif %}
+                <div class="distribution-intro roulette-intro">
+                    <strong><i class="glyphicon glyphicon-info-sign"></i> Como funciona?</strong>
+                    <p>Leads elegíveis de hoje entram pela carteira do gestor. Se um slot estiver vazio ou inativo, o lead permanece com o gestor.</p>
+                </div>
+
+                {% if user_role == 'clientes' %}
+                <form action="/settings/distributions/operators/" method="POST" class="roulette-form" id="roulette-priorities-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="roleta">
+                    <input type="hidden" name="action" value="save_priorities">
+                    <input type="hidden" name="roulette_version" value="{{ roulette.version|default:0 }}">
+                    <div class="distribution-section-heading">
+                        <div>
+                            <span class="step-number">1</span>
+                            <div><h2>Escolha as prioridades</h2><p>Cada posição é um slot independente e pode repetir o corretor quando necessário.</p></div>
+                        </div>
+                    </div>
+                    <div class="priority-list" id="priority-list">
+                        {% for row in priority_rows %}
+                        <label class="priority-row" data-priority-row>
+                            <input type="hidden" name="priority_positions" value="{{ row.position }}">
+                            <span class="priority-badge">P{{ row.position }}</span>
+                            <span class="priority-label">
+                                Prioridade {{ row.position }}
+                                <span class="priority-marker-slot">
+                                    {% include 'pages/distributions/__last_initial_delivery.html' %}
+                                </span>
+                            </span>
+                            <div class="priority-operator-control">
+                                <select name="priority_users" class="form-control">
+                                    <option value="">Slot vazio — lead fica com o gestor</option>
+                                    {% for operator in operators %}
+                                    <option value="{{ operator.pk }}" {% if row.operator_id == operator.pk %}selected{% endif %}>{{ operator.first_name|default:operator.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="button" class="distribution-secondary-button priority-remove-button" data-remove-priority>Remover</button>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="add-priority-button" id="add-priority">
+                        <i class="glyphicon glyphicon-plus" aria-hidden="true"></i> Incluir Corretor
+                    </button>
+                    <template id="priority-row-template">
+                        <label class="priority-row" data-priority-row>
+                            <input type="hidden" name="priority_positions" value="__POSITION__">
+                            <span class="priority-badge">P__POSITION__</span>
+                            <span class="priority-label">Prioridade __POSITION__</span>
+                            <div class="priority-operator-control">
+                                <select name="priority_users" class="form-control">
+                                    <option value="">Slot vazio — lead fica com o gestor</option>
+                                    {% for operator in operators %}
+                                    <option value="{{ operator.pk }}">{{ operator.first_name|default:operator.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="button" class="distribution-secondary-button priority-remove-button" data-remove-priority>Remover</button>
+                        </label>
+                    </template>
+                    <div class="cycle-preview" aria-label="Ciclo da roleta">
+                        <span>P1</span><i class="glyphicon glyphicon-arrow-right"></i><span>P2</span><i class="glyphicon glyphicon-arrow-right"></i><span>...</span><i class="glyphicon glyphicon-arrow-right"></i><span>P15+</span><i class="glyphicon glyphicon-refresh"></i>
+                    </div>
+                </form>
+                {% include 'pages/distributions/__roulette_summary.html' %}
+                <div class="roulette-actions-row">
+                    <div class="roulette-action-form">
+                        <div class="distribution-button-row">
+                            <button type="submit" form="roulette-priorities-form" class="distribution-primary-button"
+                                    {% if not roulette_schedule.can_adjust %}disabled{% endif %}>
+                                <i class="glyphicon glyphicon-floppy-disk"></i> SALVAR PRIORIDADES
+                            </button>
+                        </div>
+                    </div>
+
+                    <form
+                        action="/settings/distributions/operators/"
+                        method="POST"
+                        class="roulette-form roulette-control-form roulette-action-form"
+                        data-roulette-active="{% if roulette and roulette.is_active %}true{% else %}false{% endif %}"
+                    >
+                        {% csrf_token %}
+                        <input type="hidden" name="mode" value="roleta">
+                        <input type="hidden" name="action" value="{% if roulette and roulette.is_active %}stop_roulette{% else %}start_roulette{% endif %}">
+                        <input type="hidden" name="roulette_version" value="{{ roulette.version|default:0 }}">
+                        <div class="distribution-button-row">
+                            <button
+                                type="submit"
+                                class="distribution-roulette-button{% if roulette and roulette.is_active %} is-active{% endif %}"
+                                {% if not roulette or not roulette_schedule.can_adjust and not roulette.is_active %}disabled{% endif %}
+                            >
+                                <i class="glyphicon {% if roulette and roulette.is_active %}glyphicon-stop{% else %}glyphicon-play-circle{% endif %}" aria-hidden="true"></i>
+                                <span class="distribution-roulette-button-label">
+                                    {% if roulette and roulette.is_active %}PARAR ROLETA{% else %}INICIAR ROLETA{% endif %}
+                                </span>
+                            </button>
+                        </div>
+                        {% if not roulette %}
+                        <p class="roulette-control-hint">Salve as prioridades para liberar a roleta.</p>
+                        {% endif %}
+                    </form>
+                </div>
+                {% else %}
+                <div class="distribution-section-heading">
+                    <div><span class="step-number">1</span><div><h2>Escolha a Equipe</h2><p>As Equipes disponíveis foram ativadas pelo administrador.</p></div></div>
+                </div>
+                <form action="/settings/distributions/operators/" method="GET" class="company-selector-form">
+                    <input type="hidden" name="mode" value="roleta">
+                    <label for="roulette-company">Equipe que Receberá a Distribuição</label>
+                    <select id="roulette-company" name="company" class="form-control" onchange="this.form.submit()">
+                        <option value="">Selecione uma Equipe</option>
+                        {% for company in roulette_companies %}
+                        <option value="{{ company.pk }}" {% if selected_company.pk == company.pk %}selected{% endif %}>{{ company.name }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% if selected_company %}
+                <form action="/settings/distributions/operators/" method="POST" class="roulette-form" id="roulette-priorities-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="mode" value="roleta">
+                    <input type="hidden" name="action" value="save_priorities">
+                    <input type="hidden" name="roulette_version" value="{{ roulette.version|default:0 }}">
+                    <input type="hidden" name="company" value="{{ selected_company.pk }}">
+                    <div class="distribution-section-heading">
+                        <div><span class="step-number">2</span><div><h2>Escolha os Corretores</h2><p>Adicione quantos slots precisar, repetindo corretores para ajustar o peso da roleta.</p></div></div>
+                    </div>
+                    <div class="priority-list" id="priority-list">
+                        {% for row in priority_rows %}
+                        <label class="priority-row" data-priority-row>
+                            <input type="hidden" name="priority_positions" value="{{ row.position }}">
+                            <span class="priority-badge">P{{ row.position }}</span>
+                            <span class="priority-label">
+                                Prioridade {{ row.position }}
+                                <span class="priority-marker-slot">
+                                    {% include 'pages/distributions/__last_initial_delivery.html' %}
+                                </span>
+                            </span>
+                            <div class="priority-operator-control">
+                                <select name="priority_users" class="form-control">
+                                    <option value="">Slot vazio — lead fica com o gestor</option>
+                                    {% for operator in operators %}
+                                    <option value="{{ operator.pk }}" {% if row.operator_id == operator.pk %}selected{% endif %}>{{ operator.first_name|default:operator.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="button" class="distribution-secondary-button priority-remove-button" data-remove-priority>Remover</button>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <button type="button" class="add-priority-button" id="add-priority">
+                        <i class="glyphicon glyphicon-plus" aria-hidden="true"></i> Incluir Corretor
+                    </button>
+                    <template id="priority-row-template">
+                        <label class="priority-row" data-priority-row>
+                            <input type="hidden" name="priority_positions" value="__POSITION__">
+                            <span class="priority-badge">P__POSITION__</span>
+                            <span class="priority-label">Prioridade __POSITION__</span>
+                            <div class="priority-operator-control">
+                                <select name="priority_users" class="form-control">
+                                    <option value="">Slot vazio — lead fica com o gestor</option>
+                                    {% for operator in operators %}
+                                    <option value="{{ operator.pk }}">{{ operator.first_name|default:operator.username }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button type="button" class="distribution-secondary-button priority-remove-button" data-remove-priority>Remover</button>
+                        </label>
+                    </template>
+                </form>
+                {% include 'pages/distributions/__roulette_summary.html' %}
+                <div class="roulette-actions-row">
+                    <div class="roulette-action-form">
+                        <div class="distribution-button-row">
+                            <button type="submit" form="roulette-priorities-form" class="distribution-primary-button"
+                                    {% if not roulette_schedule.can_adjust %}disabled{% endif %}>
+                                <i class="glyphicon glyphicon-floppy-disk"></i> SALVAR PRIORIDADES
+                            </button>
+                        </div>
+                    </div>
+
+                    <form
+                        action="/settings/distributions/operators/"
+                        method="POST"
+                        class="roulette-form roulette-control-form roulette-action-form"
+                        data-roulette-active="{% if roulette and roulette.is_active %}true{% else %}false{% endif %}"
+                    >
+                        {% csrf_token %}
+                        <input type="hidden" name="mode" value="roleta">
+                        <input type="hidden" name="action" value="{% if roulette and roulette.is_active %}stop_roulette{% else %}start_roulette{% endif %}">
+                        <input type="hidden" name="roulette_version" value="{{ roulette.version|default:0 }}">
+                        <input type="hidden" name="company" value="{{ selected_company.pk }}">
+                        <div class="distribution-button-row">
+                            <button
+                                type="submit"
+                                class="distribution-roulette-button{% if roulette and roulette.is_active %} is-active{% endif %}"
+                                {% if not roulette or not roulette_schedule.can_adjust and not roulette.is_active %}disabled{% endif %}
+                            >
+                                <i class="glyphicon {% if roulette and roulette.is_active %}glyphicon-stop{% else %}glyphicon-play-circle{% endif %}" aria-hidden="true"></i>
+                                <span class="distribution-roulette-button-label">
+                                    {% if roulette and roulette.is_active %}PARAR ROLETA{% else %}INICIAR ROLETA{% endif %}
+                                </span>
+                            </button>
+                        </div>
+                        {% if not roulette %}
+                        <p class="roulette-control-hint">Salve as prioridades para liberar a roleta.</p>
+                        {% endif %}
+                    </form>
+                </div>
+                {% endif %}
+                {% endif %}
+            {% else %}
+                <div class="distribution-intro">
+                    <strong><i class="glyphicon glyphicon-transfer"></i> Distribuição sequencial</strong>
+                    <p>Os leads são distribuídos em ordem entre as opções marcadas abaixo.</p>
+                </div>
+                <div class="distribution-grid">
+                    <div class="distribution-card distribution-toggle-card">
+                        <span class="card-icon"><i class="glyphicon glyphicon-off"></i></span>
+                        <h2>Ativar distribuição</h2>
+                        <p>Controle se os leads devem ser encaminhados automaticamente.</p>
+                        {% if operation.on_duty %}
+                        <a class="distribution-secondary-button is-danger" href="?duty=0"><i class="glyphicon glyphicon-pause"></i> Desativar</a>
+                        {% else %}
+                        <a class="distribution-primary-button" href="?duty=1"><i class="glyphicon glyphicon-play"></i> Ativar</a>
+                        {% endif %}
+                    </div>
+                    <div class="distribution-card distribution-options-card">
+                        <div class="card-heading"><span class="card-icon"><i class="glyphicon glyphicon-user"></i></span><div><h2>{% if user_role == 'clientes' %}Corretores participantes{% else %}Companies participantes{% endif %}</h2><p>Marque quem recebe leads automaticamente.</p></div></div>
+                        <form action="/settings/distributions/operators/" method="POST">
+                            {% csrf_token %}
+                            <div class="editable-list">
+                                {% for item in users %}
+                                <label class="editable-list-item selectable-item">
+                                    <input type="checkbox" value="{{ item.pk }}" name="{% if user_role == 'clientes' %}users{% else %}companies{% endif %}" {% if item.on_duty %}checked="checked"{% endif %}>
+                                    <span class="item-check"><i class="glyphicon glyphicon-ok"></i></span>
+                                    <span class="item-icon"><i class="glyphicon glyphicon-{% if user_role == 'clientes' %}user{% else %}briefcase{% endif %}"></i></span>
+                                    <strong>{% if user_role == 'clientes' %}{{ item.first_name|default:item.username }}{% else %}{{ item.name }}{% endif %}</strong>
+                                </label>
+                                {% empty %}<p class="empty-state">Nenhuma opção disponível.</p>{% endfor %}
+                            </div>
+                            <button type="submit" class="distribution-primary-button"><i class="glyphicon glyphicon-floppy-disk"></i> Salvar seleção</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block js %}
+<script>
+(function () {
+    var priorityList = document.getElementById('priority-list');
+    var addPriorityButton = document.getElementById('add-priority');
+    var priorityTemplate = document.getElementById('priority-row-template');
+    var hasUnsavedChanges = false;
+    var isSubmitting = false;
+
+    document.addEventListener('input', function (event) {
+        if (event.target.closest('#distribution form')) {
+            hasUnsavedChanges = true;
+        }
+    });
+
+    document.addEventListener('change', function (event) {
+        if (event.target.closest('#distribution form')) {
+            hasUnsavedChanges = true;
+        }
+        if (event.target.matches('select[name="priority_users"]')) {
+            var row = event.target.closest('[data-priority-row]');
+            var marker = row && row.querySelector('[data-last-initial-delivery]');
+            if (marker) {
+                marker.hidden = marker.dataset.operatorId !== event.target.value;
+            }
+        }
+    });
+
+    document.addEventListener('submit', function (event) {
+        if (event.target.closest('#distribution form')) {
+            isSubmitting = true;
+        }
+    }, true);
+
+    function renumberPriorities() {
+        var rows = priorityList.querySelectorAll('[data-priority-row]');
+
+        Array.prototype.forEach.call(rows, function (row, index) {
+            var position = index + 1;
+            row.querySelector('input[name="priority_positions"]').value = position;
+            row.querySelector('.priority-badge').textContent = 'P' + position;
+            row.querySelector('.priority-label').textContent = 'Prioridade ' + position;
+        });
+    }
+
+    if (priorityList && addPriorityButton && priorityTemplate) {
+        addPriorityButton.addEventListener('click', function () {
+            hasUnsavedChanges = true;
+            var position = priorityList.querySelectorAll('[data-priority-row]').length + 1;
+            var rowHtml = priorityTemplate.innerHTML.replace(/__POSITION__/g, position);
+            priorityList.insertAdjacentHTML('beforeend', rowHtml);
+            renumberPriorities();
+        });
+
+        priorityList.addEventListener('click', function (event) {
+            if (event.target.hasAttribute('data-remove-priority')) {
+                hasUnsavedChanges = true;
+                event.target.closest('[data-priority-row]').remove();
+                renumberPriorities();
+            }
+        });
+    }
+
+    var forms = document.querySelectorAll('.roulette-control-form');
+
+    Array.prototype.forEach.call(forms, function (form) {
+        form.addEventListener('submit', function () {
+            var button = form.querySelector('.distribution-roulette-button');
+            button.classList.add('is-loading');
+        });
+    });
+
+    window.setInterval(function () {
+        if (
+            document.visibilityState !== 'visible'
+            || hasUnsavedChanges
+            || isSubmitting
+        ) {
+            return;
+        }
+
+        window.location.reload();
+    }, 30000);
+}());
+</script>
+{% endblock %}

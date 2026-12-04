@@ -1,0 +1,11 @@
+{% if row.is_last_initial_delivery %}
+<span class="roulette-last-delivery"
+      data-last-initial-delivery
+      data-operator-id="{{ row.operator_id }}"
+      role="img"
+      aria-label="Ultimo corretor que recebeu um novo lead pela roleta"
+      title="Ultima entrega de novo lead pela roleta">
+    <i class="glyphicon glyphicon-earphone" aria-hidden="true"></i>
+    <i class="glyphicon glyphicon-arrow-right" aria-hidden="true"></i>
+</span>
+{% endif %}

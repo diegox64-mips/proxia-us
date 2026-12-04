@@ -1,0 +1,35 @@
+{% extends 'pages/layout.html' %}
+{% load static %} 
+
+{% block content %}
+<section class="training">
+    <div class="container-fluid">
+        <div class="col-md-12">
+            <div class="training__home">
+                <div class="col-md-12 training__home-left">
+                    <div class="col-md-6">
+                        <div class="training_box text-center">
+                            <h3>Corretores<br />de Imóveis</h3>
+                            <a href="/training/broker/1/" class="btn btn-users">Começar Agora</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="training_box text-center">
+                            <h3>Imobiliárias</h3>
+                            <a href="/training/imob/1/" class="btn btn-users">Começar Agora</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" style="padding-left: 0; padding-right: 0;">
+                    <img src="{% static 'pages/images/training_footer.jpg' %}" class="img-responsive mauto" alt="">
+                </div>
+                <div class="col-md-12" style="background-color: #C5C5C5; padding-top: 1em; padding-bottom: 1em;">
+                    <p class="text-center"><strong style="font-size: 1.5rem !important;">NOSSO HORÁRIO DE ATENDIMENTO AO SUPORTE É DAS 9H ÀS 18H DE SEGUNDA À SEXTA-FEIRA VIA WHATSAPP, E-MAIL (CLIENTES@PROXIA.LOCAL) OU CHAT NA PLATAFORMA.</strong></p>
+                    <p class="text-center">Você pode acessar os canais de contato de Whatsapp diretamente pela plataforma na aba de "treinamento" no módulo 1, os mesmos são exclusivos aos assinantes PROXIA</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

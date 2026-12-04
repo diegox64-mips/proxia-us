@@ -1,0 +1,127 @@
+{% extends 'pages/layout.html' %}
+{% load static %}
+
+{% block content %}
+<section id="distribution" class="distribution-settings">
+    <div class="container-fluid">
+        <div class="distribution-panel">
+            <div class="distribution-header distribution-operators-header">
+                <div class="distribution-header-content">
+                    <p class="distribution-kicker"><i class="glyphicon glyphicon-globe"></i> Site</p>
+                    <h1>DISTRIBUIÇÃO POR SITE</h1>
+                    <p class="distribution-subtitle">Cadastre landing pages e configure quem recebe os leads vindos do seu site.</p>
+                </div>
+                {% if user_role == "clientes" %}
+                <span class="distribution-status {% if user.company.landingpages_on_duty %}is-active{% endif %}">
+                    <i class="glyphicon glyphicon-{% if user.company.landingpages_on_duty %}ok-circle{% else %}pause{% endif %}"></i>
+                    <span class="distribution-status-label">
+                        {% if user.company.landingpages_on_duty %}ATIVA{% else %}DESATIVADA{% endif %}
+                    </span>
+                </span>
+                {% else %}
+                <span class="distribution-status {% if user.central.landingpages_on_duty %}is-active{% endif %}">
+                    <i class="glyphicon glyphicon-{% if user.central.landingpages_on_duty %}ok-circle{% else %}pause{% endif %}"></i>
+                    <span class="distribution-status-label">
+                        {% if user.central.landingpages_on_duty %}ATIVA{% else %}DESATIVADA{% endif %}
+                    </span>
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="distribution-grid">
+                <div class="distribution-card distribution-toggle-card">
+                    <span class="card-icon"><i class="glyphicon glyphicon-off"></i></span>
+                    <h2>Ativar distribuição</h2>
+                    <p class="status-text">Controle se os leads de landing pages devem ser distribuídos automaticamente.</p>
+                    {% if user_role == "clientes" %}
+                        {% if user.company.landingpages_on_duty %}
+                        <a class="distribution-secondary-button is-danger" href="?duty=0"><i class="glyphicon glyphicon-pause"></i> Desativar</a>
+                        {% else %}
+                        <a class="distribution-primary-button" href="?duty=1"><i class="glyphicon glyphicon-play"></i> Ativar</a>
+                        {% endif %}
+                    {% else %}
+                        {% if user.central.landingpages_on_duty %}
+                        <a class="distribution-secondary-button is-danger" href="?duty=0"><i class="glyphicon glyphicon-pause"></i> Desativar</a>
+                        {% else %}
+                        <a class="distribution-primary-button" href="?duty=1"><i class="glyphicon glyphicon-play"></i> Ativar</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="distribution-card">
+                    <div class="card-heading">
+                        <span class="card-icon"><i class="glyphicon glyphicon-plus-sign"></i></span>
+                        <div>
+                            <h2>Cadastrar formulário</h2>
+                            <p>Informe nome, URL e quem recebe os leads.</p>
+                        </div>
+                    </div>
+                    <form action="/settings/distributions/landingpage/" method="POST" class="distribution-form-card" style="margin-top: 18px;">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="lp-name">Nome da Landing Page</label>
+                            <input id="lp-name" type="text" class="form-control" name="name" placeholder="Ex.: Página de Captura Norte" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lp-url">URL da Landing Page</label>
+                            <input id="lp-url" type="text" class="form-control" name="url" placeholder="https://..." required>
+                        </div>
+                        <div class="form-group">
+                            {% if user_role == "clientes" %}
+                            <label for="lp-users">Corretores que receberão os leads</label>
+                            <select id="lp-users" name="users" class="form-control" multiple>
+                                {% for u in users_companies %}
+                                <option value="{{u.pk}}">{{u.first_name}}</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <label for="lp-companies">Empresas que receberão os leads</label>
+                            <select id="lp-companies" name="companies" class="form-control" multiple required>
+                                {% for u in users_companies %}
+                                <option value="{{u.pk}}">{{u.name}}</option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="distribution-primary-button"><i class="glyphicon glyphicon-floppy-disk"></i> Salvar formulário</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="distribution-section">
+                <h2 class="section-title"><i class="glyphicon glyphicon-list"></i> Formulários cadastrados</h2>
+                {% if landingpages %}
+                <table class="distribution-table">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>URL</th>
+                            <th>Token</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for l in landingpages %}
+                        <tr>
+                            <td>{{l.name}}</td>
+                            <td><a href="{{l.url}}" target="_blank" rel="noopener">{{l.url}}</a></td>
+                            <td><code>{{l.token}}</code></td>
+                            <td class="actions">
+                                <a class="btn-action btn-edit" href="/settings/distributions/landingpage/{{l.pk}}/" title="Editar"><i class="glyphicon glyphicon-pencil"></i> Editar</a>
+                                <a class="btn-action btn-delete" href="?delete={{l.pk}}" title="Excluir" onclick="return confirm('Excluir formulário?')"><i class="glyphicon glyphicon-trash"></i> Excluir</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="distribution-empty">
+                    <i class="glyphicon glyphicon-inbox"></i>
+                    <p>Nenhum formulário cadastrado ainda.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

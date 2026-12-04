@@ -1,0 +1,57 @@
+{% extends 'pages/layout.html' %} 
+{% load static %}
+
+{% block content %}
+<section class="box">
+    <div class="container-fluid">
+        <div class="box_container">
+            <div class="tab-content row">
+                <div class="col-md-12">
+                    <h2 class="text-center">Contratos</h2>
+                    <hr width="45px" />
+                    <p class="text-center">Gerenciamento de contratos:</p>
+                </div>
+                <div class="col-md-12">
+                    <div class="col-md-12">
+                        <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true" style="padding-left: 15px; padding-right: 15px;">
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="heading_BM">
+                                    <div class="panel-title row" style="padding-left:1em; padding-right: 1em">
+                                        <div class="col-md-6" style="padding-left: 0;">
+                                            <h5>Fichas</h5>
+                                        </div>
+                                        <div class="col-md-6 text-right">
+                                            <i style="margin-left: 1em; margin-top: 1em;" data-toggle="collapse" data-parent="#accordion" href="#collapse_BM" aria-expanded="true" aria-controls="collapseOne" class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="collapse_BM" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="#heading_BM">
+                                    <div class="panel-body">
+                                        {% for c in contracts %}
+                                            <div class="row empreendimentosList users-list" style="display: flex; justify-content: center; align-items: center; height: 80px; padding-top: 0;">
+                                                <div class="col-md-5">
+                                                    <p><strong>Cliente: </strong>{{c.proposal.reservation.lead.name}}</p>
+                                                    <p><strong>Status do Contrato: </strong>{{c.get_status_display}}</p>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <p><strong>Data de Criação: </strong>{{c.created_date}}</p>
+                                                </div>
+                                                <div class="col-md-4 text-right">
+                                                    <ul class="list-inline" style="margin-top: 0.6em;">
+                                                        <li><a href="/salesmanagement/contract/{{c.pk}}/"><button class="btn btn-settings-default">Visualizar</button></a></li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

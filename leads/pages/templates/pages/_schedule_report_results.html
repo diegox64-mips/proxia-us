@@ -1,0 +1,100 @@
+{% load l10n %}
+<section class="schedule-report__results" data-report-results
+         data-refresh-seconds="{{ refresh_seconds|unlocalize }}">
+    {% if report.cards %}
+    <div class="schedule-report__summary">
+        <p class="schedule-report__summary-period">
+            <span>Período Filtrado:</span>
+            <strong>{{ range_from|date:"d/m/Y" }} a {{ range_to|date:"d/m/Y" }}{% if selected_channel_label %} · {{ selected_channel_label }}{% endif %}</strong>
+        </p>
+        <span>Vendas de {{ sales_from|date:"d/m/Y" }} a {{ sales_to|date:"d/m/Y" }} (meses inteiros) · exceto distratos</span>
+    </div>
+    <div class="schedule-report__cards">
+        {% for card in report.cards %}
+        <article class="schedule-report__card" aria-labelledby="schedule-company-{{ forloop.counter }}">
+            <div class="schedule-report__metrics">
+                <a class="schedule-report__metric schedule-report__metric--link" href="{{ card.metric_urls.total }}">
+                    <span class="schedule-report__metric-value">{{ card.total }}</span>
+                    <span class="schedule-report__metric-label">Agendamentos totais</span>
+                    <span class="schedule-report__metric-hint" aria-hidden="true">Clique para acessar detalhamento</span>
+                </a>
+                <a class="schedule-report__metric schedule-report__metric--link" href="{{ card.metric_urls.effective }}">
+                    <span class="schedule-report__metric-figure">
+                        <span class="schedule-report__metric-value">{{ card.effective }}</span>
+                        <span class="schedule-report__rate"
+                              aria-label="{{ card.effective_rate }}% de efetivação">{{ card.effective_rate }}%</span>
+                    </span>
+                    <span class="schedule-report__metric-label">Agendamentos efetivos</span>
+                    <span class="schedule-report__metric-hint" aria-hidden="true">Clique para acessar detalhamento</span>
+                </a>
+                <a class="schedule-report__metric schedule-report__metric--link" href="{{ card.metric_urls.returns }}">
+                    <span class="schedule-report__metric-figure">
+                        <span class="schedule-report__metric-value">{{ card.returns }}</span>
+                        <span class="schedule-report__rate"
+                              aria-label="{{ card.return_rate }}% de retorno">{{ card.return_rate }}%</span>
+                    </span>
+                    <span class="schedule-report__metric-label">Retornos</span>
+                    <span class="schedule-report__metric-hint" aria-hidden="true">Clique para acessar detalhamento</span>
+                </a>
+                {% if card.sales_url %}
+                <a class="schedule-report__metric schedule-report__metric--sales schedule-report__metric--link"
+                   href="{{ card.sales_url }}">
+                {% else %}
+                <div class="schedule-report__metric schedule-report__metric--sales">
+                {% endif %}
+                    <span class="schedule-report__metric-figure">
+                        <span class="schedule-report__metric-value">{{ card.sales }}</span>
+                        <span class="schedule-report__rate"
+                              aria-label="{{ card.sales_rate }}% sobre retornos">{{ card.sales_rate }}%</span>
+                    </span>
+                    <span class="schedule-report__metric-label">Venda realizada</span>
+                    <span class="schedule-report__metric-note">Meses inteiros do período · exceto distratos</span>
+                {% if card.sales_url %}
+                    <span class="schedule-report__metric-hint" aria-hidden="true">Clique para acessar detalhamento</span>
+                </a>
+                {% else %}
+                </div>
+                {% endif %}
+                <button class="schedule-report__info schedule-report__info--card" type="button"
+                        aria-label="Como a porcentagem dos indicadores é calculada"
+                        aria-describedby="schedule-report-rates-help-{{ forloop.counter }}">
+                    <span aria-hidden="true">?</span>
+                    <span id="schedule-report-rates-help-{{ forloop.counter }}"
+                          class="schedule-report__info-tooltip schedule-report__info-tooltip--wide{% if forloop.counter <= 2 %} schedule-report__info-tooltip--below{% endif %}"
+                          role="tooltip">
+                        <span class="schedule-report__tooltip-title">Como a porcentagem dos indicadores é calculada</span>
+                        <span class="schedule-report__tooltip-warning">Atenção: o número grande e a porcentagem são cálculos diferentes.</span>
+                        <span class="schedule-report__tooltip-item">
+                            <strong>Agendamentos efetivos</strong>
+                            Número: agendamentos marcados com “Sim”.<br>
+                            Porcentagem: efetivos ÷ agendamentos totais.
+                        </span>
+                        <span class="schedule-report__tooltip-item">
+                            <strong>Retornos</strong>
+                            Número: agendamentos reagendados (snapshots cinza).<br>
+                            Porcentagem: número de retornos ÷ agendamentos efetivos. Pode passar de 100%.
+                        </span>
+                        <span class="schedule-report__tooltip-item">
+                            <strong>Venda realizada</strong>
+                            Número: vendas dos meses inteiros do período (ex.: 05/11 a 20/11 conta novembro todo), exceto distratos.<br>
+                            Porcentagem: vendas ÷ número de retornos. Pode passar de 100%.
+                        </span>
+                    </span>
+                </button>
+            </div>
+            <div class="schedule-report__company">
+                <span class="schedule-report__company-name" id="schedule-company-{{ forloop.counter }}">{{ card.company_name }}</span>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <p class="schedule-report__generated">
+        Atualizado em {{ report.generated_at|date:"d/m/Y H:i" }}
+    </p>
+    {% else %}
+    <div class="schedule-report__empty">
+        <strong>Selecione até cinco Empreendimentos para visualizar no relatorio.</strong>
+        <span>Os agendamentos usam as datas exatas do período e as vendas usam os meses inteiros do período escolhido</span>
+    </div>
+    {% endif %}
+</section>
